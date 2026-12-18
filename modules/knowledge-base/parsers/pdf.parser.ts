@@ -1,9 +1,23 @@
-import { PDFParse } from "pdf-parse";
-
 import type {
   ExtractedDocument,
   ExtractedPage,
 } from "@/modules/knowledge-base/types/document.types";
+
+function ensureDomMatrixPolyfill(): void {
+  const g = globalThis as unknown as { DOMMatrix?: unknown };
+  if (typeof g.DOMMatrix === "undefined") {
+    g.DOMMatrix = class DOMMatrix {
+      a = 1;
+      b = 0;
+      c = 0;
+      d = 1;
+      e = 0;
+      f = 0;
+      is2D = true;
+      isIdentity = true;
+    };
+  }
+}
 
 function normalizePdfText(rawText: string): string {
   return rawText
@@ -24,6 +38,8 @@ export async function parsePdfBuffer(
     throw new Error("PDF buffer is empty.");
   }
 
+  ensureDomMatrixPolyfill();
+  const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({ data: buffer });
 
   try {
