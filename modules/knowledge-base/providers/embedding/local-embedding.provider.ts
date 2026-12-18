@@ -1,9 +1,6 @@
 import "server-only";
 
-import {
-  pipeline,
-  type FeatureExtractionPipeline,
-} from "@huggingface/transformers";
+import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 
 import {
   EMBEDDING_DIMENSIONS,
@@ -19,12 +16,18 @@ async function getExtractor(
   modelName: string,
 ): Promise<FeatureExtractionPipeline> {
   if (!extractorPromise) {
-    extractorPromise = (
-      pipeline("feature-extraction", modelName) as Promise<FeatureExtractionPipeline>
-    ).catch((error) => {
-      extractorPromise = null;
-      throw error;
-    });
+    extractorPromise = import("@huggingface/transformers")
+      .then(
+        ({ pipeline }) =>
+          pipeline(
+            "feature-extraction",
+            modelName,
+          ) as Promise<FeatureExtractionPipeline>,
+      )
+      .catch((error) => {
+        extractorPromise = null;
+        throw error;
+      });
   }
 
   return extractorPromise;
