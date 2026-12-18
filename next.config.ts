@@ -6,8 +6,14 @@ const nextConfig: NextConfig = {
     "@huggingface/transformers",
     "onnxruntime-node",
     "pdf-parse",
+    "pdfjs-dist",
     "mammoth",
   ],
+  outputFileTracingIncludes: {
+    "/api/knowledge-base/**/*": [
+      "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+    ],
+  },
   experimental: {
     agentFeedback: true,
   },
