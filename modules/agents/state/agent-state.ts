@@ -17,9 +17,14 @@ import type {
  * updates to the fields it modifies.
  */
 export const AgentState = Annotation.Root({
-  // Authenticated user and conversation context.
+  // Authenticated user, workspace, and conversation context.
   userId: Annotation<string>(),
   conversationId: Annotation<string>(),
+  workspaceId: Annotation<string | null>(),
+  preferredTool: Annotation<string | null>(),
+  conversationHistory: Annotation<
+    Array<{ role: "user" | "assistant"; content: string }>
+  >(),
 
   // Original request and identified goal.
   userInstruction: Annotation<string>(),

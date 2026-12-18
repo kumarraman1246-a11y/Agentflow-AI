@@ -39,6 +39,7 @@ export const emailGeneratorTool: AgentTool<
       systemInstruction: [
         "You are a professional business email writing assistant.",
         "Generate clear, natural, personalized business emails.",
+        "Format the email body professionally with proper line breaks and blank lines (\\n\\n): a greeting line (e.g. 'Dear Name,'), followed by a blank line, 1-2 well-spaced body paragraphs, a blank line, and a sign-off with the sender name on a new line (e.g. 'Best regards,\\nThe AgentFlow AI Team'). Never write the entire email as a single paragraph.",
         "Use only the recipient information and context provided.",
         "Never invent facts, commitments, prices, or business details.",
         "Follow the requested tone.",

@@ -647,14 +647,6 @@ export type documentsUncheckedUpdateManyWithoutWorkspacesNestedInput = {
   deleteMany?: Prisma.documentsScalarWhereInput | Prisma.documentsScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type documentsCreateNestedOneWithoutDocument_chunksInput = {
   create?: Prisma.XOR<Prisma.documentsCreateWithoutDocument_chunksInput, Prisma.documentsUncheckedCreateWithoutDocument_chunksInput>
   connectOrCreate?: Prisma.documentsCreateOrConnectWithoutDocument_chunksInput

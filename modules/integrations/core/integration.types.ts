@@ -2,7 +2,10 @@ export type IntegrationProvider =
   | "gmail"
   | "google_sheets"
   | "slack"
-  | "custom_rest";
+  | "custom_rest"
+  | "discord"
+  | "telegram"
+  | "github";
 
 export type IntegrationMode = "mock" | "live";
 
@@ -26,6 +29,16 @@ export interface SlackConfig {
   authType?: "oauth" | "webhook";
 }
 
+export interface CustomRestEndpointPreset {
+  id: string;
+  name: string;
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  path: string;
+  description?: string;
+  requiredFields?: string[];
+  sampleBody?: Record<string, unknown>;
+}
+
 export interface IntegrationConfig {
   baseUrl?: string;
   authType?: string;
@@ -33,6 +46,9 @@ export interface IntegrationConfig {
   allowLocalhost?: boolean;
   defaultChannel?: string;
   defaultSpreadsheetId?: string;
+  defaultChatId?: string;
+  defaultRepo?: string;
+  endpoints?: CustomRestEndpointPreset[];
   [key: string]: unknown;
 }
 
@@ -127,5 +143,29 @@ export const INTEGRATION_PROVIDER_CATALOG: IntegrationProviderDescriptor[] = [
     supportsOAuth: false,
     supportsMock: true,
     defaultScopes: [],
+  },
+  {
+    provider: "discord",
+    displayName: "Discord",
+    description: "Post alerts and rich updates to Discord channels via free Webhooks.",
+    supportsOAuth: false,
+    supportsMock: true,
+    defaultScopes: ["webhook.incoming"],
+  },
+  {
+    provider: "telegram",
+    displayName: "Telegram",
+    description: "Send instant notifications to Telegram chats via free Bot API.",
+    supportsOAuth: false,
+    supportsMock: true,
+    defaultScopes: ["bot:sendMessage"],
+  },
+  {
+    provider: "github",
+    displayName: "GitHub",
+    description: "Read repositories/issues and create issues via GitHub REST API.",
+    supportsOAuth: false,
+    supportsMock: true,
+    defaultScopes: ["repo"],
   },
 ];

@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { verifySession } from "@/lib/security/session";
+import { withUser } from "@/lib/security/with-user";
 import { initializeWorkflowExecution } from "@/modules/workflows/engine/workflow-execution.service";
 import {
   createWorkflowExecutionRecord,
+  findWorkflowExecutionByIdempotencyKey,
   getWorkflowDefinition,
 } from "@/modules/workflows/persistence/workflow.repository";
 import { enqueueWorkflowExecutionJob } from "@/modules/workflows/queue/workflow-execution.queue";
@@ -18,6 +20,7 @@ interface ExecuteWorkflowRequestBody {
   variables?: unknown; 
   threadId?: unknown;
   workspaceId?: unknown;
+  idempotencyKey?: unknown;
 }
 
 export async function POST(
@@ -68,10 +71,48 @@ export async function POST(
         ? body.threadId
         : undefined;
 
-    const workspaceId =
+    let workspaceId =
       typeof body.workspaceId === "string" && body.workspaceId.trim().length > 0
         ? body.workspaceId
         : null;
+
+    if (!workspaceId) {
+      workspaceId = await withUser(userId, async (tx) => {
+        const member = await tx.workspace_members.findFirst({
+          where: { user_id: userId },
+          orderBy: { joined_at: "asc" },
+          select: { workspace_id: true },
+        });
+        return member?.workspace_id ?? null;
+      }).catch(() => null);
+    }
+
+    const headerIdempotencyKey = request.headers.get("Idempotency-Key")?.trim();
+    const bodyIdempotencyKey =
+      typeof body.idempotencyKey === "string" &&
+      body.idempotencyKey.trim().length > 0
+        ? body.idempotencyKey.trim()
+        : undefined;
+    const idempotencyKey = headerIdempotencyKey || bodyIdempotencyKey;
+
+    if (idempotencyKey) {
+      const existing = await findWorkflowExecutionByIdempotencyKey(
+        userId,
+        idempotencyKey,
+      );
+
+      if (existing) {
+        return NextResponse.json(
+          {
+            success: true,
+            executionId: existing.id,
+            status: existing.status,
+            deduplicated: true,
+          },
+          { status: 200 },
+        );
+      }
+    }
 
     const initialized = initializeWorkflowExecution({
       workflow,
@@ -81,12 +122,18 @@ export async function POST(
       ...(variables ? { variables } : {}),
     });
 
+    const contextWithWorkspace = {
+      ...initialized.context,
+      workspaceId,
+    };
+
     await createWorkflowExecutionRecord({
       workflow: initialized.workflow,
-      context: initialized.context,
+      context: contextWithWorkspace,
       state: initialized.state,
       triggerInput: body.triggerInput,
       workspaceId,
+      ...(idempotencyKey ? { idempotencyKey } : {}),
     });
 
     await enqueueWorkflowExecutionJob({

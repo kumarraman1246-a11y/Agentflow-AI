@@ -300,9 +300,24 @@ export function verifyAgentResults(
       ? "incomplete"
       : "failed";
 
+  const failedDetails = failedToolCallIds
+    .map((id) => {
+      const res = resultsById.get(id);
+      if (!res) return null;
+      const readableToolName = res.toolName
+        .split("_")
+        .filter(Boolean)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
+      return `${readableToolName}: ${res.error ?? "Tool execution failed."}`;
+    })
+    .filter((item): item is string => Boolean(item));
+
   const executionSummary = isVerified
     ? `Execution verified: all ${plan.steps.length} planned step(s) are complete and all requested tools succeeded.`
-    : `Execution ${status}: ${validCompletedStepIds.size}/${plan.steps.length} planned step(s) complete, ${missingToolCallIds.length} missing tool result(s), ${failedToolCallIds.length} failed tool call(s), and ${verificationErrors.length} verification issue(s).`;
+    : `Execution ${status}: ${validCompletedStepIds.size}/${plan.steps.length} planned step(s) complete, ${missingToolCallIds.length} missing tool result(s), ${failedToolCallIds.length} failed tool call(s), and ${verificationErrors.length} verification issue(s).${
+        failedDetails.length > 0 ? ` Details: ${failedDetails.join("; ")}` : ""
+      }`;
 
   return {
     status,

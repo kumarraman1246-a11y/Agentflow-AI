@@ -4,6 +4,9 @@ import { testGmailConnection } from "../gmail/gmail.connector";
 import { testGoogleSheetsConnection } from "../google-sheets/google-sheets.connector";
 import { testSlackConnection } from "../slack/slack.connector";
 import { testCustomRestConnection } from "../custom-rest/custom-rest.connector";
+import { testDiscordConnection } from "../discord/discord.connector";
+import { testTelegramConnection } from "../telegram/telegram.connector";
+import { testGithubConnection } from "../github/github.connector";
 import {
   getIntegrationById,
   updateIntegrationStatus,
@@ -23,6 +26,9 @@ const CONNECTION_TESTERS: Record<
   google_sheets: testGoogleSheetsConnection,
   slack: testSlackConnection,
   custom_rest: testCustomRestConnection,
+  discord: testDiscordConnection,
+  telegram: testTelegramConnection,
+  github: testGithubConnection,
 };
 
 export async function runIntegrationConnectionTest(

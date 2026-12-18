@@ -26,6 +26,15 @@ export const AVAILABLE_BUSINESS_TOOLS: BusinessToolOption[] = [
     sampleArguments: { query: "{{trigger.customerEmail}}" },
   },
   {
+    name: "customer_creator",
+    label: "Customer Creator",
+    description: "Create a new customer record in your workspace.",
+    sampleArguments: {
+      name: "{{trigger.customerName}}",
+      email: "{{trigger.customerEmail}}",
+    },
+  },
+  {
     name: "customer_analyzer",
     label: "Customer Analyzer",
     description: "Analyze customer profile and recent tasks.",
@@ -47,6 +56,7 @@ export const AVAILABLE_BUSINESS_TOOLS: BusinessToolOption[] = [
     sampleArguments: {
       title: "Follow up with customer",
       priority: "medium",
+      description: "{{previous.finalResponse}}",
     },
   },
   {
@@ -54,6 +64,69 @@ export const AVAILABLE_BUSINESS_TOOLS: BusinessToolOption[] = [
     label: "Database Reader",
     description: "Query workspace records safely (read-only).",
     sampleArguments: { entity: "customers", limit: 10 },
+  },
+  {
+    name: "document_search",
+    label: "Document Search",
+    description: "Search indexed workspace documents via vector similarity.",
+    sampleArguments: { workspaceId: "", query: "integration strategy", limit: 5 },
+  },
+  {
+    name: "gmail_read_emails",
+    label: "Gmail: Read Emails",
+    description: "Read recent messages from your connected Gmail inbox.",
+    sampleArguments: { maxResults: 3 },
+  },
+  {
+    name: "gmail_send_email",
+    label: "Gmail: Send Email",
+    description: "Send an email via Gmail (requires human approval).",
+    sampleArguments: {
+      to: "",
+      subject: "{{previous.emailSubject}}",
+      body: "{{previous.emailBody}}",
+    },
+  },
+  {
+    name: "sheets_read_range",
+    label: "Google Sheets: Read Range",
+    description: "Read cell values from a connected Google Spreadsheet.",
+    sampleArguments: { spreadsheetId: "", range: "Sheet1!A1:D10" },
+  },
+  {
+    name: "sheets_append_row",
+    label: "Google Sheets: Append Row",
+    description: "Append a row to a Google Spreadsheet (requires approval).",
+    sampleArguments: {
+      spreadsheetId: "",
+      range: "Sheet1!A:C",
+      values: [["Value 1", "Value 2", "Value 3"]],
+    },
+  },
+  {
+    name: "sheets_update_range",
+    label: "Google Sheets: Update Range",
+    description: "Update cells in a Google Spreadsheet (requires approval).",
+    sampleArguments: {
+      spreadsheetId: "",
+      range: "Sheet1!A1:B1",
+      values: [["Updated 1", "Updated 2"]],
+    },
+  },
+  {
+    name: "slack_send_notification",
+    label: "Slack: Send Notification",
+    description: "Post a message to Slack (requires human approval).",
+    sampleArguments: {
+      channel: "#general",
+      text: "{{previous.finalResponse}}",
+    },
+  },
+  {
+    name: "custom_rest_request",
+    label: "Custom REST API Request",
+    description: "Call your connected external HTTP/REST endpoint.",
+    sampleArguments: { method: "GET", path: "/posts/1" },
   },
 ];
 

@@ -14,9 +14,17 @@ export interface AIContextMessage {
   content: string;
 }
 
+export type AIProviderName = "gemini" | "groq";
+
 export interface AIRequest {
   /** Main user prompt or instruction. */
   prompt: string;
+
+  /** Optional AI provider override ("gemini" | "groq"). */
+  provider?: AIProviderName;
+
+  /** Optional model identifier override. */
+  model?: string;
 
   /** Optional custom system instruction that overrides the default. */
   systemInstruction?: string;
@@ -62,7 +70,7 @@ export interface AIResponse {
   model: string;
 
   /** Provider that generated the response. */
-  provider: "gemini";
+  provider: AIProviderName;
 
   /** Optional token usage information. */
   usage?: {

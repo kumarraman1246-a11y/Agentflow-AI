@@ -1,22 +1,18 @@
-
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
-
-interface SignupResponse {
-  success: boolean;
-  message: string;
-  errors?: {
-    full_name?: string[];
-    email?: string[];
-    password?: string[];
-  };
-}
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { registerUser } from "@/modules/auth/store/auth.slice";
 
 export default function SignupPage() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const loading = useAppSelector((state) => state.auth.loading);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -24,7 +20,6 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -42,129 +37,86 @@ export default function SignupPage() {
       return;
     }
 
-    setLoading(true);
-
-    try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          full_name: fullName.trim(),
-          email: email.trim(),
-          password,
-        }),
-      });
-
-      const result: SignupResponse = await response.json();
-
-      if (!response.ok || !result.success) {
-        const validationError =
-          result.errors?.full_name?.[0] ||
-          result.errors?.email?.[0] ||
-          result.errors?.password?.[0];
-
-        setError(
-          validationError ||
-          result.message ||
-          "Unable to create your account."
-        );
-
-        return;
-      }
-
-      // Account created. The signup API does not automatically log in.
-      // Redirect to login so the user can authenticate.
-      router.push("/login?registered=true");
-    } catch {
-      setError("Unable to connect to the server. Please try again.");
-    } finally {
-      setLoading(false);
+    const action = await dispatch(
+      registerUser({ full_name: fullName, email, password }),
+    );
+    if (registerUser.rejected.match(action)) {
+      setError(action.payload ?? "Unable to create your account.");
+      return;
     }
+
+    router.push("/login?registered=true");
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-white">
-            AgentFlow AI
+    <main className="flex flex-1 flex-col items-center justify-center bg-zinc-50 px-4 py-12">
+      <div className="w-full max-w-[400px]">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-900 text-white shadow-xs">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+            Create your workspace
           </h1>
-
-          <p className="mt-2 text-sm text-slate-400">
-            Build, manage, and automate your AI workflows.
+          <p className="mt-1 text-sm text-zinc-500">
+            Get started with AgentFlow AI.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
-          <div className="mb-7">
-            <h2 className="text-2xl font-semibold text-white">
-              Create your account
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Get started with your AgentFlow AI workspace.
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
+        <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-xs sm:p-7">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
               <label
                 htmlFor="fullName"
-                className="mb-2 block text-sm font-medium text-slate-200"
+                className="block text-xs font-medium text-zinc-700"
               >
                 Full name
               </label>
-
-              <input
+              <Input
                 id="fullName"
                 type="text"
                 autoComplete="name"
-                placeholder="Enter your full name"
+                placeholder="Ada Lovelace"
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
                 required
                 minLength={2}
                 maxLength={100}
                 disabled={loading}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60"
+                className="h-10"
               />
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm font-medium text-slate-200"
+                className="block text-xs font-medium text-zinc-700"
               >
                 Email address
               </label>
-
-              <input
+              <Input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder="you@company.com"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 maxLength={255}
                 disabled={loading}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60"
+                className="h-10"
               />
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               <label
                 htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-200"
+                className="block text-xs font-medium text-zinc-700"
               >
                 Password
               </label>
-
               <div className="relative">
-                <input
+                <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
@@ -175,52 +127,42 @@ export default function SignupPage() {
                   minLength={6}
                   maxLength={128}
                   disabled={loading}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 pr-20 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60"
+                  className="h-10 pr-14"
                 />
-
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 hover:text-zinc-900"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
-
-              <p className="mt-2 text-xs text-slate-500">
-                Minimum 6 characters.
-              </p>
+              <p className="text-[11px] text-zinc-400">Minimum 6 characters.</p>
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               <label
                 htmlFor="confirmPassword"
-                className="mb-2 block text-sm font-medium text-slate-200"
+                className="block text-xs font-medium text-zinc-700"
               >
                 Confirm password
               </label>
-
               <div className="relative">
-                <input
+                <Input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   autoComplete="new-password"
                   placeholder="Re-enter your password"
                   value={confirmPassword}
-                  onChange={(event) =>
-                    setConfirmPassword(event.target.value)
-                  }
+                  onChange={(event) => setConfirmPassword(event.target.value)}
                   required
                   disabled={loading}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 pr-20 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60"
+                  className="h-10 pr-14"
                 />
-
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowConfirmPassword(!showConfirmPassword)
-                  }
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 hover:text-zinc-900"
                 >
                   {showConfirmPassword ? "Hide" : "Show"}
                 </button>
@@ -230,27 +172,27 @@ export default function SignupPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+                className="rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
               >
                 {error}
               </div>
             )}
 
-            <button
+            <Button
               type="submit"
-              disabled={loading}
-              className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+              loading={loading}
+              className="h-10 w-full text-sm font-medium"
             >
-              {loading ? "Creating account..." : "Create account"}
-            </button>
+              Create account
+            </Button>
           </form>
 
-          <div className="mt-7 border-t border-slate-800 pt-6 text-center">
-            <p className="text-sm text-slate-400">
+          <div className="mt-6 border-t border-zinc-100 pt-5 text-center">
+            <p className="text-xs text-zinc-500">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-medium text-blue-400 hover:text-blue-300"
+                className="font-medium text-zinc-900 underline-offset-4 hover:underline"
               >
                 Sign in
               </Link>
@@ -258,8 +200,14 @@ export default function SignupPage() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
-          Secure authentication powered by AgentFlow AI.
+        <p className="mt-6 text-center text-xs text-zinc-400">
+          <Link href="/privacy" className="hover:text-zinc-600">
+            Privacy
+          </Link>{" "}
+          ·{" "}
+          <Link href="/terms" className="hover:text-zinc-600">
+            Terms
+          </Link>
         </p>
       </div>
     </main>

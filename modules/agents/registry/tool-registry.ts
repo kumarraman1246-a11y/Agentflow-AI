@@ -26,10 +26,23 @@ class ToolRegistry {
   }
 
   /**
+   * Register or replace a tool so updated implementations take effect across reloads.
+   */
+  upsert(tool: AgentTool): void {
+    const name = tool.metadata.name.trim();
+
+    if (!name) {
+      throw new Error("Tool name cannot be empty.");
+    }
+
+    this.tools.set(name, tool);
+  }
+
+  /**
    * Retrieve a registered tool by its name.
    */
   get(name: string): AgentTool {
-    const tool = this.tools.get(name);
+    const tool = this.tools.get(name); 
 
     if (!tool) {
       throw new Error(`Tool "${name}" is not registered.`);

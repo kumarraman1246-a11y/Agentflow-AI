@@ -1,4 +1,5 @@
 import type { WorkflowNodeType } from "@/modules/workflows/definitions/workflow.types";
+import type { ErrorCategory } from "@/modules/workflows/engine/error-classifier.service";
 
 /**
  * Lifecycle statuses of a workflow execution.
@@ -32,6 +33,7 @@ export type NodeExecutionStatus =
 export interface WorkflowExecutionError {
   code: string;
   message: string;
+  category?: ErrorCategory;
   nodeId?: string;
   recoverable: boolean;
   occurredAt: string;
@@ -52,8 +54,36 @@ export interface NodeExecutionRecord {
   nextRetryAt?: string;
   lastErrorAt?: string;
   idempotencyKey?: string;
+  durationMs?: number;
   startedAt?: string;
   completedAt?: string;
+}
+
+export type WorkflowLogLevel = "info" | "warn" | "error";
+
+export type WorkflowLogEventType =
+  | "execution_started"
+  | "node_started"
+  | "node_retrying"
+  | "node_completed"
+  | "node_failed"
+  | "approval_requested"
+  | "approval_resolved"
+  | "execution_cancelled"
+  | "execution_completed"
+  | "execution_failed";
+
+export interface WorkflowExecutionLogEntry {
+  executionId: string;
+  userId: string;
+  nodeId?: string;
+  nodeType?: WorkflowNodeType;
+  eventType: WorkflowLogEventType;
+  level: WorkflowLogLevel;
+  message: string;
+  errorCategory?: ErrorCategory;
+  metadata?: Record<string, unknown>;
+  durationMs?: number;
 }
 
 /**

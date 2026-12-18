@@ -18,7 +18,7 @@ let initializationPromise: Promise<void> | undefined;
 /**
  * Initializes persistent graph storage before graph operations.
  */
-async function ensureGraphInitialized(): Promise<void> {
+async function ensureGraphInitialized(): Promise<void> {             
   if (!initializationPromise) {
     initializationPromise = setupPostgresCheckpointer().catch((error) => {
       initializationPromise = undefined;
@@ -80,6 +80,9 @@ export async function resumeAgentExecution(
 export interface StreamAgentExecutionInput {
   userId: string;
   conversationId: string;
+  workspaceId?: string | null;
+  preferredTool?: string | null;
+  conversationHistory?: Array<{ role: "user" | "assistant"; content: string }>;
   userInstruction: string;
   threadId: string;
 }
@@ -94,6 +97,14 @@ export type AgentStreamEvent =
       type: "update";
       node: string;
       state: AgentStateUpdate;
+    }
+  | {
+      type: "approval_required";
+      approvalId: string;
+      toolName: string;
+      toolCallId: string;
+      arguments: Record<string, unknown>;
+      threadId: string;
     }
   | {
       type: "done";
@@ -170,6 +181,9 @@ export async function* streamAgentExecution(
   const initialState: AgentStateType = {
     userId: input.userId,
     conversationId: input.conversationId,
+    workspaceId: input.workspaceId ?? null,
+    preferredTool: input.preferredTool ?? null,
+    conversationHistory: input.conversationHistory ?? [],
     userInstruction: input.userInstruction,
     objective: "",
     plan: null,
@@ -227,9 +241,25 @@ export async function* streamAgentExecution(
   }
 
   const finalSnapshot = await agentGraph.getState(config);
+  const finalState = finalSnapshot.values;
+
+  if (
+    finalState.status === "awaiting_approval" &&
+    finalState.pendingApprovalId &&
+    finalState.pendingToolCall
+  ) {
+    yield {
+      type: "approval_required",
+      approvalId: finalState.pendingApprovalId,
+      toolName: finalState.pendingToolCall.name,
+      toolCallId: finalState.pendingToolCall.id,
+      arguments: finalState.pendingToolCall.arguments,
+      threadId: input.threadId,
+    };
+  }
 
   yield {
     type: "done",
-    state: finalSnapshot.values,
+    state: finalState,
   };
 }

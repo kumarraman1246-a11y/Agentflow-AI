@@ -5,6 +5,7 @@ import {
   getToolApproval,
 } from "@/modules/agents/services/tool-approval.service";
 import { resumeAgentExecution } from "@/modules/agents/services/agent-graph.service";
+import { appendMessage } from "@/modules/conversations/services/conversation.service";
 
 interface RouteContext {
   params: Promise<{ approvalId: string }>;
@@ -68,6 +69,19 @@ export async function POST(
         approvalId,
         true,
     );
+
+    if (
+      result &&
+      typeof result === "object" &&
+      "finalResponse" in result &&
+      typeof result.finalResponse === "string" &&
+      result.finalResponse.trim()
+    ) {
+      await appendMessage(userId, approval.conversation_id, {
+        role: "assistant",
+        content: result.finalResponse.trim(),
+      }).catch(() => undefined);
+    }
 
     return NextResponse.json({
       success: true,

@@ -18,6 +18,7 @@ import {
   getWorkflowExecutionRecord,
   updateWorkflowExecutionRecord,
 } from "@/modules/workflows/persistence/workflow.repository";
+import { appendWorkflowExecutionLog } from "@/modules/workflows/persistence/workflow-logs.repository";
 
 import { createRedisConnection } from "./redis.connection";
 import {
@@ -71,7 +72,12 @@ export async function processWorkflowExecutionJob(
   }
 
   const workflow = WorkflowDefinitionSchema.parse(record.workflow_definition);
-  const context = record.context as unknown as WorkflowExecutionContext;
+  const rawContext = record.context as unknown as WorkflowExecutionContext;
+  const abortController = new AbortController();
+  const context: WorkflowExecutionContext = {
+    ...rawContext,
+    signal: abortController.signal,
+  };
   const initialState = record.state as unknown as WorkflowExecutionState;
 
   let latestState = initialState;
@@ -81,6 +87,18 @@ export async function processWorkflowExecutionJob(
     latestNode?: NodeExecutionRecord,
   ) => {
     latestState = nextState;
+
+    // Check DB for external cancellation so active workers abort cleanly.
+    if (nextState.status !== "cancelled") {
+      const current = await getWorkflowExecutionRecord(executionId, userId).catch(
+        () => null,
+      );
+      if (current?.status === "cancelled") {
+        abortController.abort();
+        return;
+      }
+    }
+
     await updateWorkflowExecutionRecord({
       executionId,
       userId,
@@ -88,6 +106,12 @@ export async function processWorkflowExecutionJob(
       state: nextState,
       latestNode,
     });
+  };
+
+  const onLog = async (
+    entry: Parameters<typeof appendWorkflowExecutionLog>[0],
+  ) => {
+    await appendWorkflowExecutionLog(entry);
   };
 
   try {
@@ -105,6 +129,7 @@ export async function processWorkflowExecutionJob(
         state: initialState,
         approvalId,
         onProgress,
+        onLog,
       });
 
       await updateWorkflowExecutionRecord({
@@ -136,6 +161,7 @@ export async function processWorkflowExecutionJob(
         state: initialState,
         triggerInput: record.trigger_input ?? triggerInput,
         onProgress,
+        onLog,
       });
 
       await updateWorkflowExecutionRecord({
@@ -158,6 +184,7 @@ export async function processWorkflowExecutionJob(
         state: initialState,
         triggerInput: record.trigger_input ?? triggerInput,
         onProgress,
+        onLog,
       });
 
       await updateWorkflowExecutionRecord({
@@ -183,6 +210,7 @@ export async function processWorkflowExecutionJob(
       state: initialState,
       triggerInput: record.trigger_input ?? triggerInput,
       onProgress,
+      onLog,
     });
 
     await updateWorkflowExecutionRecord({

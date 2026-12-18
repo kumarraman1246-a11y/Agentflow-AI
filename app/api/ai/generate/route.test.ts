@@ -6,6 +6,8 @@ const {
   mockGenerateAIResponse,
   mockVerifySession,
   mockStreamAIResponse,
+  mockStreamAgentExecution,
+  mockWithUser,
   mockCreateConversation,
   mockAppendMessage,
   mockGetRecentConversationMessages,
@@ -13,6 +15,8 @@ const {
   mockGenerateAIResponse: vi.fn(),
   mockVerifySession: vi.fn(),
   mockStreamAIResponse: vi.fn(),
+  mockStreamAgentExecution: vi.fn(),
+  mockWithUser: vi.fn(),
   mockCreateConversation: vi.fn(),
   mockAppendMessage: vi.fn(),
   mockGetRecentConversationMessages: vi.fn(),
@@ -21,6 +25,14 @@ const {
 vi.mock("@/modules/ai/services/ai.service", () => ({
   generateAIResponse: mockGenerateAIResponse,
   streamAIResponse: mockStreamAIResponse,
+}));
+
+vi.mock("@/modules/agents/services/agent-graph.service", () => ({
+  streamAgentExecution: mockStreamAgentExecution,
+}));
+
+vi.mock("@/lib/security/with-user", () => ({
+  withUser: mockWithUser,
 }));
 
 vi.mock("@/lib/security/session", () => ({
@@ -369,5 +381,63 @@ describe("POST /api/ai/generate", () => {
     );
 
     expect(responseText).not.toContain('"type":"done"');
+  });
+
+  it("streams LangGraph agent events when agentMode is enabled", async () => {
+    mockVerifySession.mockResolvedValue("user-123");
+    vi.stubEnv("GEMINI_MODEL", "gemini-3.5-flash-lite");
+
+    mockWithUser.mockImplementation(
+      async (_userId: string, fn: (tx: unknown) => Promise<unknown>) =>
+        fn({
+          workspace_members: {
+            findFirst: vi.fn().mockResolvedValue({
+              workspace_id: "ws-123",
+            }),
+          },
+        }),
+    );
+
+    mockStreamAgentExecution.mockImplementation(async function* () {
+      yield {
+        type: "update",
+        node: "planTask",
+        state: { status: "executing" },
+      };
+      yield {
+        type: "chunk",
+        text: "Found customer John Doe.",
+        node: "verifyResults",
+      };
+      yield {
+        type: "done",
+        state: {
+          status: "completed",
+          finalResponse: "Found customer John Doe.",
+        },
+      };
+    });
+
+    const response = await POST(
+      createRequest({
+        prompt: "Find customer John",
+        stream: true,
+        agentMode: true,
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    const responseText = await response.text();
+    expect(responseText).toContain('"type":"status"');
+    expect(responseText).toContain('"type":"chunk"');
+    expect(responseText).toContain("Found customer John Doe.");
+    expect(responseText).toContain('"type":"done"');
+    expect(mockStreamAgentExecution).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "user-123",
+        workspaceId: "ws-123",
+        userInstruction: "Find customer John",
+      }),
+    );
   });
 });

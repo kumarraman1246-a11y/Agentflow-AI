@@ -10,6 +10,12 @@ import {
 } from "./ai-agent.schema";
 
 import { streamAgentExecution } from "@/modules/agents/services/agent-graph.service";
+import {
+  extractTokenUsageFromMessages,
+  recordModelUsage,
+} from "@/modules/ai/services/model-usage.service";
+import { classifyError } from "@/modules/workflows/engine/error-classifier.service";
+import { withUser } from "@/lib/security/with-user";
 
 type AIAgentWorkflowNode = Extract<WorkflowNode, { type: "ai_agent" }>;
 
@@ -46,12 +52,35 @@ export class AIAgentNodeExecutor
       ? `${node.config.instruction.trim()}\n\nWorkflow Input Context:\n${JSON.stringify(parsedInput.data.variables, null, 2)}`
       : node.config.instruction;
 
+    const startedAtMs = Date.now();
+
     try {
-     let finalState: AgentStateType | undefined;
+      let resolvedWorkspaceId: string | null =
+        context.workspaceId ??
+        (typeof parsedInput.data.variables?.workspaceId === "string"
+          ? parsedInput.data.variables.workspaceId
+          : null);
+
+      if (!resolvedWorkspaceId) {
+        resolvedWorkspaceId = await withUser(
+          parsedInput.data.userId,
+          async (tx) => {
+            const member = await tx.workspace_members.findFirst({
+              where: { user_id: parsedInput.data.userId },
+              orderBy: { joined_at: "asc" },
+              select: { workspace_id: true },
+            });
+            return member?.workspace_id ?? null;
+          },
+        ).catch(() => null);
+      }
+
+      let finalState: AgentStateType | undefined;
 
       for await (const event of streamAgentExecution({
         userId: parsedInput.data.userId,
         conversationId: parsedInput.data.conversationId,
+        ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
         userInstruction,
         threadId,
       })) {
@@ -70,6 +99,32 @@ export class AIAgentNodeExecutor
           },
         };
       }
+
+      const durationMs = Math.max(0, Date.now() - startedAtMs);
+      const rawMessages = (finalState as unknown as { messages?: unknown[] })
+        .messages;
+      const tokenUsage = extractTokenUsageFromMessages(
+        Array.isArray(rawMessages) ? rawMessages : [],
+      );
+      const modelName =
+        (node.config as Record<string, unknown>).model &&
+        typeof (node.config as Record<string, unknown>).model === "string"
+          ? ((node.config as Record<string, unknown>).model as string)
+          : "gemini";
+
+      void recordModelUsage({
+        userId: parsedInput.data.userId,
+        conversationId: parsedInput.data.conversationId,
+        executionId: context.executionId,
+        nodeId: node.id,
+        provider: "google",
+        model: modelName,
+        promptTokens: tokenUsage.promptTokens,
+        completionTokens: tokenUsage.completionTokens,
+        totalTokens: tokenUsage.totalTokens,
+        durationMs,
+        status: finalState.status === "failed" ? "error" : "success",
+      });
 
       if (finalState.status === "awaiting_approval") {
         if (
@@ -103,10 +158,47 @@ export class AIAgentNodeExecutor
         };
       }
 
+      const emailToolResult = [...(finalState.toolResults ?? [])]
+        .reverse()
+        .find(
+          (r) =>
+            r.toolName === "email_generator" &&
+            r.success &&
+            r.result &&
+            typeof r.result === "object",
+        )?.result as { subject?: unknown; body?: unknown } | undefined;
+
+      let emailSubject =
+        typeof emailToolResult?.subject === "string"
+          ? emailToolResult.subject
+          : undefined;
+      let emailBody =
+        typeof emailToolResult?.body === "string"
+          ? emailToolResult.body
+          : undefined;
+
+      if (!emailBody && finalState.finalResponse.trim()) {
+        const subjectMatch = finalState.finalResponse.match(
+          /(?:\*{0,2}(?:Generated )?Email Subject\*{0,2}|Subject)\s*:\s*\*{0,2}\s*(.+)/i,
+        );
+        if (!emailSubject && subjectMatch?.[1]) {
+          emailSubject = subjectMatch[1].trim();
+        }
+
+        const bodyMatch = finalState.finalResponse.match(
+          /(?:\*{0,2}(?:Generated )?Email Body\*{0,2}|Body)\s*:\s*\*{0,2}\s*\n?([\s\S]+?)(?:\n\s*(?:#{1,6}\s|\*{0,2}(?:Tone|Limitations|Summary)\*{0,2}\s*:)|$)/i,
+        );
+        if (bodyMatch?.[1]?.trim()) {
+          emailBody = bodyMatch[1].trim();
+        }
+      }
+
       const output = AIAgentNodeOutputSchema.safeParse({
         finalResponse: finalState.finalResponse,
         status: finalState.status,
         threadId,
+        ...(emailSubject ? { emailSubject } : {}),
+        ...(emailBody ? { emailBody } : {}),
       });
 
       if (!output.success) {
@@ -140,15 +232,27 @@ export class AIAgentNodeExecutor
         output: output.data,
       };
     } catch (error) {
+      const durationMs = Math.max(0, Date.now() - startedAtMs);
+      const classified = classifyError(error, "AI_AGENT_NODE_EXECUTION_FAILED");
+
+      void recordModelUsage({
+        userId: parsedInput.data.userId,
+        conversationId: parsedInput.data.conversationId,
+        executionId: context.executionId,
+        nodeId: node.id,
+        provider: "google",
+        model: "gemini",
+        durationMs,
+        status: "error",
+        errorCategory: classified.category,
+      });
+
       return {
         status: "failed",
         error: {
-          code: "AI_AGENT_NODE_EXECUTION_FAILED",
-          message:
-            error instanceof Error
-              ? error.message
-              : "AI Agent execution failed.",
-          recoverable: true,
+          code: classified.code,
+          message: classified.message,
+          recoverable: classified.recoverable,
         },
       };
     }

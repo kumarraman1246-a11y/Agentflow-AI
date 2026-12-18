@@ -195,6 +195,7 @@ export type conversationsWhereInput = {
   agent_tool_approvals?: Prisma.Agent_tool_approvalsListRelationFilter
   agent_tool_executions?: Prisma.Agent_tool_executionsListRelationFilter
   workflow_executions?: Prisma.Workflow_executionsListRelationFilter
+  model_usage_logs?: Prisma.Model_usage_logsListRelationFilter
 }
 
 export type conversationsOrderByWithRelationInput = {
@@ -209,6 +210,7 @@ export type conversationsOrderByWithRelationInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsOrderByRelationAggregateInput
   agent_tool_executions?: Prisma.agent_tool_executionsOrderByRelationAggregateInput
   workflow_executions?: Prisma.workflow_executionsOrderByRelationAggregateInput
+  model_usage_logs?: Prisma.model_usage_logsOrderByRelationAggregateInput
 }
 
 export type conversationsWhereUniqueInput = Prisma.AtLeast<{
@@ -226,6 +228,7 @@ export type conversationsWhereUniqueInput = Prisma.AtLeast<{
   agent_tool_approvals?: Prisma.Agent_tool_approvalsListRelationFilter
   agent_tool_executions?: Prisma.Agent_tool_executionsListRelationFilter
   workflow_executions?: Prisma.Workflow_executionsListRelationFilter
+  model_usage_logs?: Prisma.Model_usage_logsListRelationFilter
 }, "id">
 
 export type conversationsOrderByWithAggregationInput = {
@@ -263,6 +266,7 @@ export type conversationsCreateInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsUncheckedCreateInput = {
@@ -276,6 +280,7 @@ export type conversationsUncheckedCreateInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsUpdateInput = {
@@ -289,6 +294,7 @@ export type conversationsUpdateInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsUncheckedUpdateInput = {
@@ -302,6 +308,7 @@ export type conversationsUncheckedUpdateInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsCreateManyInput = {
@@ -370,6 +377,11 @@ export type conversationsMinOrderByAggregateInput = {
 export type ConversationsScalarRelationFilter = {
   is?: Prisma.conversationsWhereInput
   isNot?: Prisma.conversationsWhereInput
+}
+
+export type ConversationsNullableScalarRelationFilter = {
+  is?: Prisma.conversationsWhereInput | null
+  isNot?: Prisma.conversationsWhereInput | null
 }
 
 export type conversationsCreateNestedManyWithoutUsersInput = {
@@ -470,6 +482,22 @@ export type conversationsUpdateOneRequiredWithoutWorkflow_executionsNestedInput 
   update?: Prisma.XOR<Prisma.XOR<Prisma.conversationsUpdateToOneWithWhereWithoutWorkflow_executionsInput, Prisma.conversationsUpdateWithoutWorkflow_executionsInput>, Prisma.conversationsUncheckedUpdateWithoutWorkflow_executionsInput>
 }
 
+export type conversationsCreateNestedOneWithoutModel_usage_logsInput = {
+  create?: Prisma.XOR<Prisma.conversationsCreateWithoutModel_usage_logsInput, Prisma.conversationsUncheckedCreateWithoutModel_usage_logsInput>
+  connectOrCreate?: Prisma.conversationsCreateOrConnectWithoutModel_usage_logsInput
+  connect?: Prisma.conversationsWhereUniqueInput
+}
+
+export type conversationsUpdateOneWithoutModel_usage_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.conversationsCreateWithoutModel_usage_logsInput, Prisma.conversationsUncheckedCreateWithoutModel_usage_logsInput>
+  connectOrCreate?: Prisma.conversationsCreateOrConnectWithoutModel_usage_logsInput
+  upsert?: Prisma.conversationsUpsertWithoutModel_usage_logsInput
+  disconnect?: Prisma.conversationsWhereInput | boolean
+  delete?: Prisma.conversationsWhereInput | boolean
+  connect?: Prisma.conversationsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.conversationsUpdateToOneWithWhereWithoutModel_usage_logsInput, Prisma.conversationsUpdateWithoutModel_usage_logsInput>, Prisma.conversationsUncheckedUpdateWithoutModel_usage_logsInput>
+}
+
 export type conversationsCreateWithoutUsersInput = {
   id?: string
   title?: string
@@ -480,6 +508,7 @@ export type conversationsCreateWithoutUsersInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsUncheckedCreateWithoutUsersInput = {
@@ -492,6 +521,7 @@ export type conversationsUncheckedCreateWithoutUsersInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsCreateOrConnectWithoutUsersInput = {
@@ -542,6 +572,7 @@ export type conversationsCreateWithoutConversation_messagesInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsUncheckedCreateWithoutConversation_messagesInput = {
@@ -554,6 +585,7 @@ export type conversationsUncheckedCreateWithoutConversation_messagesInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsCreateOrConnectWithoutConversation_messagesInput = {
@@ -582,6 +614,7 @@ export type conversationsUpdateWithoutConversation_messagesInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsUncheckedUpdateWithoutConversation_messagesInput = {
@@ -594,6 +627,7 @@ export type conversationsUncheckedUpdateWithoutConversation_messagesInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsCreateWithoutAgent_tool_approvalsInput = {
@@ -606,6 +640,7 @@ export type conversationsCreateWithoutAgent_tool_approvalsInput = {
   conversation_messages?: Prisma.conversation_messagesCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsUncheckedCreateWithoutAgent_tool_approvalsInput = {
@@ -618,6 +653,7 @@ export type conversationsUncheckedCreateWithoutAgent_tool_approvalsInput = {
   conversation_messages?: Prisma.conversation_messagesUncheckedCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsCreateOrConnectWithoutAgent_tool_approvalsInput = {
@@ -646,6 +682,7 @@ export type conversationsUpdateWithoutAgent_tool_approvalsInput = {
   conversation_messages?: Prisma.conversation_messagesUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsUncheckedUpdateWithoutAgent_tool_approvalsInput = {
@@ -658,6 +695,7 @@ export type conversationsUncheckedUpdateWithoutAgent_tool_approvalsInput = {
   conversation_messages?: Prisma.conversation_messagesUncheckedUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsCreateWithoutAgent_tool_executionsInput = {
@@ -670,6 +708,7 @@ export type conversationsCreateWithoutAgent_tool_executionsInput = {
   conversation_messages?: Prisma.conversation_messagesCreateNestedManyWithoutConversationsInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsUncheckedCreateWithoutAgent_tool_executionsInput = {
@@ -682,6 +721,7 @@ export type conversationsUncheckedCreateWithoutAgent_tool_executionsInput = {
   conversation_messages?: Prisma.conversation_messagesUncheckedCreateNestedManyWithoutConversationsInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutConversationsInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsCreateOrConnectWithoutAgent_tool_executionsInput = {
@@ -710,6 +750,7 @@ export type conversationsUpdateWithoutAgent_tool_executionsInput = {
   conversation_messages?: Prisma.conversation_messagesUpdateManyWithoutConversationsNestedInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsUncheckedUpdateWithoutAgent_tool_executionsInput = {
@@ -722,6 +763,7 @@ export type conversationsUncheckedUpdateWithoutAgent_tool_executionsInput = {
   conversation_messages?: Prisma.conversation_messagesUncheckedUpdateManyWithoutConversationsNestedInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsCreateWithoutWorkflow_executionsInput = {
@@ -734,6 +776,7 @@ export type conversationsCreateWithoutWorkflow_executionsInput = {
   conversation_messages?: Prisma.conversation_messagesCreateNestedManyWithoutConversationsInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsUncheckedCreateWithoutWorkflow_executionsInput = {
@@ -746,6 +789,7 @@ export type conversationsUncheckedCreateWithoutWorkflow_executionsInput = {
   conversation_messages?: Prisma.conversation_messagesUncheckedCreateNestedManyWithoutConversationsInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutConversationsInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutConversationsInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutConversationsInput
 }
 
 export type conversationsCreateOrConnectWithoutWorkflow_executionsInput = {
@@ -774,6 +818,7 @@ export type conversationsUpdateWithoutWorkflow_executionsInput = {
   conversation_messages?: Prisma.conversation_messagesUpdateManyWithoutConversationsNestedInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsUncheckedUpdateWithoutWorkflow_executionsInput = {
@@ -786,6 +831,75 @@ export type conversationsUncheckedUpdateWithoutWorkflow_executionsInput = {
   conversation_messages?: Prisma.conversation_messagesUncheckedUpdateManyWithoutConversationsNestedInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutConversationsNestedInput
+}
+
+export type conversationsCreateWithoutModel_usage_logsInput = {
+  id?: string
+  title?: string
+  model: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  users: Prisma.usersCreateNestedOneWithoutConversationsInput
+  conversation_messages?: Prisma.conversation_messagesCreateNestedManyWithoutConversationsInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutConversationsInput
+  agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutConversationsInput
+  workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutConversationsInput
+}
+
+export type conversationsUncheckedCreateWithoutModel_usage_logsInput = {
+  id?: string
+  user_id: string
+  title?: string
+  model: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  conversation_messages?: Prisma.conversation_messagesUncheckedCreateNestedManyWithoutConversationsInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutConversationsInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutConversationsInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutConversationsInput
+}
+
+export type conversationsCreateOrConnectWithoutModel_usage_logsInput = {
+  where: Prisma.conversationsWhereUniqueInput
+  create: Prisma.XOR<Prisma.conversationsCreateWithoutModel_usage_logsInput, Prisma.conversationsUncheckedCreateWithoutModel_usage_logsInput>
+}
+
+export type conversationsUpsertWithoutModel_usage_logsInput = {
+  update: Prisma.XOR<Prisma.conversationsUpdateWithoutModel_usage_logsInput, Prisma.conversationsUncheckedUpdateWithoutModel_usage_logsInput>
+  create: Prisma.XOR<Prisma.conversationsCreateWithoutModel_usage_logsInput, Prisma.conversationsUncheckedCreateWithoutModel_usage_logsInput>
+  where?: Prisma.conversationsWhereInput
+}
+
+export type conversationsUpdateToOneWithWhereWithoutModel_usage_logsInput = {
+  where?: Prisma.conversationsWhereInput
+  data: Prisma.XOR<Prisma.conversationsUpdateWithoutModel_usage_logsInput, Prisma.conversationsUncheckedUpdateWithoutModel_usage_logsInput>
+}
+
+export type conversationsUpdateWithoutModel_usage_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.usersUpdateOneRequiredWithoutConversationsNestedInput
+  conversation_messages?: Prisma.conversation_messagesUpdateManyWithoutConversationsNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutConversationsNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutConversationsNestedInput
+  workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutConversationsNestedInput
+}
+
+export type conversationsUncheckedUpdateWithoutModel_usage_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  user_id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation_messages?: Prisma.conversation_messagesUncheckedUpdateManyWithoutConversationsNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutConversationsNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutConversationsNestedInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsCreateManyUsersInput = {
@@ -806,6 +920,7 @@ export type conversationsUpdateWithoutUsersInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsUncheckedUpdateWithoutUsersInput = {
@@ -818,6 +933,7 @@ export type conversationsUncheckedUpdateWithoutUsersInput = {
   agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutConversationsNestedInput
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutConversationsNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutConversationsNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutConversationsNestedInput
 }
 
 export type conversationsUncheckedUpdateManyWithoutUsersInput = {
@@ -838,6 +954,7 @@ export type ConversationsCountOutputType = {
   agent_tool_approvals: number
   agent_tool_executions: number
   workflow_executions: number
+  model_usage_logs: number
 }
 
 export type ConversationsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -845,6 +962,7 @@ export type ConversationsCountOutputTypeSelect<ExtArgs extends runtime.Types.Ext
   agent_tool_approvals?: boolean | ConversationsCountOutputTypeCountAgent_tool_approvalsArgs
   agent_tool_executions?: boolean | ConversationsCountOutputTypeCountAgent_tool_executionsArgs
   workflow_executions?: boolean | ConversationsCountOutputTypeCountWorkflow_executionsArgs
+  model_usage_logs?: boolean | ConversationsCountOutputTypeCountModel_usage_logsArgs
 }
 
 /**
@@ -885,6 +1003,13 @@ export type ConversationsCountOutputTypeCountWorkflow_executionsArgs<ExtArgs ext
   where?: Prisma.workflow_executionsWhereInput
 }
 
+/**
+ * ConversationsCountOutputType without action
+ */
+export type ConversationsCountOutputTypeCountModel_usage_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.model_usage_logsWhereInput
+}
+
 
 export type conversationsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -898,6 +1023,7 @@ export type conversationsSelect<ExtArgs extends runtime.Types.Extensions.Interna
   agent_tool_approvals?: boolean | Prisma.conversations$agent_tool_approvalsArgs<ExtArgs>
   agent_tool_executions?: boolean | Prisma.conversations$agent_tool_executionsArgs<ExtArgs>
   workflow_executions?: boolean | Prisma.conversations$workflow_executionsArgs<ExtArgs>
+  model_usage_logs?: boolean | Prisma.conversations$model_usage_logsArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversations"]>
 
@@ -937,6 +1063,7 @@ export type conversationsInclude<ExtArgs extends runtime.Types.Extensions.Intern
   agent_tool_approvals?: boolean | Prisma.conversations$agent_tool_approvalsArgs<ExtArgs>
   agent_tool_executions?: boolean | Prisma.conversations$agent_tool_executionsArgs<ExtArgs>
   workflow_executions?: boolean | Prisma.conversations$workflow_executionsArgs<ExtArgs>
+  model_usage_logs?: boolean | Prisma.conversations$model_usage_logsArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type conversationsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -954,6 +1081,7 @@ export type $conversationsPayload<ExtArgs extends runtime.Types.Extensions.Inter
     agent_tool_approvals: Prisma.$agent_tool_approvalsPayload<ExtArgs>[]
     agent_tool_executions: Prisma.$agent_tool_executionsPayload<ExtArgs>[]
     workflow_executions: Prisma.$workflow_executionsPayload<ExtArgs>[]
+    model_usage_logs: Prisma.$model_usage_logsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1361,6 +1489,7 @@ export interface Prisma__conversationsClient<T, Null = never, ExtArgs extends ru
   agent_tool_approvals<T extends Prisma.conversations$agent_tool_approvalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.conversations$agent_tool_approvalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$agent_tool_approvalsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   agent_tool_executions<T extends Prisma.conversations$agent_tool_executionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.conversations$agent_tool_executionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$agent_tool_executionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflow_executions<T extends Prisma.conversations$workflow_executionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.conversations$workflow_executionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflow_executionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  model_usage_logs<T extends Prisma.conversations$model_usage_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.conversations$model_usage_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$model_usage_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1890,6 +2019,30 @@ export type conversations$workflow_executionsArgs<ExtArgs extends runtime.Types.
   take?: number
   skip?: number
   distinct?: Prisma.Workflow_executionsScalarFieldEnum | Prisma.Workflow_executionsScalarFieldEnum[]
+}
+
+/**
+ * conversations.model_usage_logs
+ */
+export type conversations$model_usage_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the model_usage_logs
+   */
+  select?: Prisma.model_usage_logsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the model_usage_logs
+   */
+  omit?: Prisma.model_usage_logsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.model_usage_logsInclude<ExtArgs> | null
+  where?: Prisma.model_usage_logsWhereInput
+  orderBy?: Prisma.model_usage_logsOrderByWithRelationInput | Prisma.model_usage_logsOrderByWithRelationInput[]
+  cursor?: Prisma.model_usage_logsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Model_usage_logsScalarFieldEnum | Prisma.Model_usage_logsScalarFieldEnum[]
 }
 
 /**

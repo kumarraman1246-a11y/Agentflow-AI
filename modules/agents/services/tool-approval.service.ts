@@ -124,13 +124,29 @@ export async function createToolApproval(
     throw new Error("A valid tool call ID is required.");
   }
 
-  const argumentsHash = hashToolArguments(toolCall.arguments);
-  const preview = buildApprovalPreview(toolCall, metadata);
+  const rawWorkspaceArg = toolCall.arguments.workspaceId;
+  const hasValidWorkspaceUuid =
+    typeof rawWorkspaceArg === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      rawWorkspaceArg,
+    );
+  const effectiveArguments =
+    context.workspaceId && !hasValidWorkspaceUuid
+      ? { ...toolCall.arguments, workspaceId: context.workspaceId }
+      : toolCall.arguments;
+
+  const effectiveToolCall: AgentToolCall =
+    effectiveArguments === toolCall.arguments
+      ? toolCall
+      : { ...toolCall, arguments: effectiveArguments };
+
+  const argumentsHash = hashToolArguments(effectiveToolCall.arguments);
+  const preview = buildApprovalPreview(effectiveToolCall, metadata);
 
   const workspaceId =
-    typeof toolCall.arguments.workspaceId === "string"
-      ? toolCall.arguments.workspaceId
-      : null;
+    typeof effectiveToolCall.arguments.workspaceId === "string"
+      ? effectiveToolCall.arguments.workspaceId
+      : context.workspaceId ?? null;
 
   const expiresAt = new Date(
     Date.now() + APPROVAL_EXPIRY_MINUTES * 60 * 1000

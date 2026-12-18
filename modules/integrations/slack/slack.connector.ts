@@ -23,6 +23,30 @@ export function getMockSlackMessages() {
   return mockSlackLog;
 }
 
+function resolveSlackToken(ctx: IntegrationRuntimeContext): string | undefined {
+  return (
+    ctx.credentials?.accessToken?.trim() ||
+    ctx.credentials?.bearerToken?.trim() ||
+    undefined
+  );
+}
+
+function formatSlackApiError(errorCode: string | undefined, status: number): string {
+  switch (errorCode) {
+    case "not_in_channel":
+      return "Slack bot is not in this channel. Invite the app with /invite @YourBot or use a public channel with chat:write.public.";
+    case "channel_not_found":
+      return "Slack channel not found. Check the channel name (e.g. #general) or channel ID (e.g. C01234567).";
+    case "invalid_auth":
+    case "token_revoked":
+      return `Slack token is invalid or revoked (${errorCode}). Please reconnect Slack.`;
+    case "missing_scope":
+      return "Slack token is missing required scope (chat:write). Reconnect with chat:write and chat:write.public.";
+    default:
+      return `Slack API error: ${errorCode ?? status}`;
+  }
+}
+
 export async function testSlackConnection(
   ctx: IntegrationRuntimeContext,
 ): Promise<ConnectionTestResult> {
@@ -35,6 +59,13 @@ export async function testSlackConnection(
   }
 
   if (ctx.credentials?.webhookUrl) {
+    const webhookUrl = ctx.credentials.webhookUrl.trim();
+    if (!webhookUrl.startsWith("https://hooks.slack.com/")) {
+      throw new IntegrationError(
+        "INVALID_INTEGRATION_CONFIG",
+        "Slack Webhook URL must start with https://hooks.slack.com/.",
+      );
+    }
     return {
       ok: true,
       message: "Slack Incoming Webhook URL is configured.",
@@ -42,7 +73,7 @@ export async function testSlackConnection(
     };
   }
 
-  const token = ctx.credentials?.accessToken;
+  const token = resolveSlackToken(ctx);
   if (!token) {
     throw new IntegrationError(
       "CREDENTIALS_MISSING",
@@ -67,7 +98,7 @@ export async function testSlackConnection(
   if (!res.ok || !data.ok) {
     throw new IntegrationError(
       "PROVIDER_API_ERROR",
-      `Slack auth.test failed: ${data.error ?? res.status}`,
+      formatSlackApiError(data.error, res.status),
       { statusCode: res.status },
     );
   }
@@ -77,6 +108,71 @@ export async function testSlackConnection(
     message: `Connected to Slack workspace "${data.team ?? "Workspace"}".`,
     accountLabel: data.team,
   };
+}
+
+function isSlackChannelId(channel: string): boolean {
+  return /^[CGD][A-Z0-9]{6,}$/.test(channel);
+}
+
+async function resolveSlackChannelId(
+  token: string,
+  channelName: string,
+): Promise<string | null> {
+  const cleanName = channelName.replace(/^#/, "").trim().toLowerCase();
+  if (!cleanName) return null;
+
+  try {
+    const res = await fetch(
+      "https://slack.com/api/conversations.list?types=public_channel,private_channel&exclude_archived=true&limit=200",
+      {
+        method: "GET",
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      ok?: boolean;
+      channels?: Array<{ id?: string; name?: string; is_general?: boolean }>;
+    };
+    if (!data.ok || !Array.isArray(data.channels)) return null;
+
+    const match =
+      data.channels.find((c) => c.name?.toLowerCase() === cleanName) ??
+      (cleanName === "general"
+        ? data.channels.find((c) => c.is_general === true)
+        : undefined);
+
+    return match?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function postSlackMessage(
+  token: string,
+  channel: string,
+  text: string,
+): Promise<{
+  res: Response;
+  data: { ok?: boolean; channel?: string; ts?: string; error?: string };
+}> {
+  const res = await fetch("https://slack.com/api/chat.postMessage", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ channel, text }),
+  });
+
+  const data = (await res.json()) as {
+    ok?: boolean;
+    channel?: string;
+    ts?: string;
+    error?: string;
+  };
+
+  return { res, data };
 }
 
 export async function sendSlackNotification(
@@ -107,10 +203,18 @@ export async function sendSlackNotification(
   }
 
   if (ctx.credentials?.webhookUrl) {
-    const res = await fetch(ctx.credentials.webhookUrl, {
+    const webhookUrl = ctx.credentials.webhookUrl.trim();
+    if (!webhookUrl.startsWith("https://hooks.slack.com/")) {
+      throw new IntegrationError(
+        "INVALID_INTEGRATION_CONFIG",
+        "Slack Webhook URL must start with https://hooks.slack.com/.",
+      );
+    }
+
+    const res = await fetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: input.message, channel }),
+      body: JSON.stringify({ text: input.message }),
     });
 
     if (!res.ok) {
@@ -129,7 +233,7 @@ export async function sendSlackNotification(
     };
   }
 
-  const token = ctx.credentials?.accessToken;
+  const token = resolveSlackToken(ctx);
   if (!token) {
     throw new IntegrationError(
       "CREDENTIALS_MISSING",
@@ -137,29 +241,27 @@ export async function sendSlackNotification(
     );
   }
 
-  const res = await fetch("https://slack.com/api/chat.postMessage", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      channel,
-      text: input.message,
-    }),
-  });
+  let { res, data } = await postSlackMessage(token, channel, input.message);
 
-  const data = (await res.json()) as {
-    ok?: boolean;
-    channel?: string;
-    ts?: string;
-    error?: string;
-  };
+  if (
+    (!res.ok || !data.ok) &&
+    data.error === "channel_not_found" &&
+    !isSlackChannelId(channel)
+  ) {
+    const resolvedId = await resolveSlackChannelId(token, channel);
+    if (resolvedId) {
+      ({ res, data } = await postSlackMessage(
+        token,
+        resolvedId,
+        input.message,
+      ));
+    }
+  }
 
   if (!res.ok || !data.ok) {
     throw new IntegrationError(
       res.status === 429 ? "PROVIDER_RATE_LIMITED" : "PROVIDER_API_ERROR",
-      `Slack chat.postMessage failed: ${data.error ?? res.status}`,
+      formatSlackApiError(data.error, res.status),
       { statusCode: res.status, recoverable: res.status >= 500 || res.status === 429 },
     );
   }

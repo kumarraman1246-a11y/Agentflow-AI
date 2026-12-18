@@ -1,0 +1,4 @@
+ALTER TABLE public.workflows
+  ADD COLUMN IF NOT EXISTS trigger_type VARCHAR(20) NOT NULL DEFAULT 'manual',
+  ADD COLUMN IF NOT EXISTS cron_expression VARCHAR(100),
+  ADD COLUMN IF NOT EXISTS webhook_secret VARCHAR(128);

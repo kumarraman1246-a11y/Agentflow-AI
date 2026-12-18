@@ -1,57 +1,38 @@
-
 "use client";
 
-import { useState } from "react";
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { logoutUser } from "@/modules/auth/store/auth.slice";
 
 export function LogoutButton() {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const dispatch = useAppDispatch();
+  const loading = useAppSelector((state) => state.auth.loading);
 
   async function handleLogout() {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Logout failed.");
-      }
-
-      router.replace("/login");
-      router.refresh();
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong."
-      );
-    } finally {
-      setLoading(false);
+    const action = await dispatch(logoutUser());
+    if (logoutUser.rejected.match(action)) {
+      toast.error(action.payload ?? "Something went wrong.");
+      return;
     }
+    router.replace("/login");
+    router.refresh();
   }
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={handleLogout}
-        disabled={loading}
-        className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {loading ? "Logging out..." : "Log out"}
-      </button>
-
-      {error && (
-        <p className="mt-2 text-xs text-red-600">{error}</p>
-      )}
-    </div>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => void handleLogout()}
+      loading={loading}
+      className="h-8 gap-1.5 text-xs text-zinc-700 hover:text-zinc-900"
+    >
+      {!loading && <LogOut className="h-3.5 w-3.5" />}
+      <span>Sign out</span>
+    </Button>
   );
 }

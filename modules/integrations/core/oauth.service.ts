@@ -28,7 +28,7 @@ export const GOOGLE_OAUTH_SCOPES: Record<"gmail" | "google_sheets", string[]> =
     ],
   };
 
-export const SLACK_OAUTH_SCOPES = ["chat:write"];
+export const SLACK_OAUTH_SCOPES = ["chat:write", "chat:write.public", "channels:read"];
 
 export interface OAuthClientOverride {
   clientId?: string;
@@ -50,8 +50,8 @@ function getGoogleOAuthConfig(override?: OAuthClientOverride) {
     ? `https://${process.env.VERCEL_URL}/api/integrations/oauth/google/callback`
     : undefined;
   const redirectUri =
-    process.env.GOOGLE_OAUTH_REDIRECT_URI?.trim() ||
     override?.redirectUri?.trim() ||
+    process.env.GOOGLE_OAUTH_REDIRECT_URI?.trim() ||
     vercelFallback ||
     "http://localhost:3000/api/integrations/oauth/google/callback";
 
@@ -74,8 +74,8 @@ function getSlackOAuthConfig(override?: OAuthClientOverride) {
     ? `https://${process.env.VERCEL_URL}/api/integrations/oauth/slack/callback`
     : undefined;
   const redirectUri =
-    process.env.SLACK_REDIRECT_URI?.trim() ||
     override?.redirectUri?.trim() ||
+    process.env.SLACK_REDIRECT_URI?.trim() ||
     vercelFallback ||
     "http://localhost:3000/api/integrations/oauth/slack/callback";
 
@@ -325,6 +325,13 @@ export async function resolveValidCredentials(
   const credentials = await getDecryptedCredentials(integration.id, userId);
 
   if (!credentials) {
+    if (
+      integration.provider === "custom_rest" &&
+      (integration.config?.authType === "none" || !integration.config?.authType)
+    ) {
+      return null;
+    }
+
     throw new IntegrationError(
       "CREDENTIALS_MISSING",
       `No credentials found for ${integration.name}. Please reconnect.`,

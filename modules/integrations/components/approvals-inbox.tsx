@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -8,172 +8,56 @@ import {
   ShieldAlert,
   XCircle,
 } from "lucide-react";
-
-interface PendingApprovalItem {
-  id: string;
-  toolCallId: string;
-  toolName: string;
-  status: string;
-  conversationId: string;
-  threadId: string | null;
-  preview: {
-    toolName?: string;
-    description?: string;
-    riskLevel?: string;
-    category?: string;
-    arguments?: Record<string, unknown>;
-  } | null;
-  expiresAt: string;
-  createdAt: string;
-  source: "workflow" | "agent_chat";
-  executionId: string | null;
-  workflowId: string | null;
-  workflowName: string | null;
-  nodeId: string | null;
-}
+import { Loader } from "@/components/ui/loader";
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import {
+  fetchApprovals,
+  resolveApproval,
+  type PendingApprovalItem,
+} from "@/modules/integrations/store/approvals.slice";
 
 export function ApprovalsInbox() {
-  const [approvals, setApprovals] = useState<PendingApprovalItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [banner, setBanner] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
-
-  const fetchApprovals = useCallback(async () => {
-    const res = await fetch("/api/approvals");
-    const data = (await res.json()) as {
-      success: boolean;
-      approvals?: PendingApprovalItem[];
-      error?: string;
-    };
-    if (data.success) {
-      setApprovals(data.approvals ?? []);
-    } else {
-      setBanner({
-        type: "error",
-        text: data.error ?? "Failed to load pending approvals.",
-      });
-    }
-  }, []);
+  const dispatch = useAppDispatch();
+  const { items: approvals, loading, refreshing, busyId, banner } =
+    useAppSelector((state) => state.approvals);
 
   const loadApprovals = useCallback(async () => {
-    setLoading(true);
-    try {
-      await fetchApprovals();
-    } catch {
-      setBanner({ type: "error", text: "Failed to load pending approvals." });
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchApprovals]);
+    await dispatch(fetchApprovals());
+  }, [dispatch]);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/approvals")
-      .then((res) =>
-        res.json() as Promise<{
-          success: boolean;
-          approvals?: PendingApprovalItem[];
-          error?: string;
-        }>,
-      )
-      .then((data) => {
-        if (!active) return;
-        if (data.success) {
-          setApprovals(data.approvals ?? []);
-        } else {
-          setBanner({
-            type: "error",
-            text: data.error ?? "Failed to load pending approvals.",
-          });
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setBanner({
-            type: "error",
-            text: "Failed to load pending approvals.",
-          });
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    void dispatch(fetchApprovals());
+  }, [dispatch]);
 
   async function handleDecision(
     item: PendingApprovalItem,
     decision: "approve" | "reject",
   ) {
-    setBusyId(item.id);
-    setBanner(null);
-    try {
-      let res: Response;
-      if (item.source === "workflow" && item.executionId) {
-        const endpoint =
-          decision === "approve"
-            ? `/api/workflows/executions/${item.executionId}/resume`
-            : `/api/workflows/executions/${item.executionId}/reject`;
-        res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ approvalId: item.id }),
-        });
-      } else {
-        res = await fetch(
-          `/api/agents/approvals/${item.id}/${decision}`,
-          { method: "POST" },
-        );
-      }
-
-      const data = (await res.json()) as { success?: boolean; error?: string };
-      if (!res.ok || !data.success) {
-        setBanner({
-          type: "error",
-          text: data.error ?? `Failed to ${decision} request.`,
-        });
-      } else {
-        setBanner({
-          type: "success",
-          text:
-            decision === "approve"
-              ? item.source === "workflow"
-                ? "Approved and queued workflow resumption."
-                : "Approved and resumed AI agent execution."
-              : "Action rejected.",
-        });
-        await loadApprovals();
-      }
-    } finally {
-      setBusyId(null);
+    const action = await dispatch(resolveApproval({ item, decision }));
+    if (resolveApproval.fulfilled.match(action)) {
+      await loadApprovals();
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">
             Human Approvals
           </h1>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-zinc-500">
             Review and approve or reject sensitive external actions requested by
             AI agents and paused workflows.
           </p>
         </div>
         <button
           type="button"
+          disabled={loading || refreshing}
           onClick={() => void loadApprovals()}
-          className="inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
         >
-          <RefreshCw className="h-4 w-4" />
+          <RefreshCw className={`h-3.5 w-3.5 ${loading || refreshing ? "animate-spin" : ""}`} />
           Refresh
         </button>
       </div>
@@ -191,7 +75,7 @@ export function ApprovalsInbox() {
       )}
 
       {loading ? (
-        <p className="text-sm text-gray-500">Loading pending approvals...</p>
+        <Loader centered label="Loading pending approvals" />
       ) : approvals.length === 0 ? (
         <div className="rounded-xl border bg-white p-8 text-center">
           <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500" />

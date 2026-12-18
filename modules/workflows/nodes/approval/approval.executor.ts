@@ -41,18 +41,43 @@ export class ApprovalNodeExecutor
     try {
       registerBusinessTools();
 
-      const toolCall = parsedInput.data.toolCall;
-      const tool = toolRegistry.get(toolCall.name);
-      const metadata = tool.metadata;
+      const suppliedToolCall = parsedInput.data.toolCall;
+      let toolCall;
+      let metadata;
 
-      if (!metadata.requiresApproval) {
-        return {
-          status: "failed",
-          error: {
-            code: "TOOL_APPROVAL_NOT_REQUIRED",
-            message: `Tool "${toolCall.name}" does not require approval.`,
-            recoverable: false,
+      if (suppliedToolCall) {
+        const tool = toolRegistry.get(suppliedToolCall.name);
+        metadata = tool.metadata;
+
+        if (!metadata.requiresApproval) {
+          return {
+            status: "failed",
+            error: {
+              code: "TOOL_APPROVAL_NOT_REQUIRED",
+              message: `Tool "${suppliedToolCall.name}" does not require approval.`,
+              recoverable: false,
+            },
+          };
+        }
+
+        toolCall = suppliedToolCall;
+      } else {
+        toolCall = {
+          id: `${context.executionId}:${node.id}:approval`,
+          name: "workflow_approval",
+          arguments: {
+            title: node.config.title,
+            description: node.config.description,
           },
+        };
+        metadata = {
+          name: "workflow_approval",
+          description: node.config.description,
+          category: "workflow",
+          tags: ["approval"],
+          riskLevel: "medium" as const,
+          requiredPermissions: [],
+          requiresApproval: true,
         };
       }
 
@@ -62,6 +87,7 @@ export class ApprovalNodeExecutor
         {
           userId: parsedInput.data.userId,
           conversationId: parsedInput.data.conversationId,
+          ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
           threadId: parsedInput.data.threadId ?? context.threadId,
         },
       );

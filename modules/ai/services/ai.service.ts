@@ -21,10 +21,13 @@ import type {
   AIRequest,
   AIResponse,
   AIContextMessage,
+  AIProvider,
+  AIProviderName,
 } from "@/modules/ai/types/ai.types";
 
 import { geminiProvider } from "@/modules/ai/providers/gemini.provider";
-import { aiConfig } from "@/modules/ai/config/ai.config";
+import { groqProvider, isGroqConfigured } from "@/modules/ai/providers/groq.provider";
+import { aiConfig, groqConfig } from "@/modules/ai/config/ai.config";
 import { handleAIError, AIError } from "@/modules/ai/utils/ai-error";
 
 import { systemPrompts } from "@/modules/ai/prompts/system.prompts";
@@ -194,29 +197,87 @@ function buildConversationContext(
  *
  * Validates the complete response after all chunks are received.
  */
+const PROVIDER_REGISTRY: Record<AIProviderName, AIProvider> = {
+  gemini: geminiProvider,
+  groq: groqProvider,
+};
+
+function resolveProviderOrder(request: AIRequest): AIProviderName[] {
+  const isGroqModel =
+    typeof request.model === "string" &&
+    groqConfig.supportedModels.includes(
+      request.model.trim() as (typeof groqConfig.supportedModels)[number],
+    );
+
+  const primary: AIProviderName =
+    request.provider === "groq" || (!request.provider && isGroqModel)
+      ? "groq"
+      : "gemini";
+
+  if (primary === "groq") {
+    return ["groq", "gemini"];
+  }
+
+  return isGroqConfigured() ? ["gemini", "groq"] : ["gemini"];
+}
+
+function isFallbackEligibleError(error: unknown): boolean {
+  const normalized = handleAIError(error);
+  if (normalized.statusCode === 429 || normalized.statusCode === 502 || normalized.statusCode === 503) {
+    return true;
+  }
+  const msg = normalized.message.toLowerCase();
+  return (
+    msg.includes("429") ||
+    msg.includes("rate limit") ||
+    msg.includes("quota") ||
+    msg.includes("resource_exhausted") ||
+    msg.includes("overloaded")
+  );
+}
+
 export async function* streamAIResponse(
   request: AIRequest,
 ): AsyncIterable<string> {
   try {
     const providerRequest = prepareProviderRequest(request);
+    const providerOrder = resolveProviderOrder(request);
+    let completeResponse = "";
+    let lastError: unknown = null;
 
-    if (!geminiProvider.generateStream) {
-      throw new AIError(
-        "The configured AI provider does not support streaming.",
-        "AI_STREAMING_NOT_SUPPORTED",
-        501,
-      );
+    for (let i = 0; i < providerOrder.length; i += 1) {
+      const providerName = providerOrder[i]!;
+      const provider = PROVIDER_REGISTRY[providerName];
+      if (!provider.generateStream) {
+        continue;
+      }
+
+      let yieldedAny = false;
+      try {
+        for await (const chunk of provider.generateStream({
+          ...providerRequest,
+          provider: providerName,
+          model: providerName === providerOrder[0] ? providerRequest.model : undefined,
+        })) {
+          if (!chunk) continue;
+          yieldedAny = true;
+          completeResponse += chunk;
+          yield chunk;
+        }
+        lastError = null;
+        break;
+      } catch (err) {
+        lastError = err;
+        const hasNext = i < providerOrder.length - 1;
+        if (!yieldedAny && hasNext && isFallbackEligibleError(err)) {
+          continue;
+        }
+        throw err;
+      }
     }
 
-    let completeResponse = "";
-
-    for await (const chunk of geminiProvider.generateStream(
-      providerRequest,
-    )) {
-      if (!chunk) continue;
-
-      completeResponse += chunk;
-      yield chunk;
+    if (lastError) {
+      throw lastError;
     }
 
     // Reject empty or whitespace-only responses.
@@ -267,6 +328,8 @@ function prepareProviderRequest(request: AIRequest): AIRequest {
 
   return {
     prompt,
+    provider: request.provider,
+    model: request.model,
     systemInstruction,
     temperature: request.temperature ?? aiConfig.defaultTemperature,
     maxOutputTokens:
@@ -282,9 +345,35 @@ export async function generateAIResponse(
   try {
     // Prepare the provider request using shared prompt and context logic.
     const providerRequest = prepareProviderRequest(request);
+    const providerOrder = resolveProviderOrder(request);
 
-    // Generate a response using the configured Gemini provider.
-   const providerResponse = await geminiProvider.generate(providerRequest);
+    let providerResponse: AIResponse | undefined;
+    let lastError: unknown;
+
+    for (let i = 0; i < providerOrder.length; i += 1) {
+      const providerName = providerOrder[i]!;
+      const provider = PROVIDER_REGISTRY[providerName];
+      try {
+        providerResponse = await provider.generate({
+          ...providerRequest,
+          provider: providerName,
+          model: providerName === providerOrder[0] ? providerRequest.model : undefined,
+        });
+        lastError = undefined;
+        break;
+      } catch (err) {
+        lastError = err;
+        const hasNext = i < providerOrder.length - 1;
+        if (hasNext && isFallbackEligibleError(err)) {
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    if (!providerResponse) {
+      throw lastError ?? new AIError("No AI provider available.", "AI_PROVIDER_ERROR", 502);
+    }
 
     // Validate the provider response against the expected schema.
     const validationResult =

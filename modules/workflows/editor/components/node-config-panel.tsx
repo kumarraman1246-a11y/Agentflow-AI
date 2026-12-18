@@ -9,6 +9,11 @@ import type {
   WorkflowCanvasNodeData,
   WorkflowMetadataState,
 } from "@/modules/workflows/editor/types/editor.types";
+import {
+  FriendlyInputBuilder,
+  type FriendlyInputFieldHint,
+  type VariableSuggestion,
+} from "./friendly-input-builder";
 import { AVAILABLE_BUSINESS_TOOLS } from "@/modules/workflows/editor/utils/node-templates";
 import type { ActionNodeConfig } from "@/modules/workflows/nodes/action/action.types";
 import type { AIAgentNodeConfig } from "@/modules/workflows/nodes/ai-agent/ai-agent.types";
@@ -132,6 +137,73 @@ function MappingEditor({
   );
 }
 
+const TOOL_FIELD_HINTS: Record<string, FriendlyInputFieldHint[]> = {
+  customer_search: [
+    { key: "name", label: "Customer Name", placeholder: "e.g. John Doe" },
+    { key: "email", label: "Customer Email", placeholder: "e.g. john@acme.com" },
+    { key: "company", label: "Company", placeholder: "e.g. Acme Corp" },
+  ],
+  customer_creator: [
+    { key: "name", label: "Customer Name", placeholder: "e.g. John Doe" },
+    { key: "email", label: "Email", placeholder: "e.g. john@acme.com" },
+    { key: "phone", label: "Phone", placeholder: "e.g. +1 555-0100" },
+    { key: "company", label: "Company", placeholder: "e.g. Acme Corp" },
+    { key: "notes", label: "Notes", type: "textarea", placeholder: "Customer notes..." },
+  ],
+  customer_analyzer: [
+    { key: "name", label: "Customer Name", placeholder: "e.g. John Doe" },
+    { key: "email", label: "Email", placeholder: "e.g. john@acme.com" },
+    { key: "company", label: "Company", placeholder: "e.g. Acme Corp" },
+    { key: "notes", label: "Notes / Context", type: "textarea", placeholder: "Customer background or notes..." },
+  ],
+  email_generator: [
+    { key: "recipientName", label: "Recipient Name", placeholder: "e.g. John Doe" },
+    { key: "recipientEmail", label: "Recipient Email", placeholder: "e.g. john@acme.com" },
+    { key: "purpose", label: "Email Purpose", placeholder: "e.g. Welcome onboarding" },
+    { key: "tone", label: "Tone", type: "select", options: ["professional", "friendly", "concise", "formal"] },
+    { key: "context", label: "Additional Context", type: "textarea", placeholder: "Key details to mention...", autoFilled: true },
+  ],
+  task_creator: [
+    { key: "title", label: "Task Title", placeholder: "e.g. Follow up with John" },
+    { key: "priority", label: "Priority", type: "select", options: ["low", "medium", "high"] },
+    { key: "description", label: "Description", type: "textarea", placeholder: "Auto-filled from AI...", autoFilled: true },
+  ],
+  database_reader: [
+    { key: "resource", label: "Record Type", type: "select", options: ["customers", "tasks"] },
+    { key: "limit", label: "Max Records", type: "number", placeholder: "10" },
+  ],
+  document_search: [
+    { key: "query", label: "Search Question", placeholder: "e.g. What is our refund policy?" },
+    { key: "limit", label: "Max Results", type: "number", placeholder: "5" },
+  ],
+  gmail_send_email: [
+    { key: "to", label: "To Email", placeholder: "e.g. john@acme.com" },
+    { key: "subject", label: "Subject", placeholder: "Auto-filled by AI", autoFilled: true },
+    { key: "body", label: "Email Body", type: "textarea", placeholder: "Auto-filled by AI", autoFilled: true },
+  ],
+  slack_send_notification: [
+    { key: "channel", label: "Slack Channel", placeholder: "#general" },
+    { key: "text", label: "Message", type: "textarea", placeholder: "Auto-filled by AI", autoFilled: true },
+  ],
+};
+
+const WORKFLOW_VARIABLE_SUGGESTIONS: VariableSuggestion[] = [
+  { label: "AI: Email Body", token: "{{previous.emailBody}}" },
+  { label: "AI: Email Subject", token: "{{previous.emailSubject}}" },
+  { label: "AI: Full Summary", token: "{{previous.finalResponse}}" },
+  { label: "Trigger: Customer Name", token: "{{trigger.customerName}}" },
+  { label: "Trigger: Customer Email", token: "{{trigger.customerEmail}}" },
+  { label: "Trigger: Priority", token: "{{trigger.priority}}" },
+  { label: "Trigger: Amount", token: "{{trigger.amount}}" },
+];
+
+const CONDITION_FIELD_PRESETS = [
+  { label: "AI Status", value: "previous.status" },
+  { label: "Trigger Priority", value: "variables.priority" },
+  { label: "Trigger Amount", value: "variables.amount" },
+  { label: "Customer Name", value: "variables.customerName" },
+];
+
 export function NodeConfigPanel({
   selectedNode,
   metadata,
@@ -140,7 +212,6 @@ export function NodeConfigPanel({
   onDeleteNode,
   onUpdateMetadata,
 }: NodeConfigPanelProps) {
-  const [actionArgsError, setActionArgsError] = useState<string | null>(null);
 
   if (!selectedNode) {
     return (
@@ -445,6 +516,23 @@ export function NodeConfigPanel({
                         placeholder="field.path"
                         className="min-w-0 flex-1 rounded border bg-white px-2 py-1 font-mono text-[11px]"
                       />
+                      <select
+                        value=""
+                        aria-label="Pick condition field"
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            updateRule(idx, { field: e.target.value });
+                          }
+                        }}
+                        className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-1 text-[10px] font-medium text-indigo-700"
+                      >
+                        <option value="">Pick field...</option>
+                        {CONDITION_FIELD_PRESETS.map((preset) => (
+                          <option key={preset.value} value={preset.value}>
+                            {preset.label}
+                          </option>
+                        ))}
+                      </select>
                       {cfg.rules.length > 1 && (
                         <button
                           type="button"
@@ -542,34 +630,19 @@ export function NodeConfigPanel({
                 </select>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  Arguments (JSON)
-                </label>
-                <textarea
-                  rows={5}
-                  defaultValue={JSON.stringify(cfg.arguments ?? {}, null, 2)}
-                  key={`${selectedNode.id}-${cfg.toolName}`}
-                  onChange={(e) => {
-                    try {
-                      const parsed = JSON.parse(e.target.value) as Record<
-                        string,
-                        unknown
-                      >;
-                      setActionArgsError(null);
-                      onUpdateNodeData(selectedNode.id, {
-                        config: { ...cfg, arguments: parsed },
-                      });
-                    } catch {
-                      setActionArgsError("Invalid JSON object.");
-                    }
-                  }}
-                  className="w-full rounded-md border px-2.5 py-1.5 font-mono text-[11px]"
-                />
-                {actionArgsError && (
-                  <p className="text-[11px] text-red-600">{actionArgsError}</p>
-                )}
-              </div>
+              <FriendlyInputBuilder
+                key={`${selectedNode.id}-${cfg.toolName}`}
+                title="Tool Inputs"
+                description="Fill in the fields or pick data from a previous step (no coding required)."
+                value={cfg.arguments ?? {}}
+                fieldHints={TOOL_FIELD_HINTS[cfg.toolName] ?? []}
+                variableSuggestions={WORKFLOW_VARIABLE_SUGGESTIONS}
+                onChange={(nextArgs) =>
+                  onUpdateNodeData(selectedNode.id, {
+                    config: { ...cfg, arguments: nextArgs },
+                  })
+                }
+              />
             </div>
           );
         })()}

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Loader } from "@/components/ui/loader";
 import { IntegrationsDashboard } from "@/modules/integrations/components/integrations-dashboard";
 
 async function IntegrationsWithParams({
@@ -22,7 +23,7 @@ export default function IntegrationsPage({
   searchParams: Promise<{ error?: string; connected?: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="text-sm text-gray-500">Loading integrations...</div>}>
+    <Suspense fallback={<Loader centered size="lg" label="Loading integrations" />}>
       <IntegrationsWithParams searchParams={searchParams} />
     </Suspense>
   );

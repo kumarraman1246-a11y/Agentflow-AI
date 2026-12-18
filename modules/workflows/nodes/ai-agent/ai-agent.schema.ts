@@ -35,4 +35,8 @@ export const AIAgentNodeOutputSchema = z.object({
   ]),
 
   threadId: z.string().trim().min(1),
+
+  emailSubject: z.string().optional(),
+
+  emailBody: z.string().optional(),
 }).strict();

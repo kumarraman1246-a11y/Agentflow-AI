@@ -9,6 +9,12 @@ import {
 } from "@xyflow/react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import {
+  executeWorkflowDefinition,
+  saveWorkflowDefinition,
+  testWorkflowDefinition,
+} from "@/modules/workflows/store/workflows.slice";
 
 import { validateWorkflowDefinition } from "@/modules/workflows/definitions/workflow-validation";
 import type {
@@ -71,10 +77,11 @@ export function useWorkflowEditor(initialWorkflow: WorkflowDefinition) {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(
     initialGraph.nodes[0]?.id ?? null,
   );
+  const dispatch = useAppDispatch();
+  const { isSaving, isTesting, isExecuting } = useAppSelector(
+    (state) => state.workflows,
+  );
   const [isDirty, setIsDirty] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isTesting, setIsTesting] = useState(false);
-  const [isExecuting, setIsExecuting] = useState(false);
   const validation = useMemo<EditorValidationState>(() => {
     const def = toWorkflowDefinition({ metadata, nodes, edges });
     return validateWorkflowDefinition(def);
@@ -258,64 +265,35 @@ export function useWorkflowEditor(initialWorkflow: WorkflowDefinition) {
         return false;
       }
 
-      setIsSaving(true);
-      try {
-        const res = await fetch(`/api/workflows/${candidate.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ workflow: candidate }),
-        });
-        const data = (await res.json()) as {
-          success: boolean;
-          workflow?: WorkflowDefinition;
-          error?: string;
-        };
-
-        if (!res.ok || !data.success) {
-          toast.error(data.error ?? "Failed to save workflow.");
-          return false;
-        }
-
-        if (overrideMetadata) {
-          setMetadata((prev) => ({ ...prev, ...overrideMetadata }));
-        }
-        setIsDirty(false);
-        toast.success("Workflow saved.");
-        return true;
-      } catch {
-        toast.error("Network error while saving workflow.");
+      const action = await dispatch(saveWorkflowDefinition({ workflow: candidate }));
+      if (saveWorkflowDefinition.rejected.match(action)) {
+        toast.error(action.payload ?? "Failed to save workflow.");
         return false;
-      } finally {
-        setIsSaving(false);
       }
+
+      if (overrideMetadata) {
+        setMetadata((prev) => ({ ...prev, ...overrideMetadata }));
+      }
+      setIsDirty(false);
+      toast.success("Workflow saved.");
+      return true;
     },
-    [buildWorkflowDefinition],
+    [buildWorkflowDefinition, dispatch],
   );
 
   const runDryTest = useCallback(
     async (triggerInput: Record<string, unknown>): Promise<DryRunWorkflowResult | null> => {
       const candidate = buildWorkflowDefinition();
-
-      setIsTesting(true);
-      try {
-        const res = await fetch(`/api/workflows/${candidate.id}/test`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ workflow: candidate, triggerInput }),
-        });
-        const data = (await res.json()) as DryRunWorkflowResult & {
-          success?: boolean;
-          error?: string;
-        };
-        return data;
-      } catch {
-        toast.error("Failed to run dry-run test.");
+      const action = await dispatch(
+        testWorkflowDefinition({ workflow: candidate, triggerInput }),
+      );
+      if (testWorkflowDefinition.rejected.match(action)) {
+        toast.error(action.payload ?? "Failed to run dry-run test.");
         return null;
-      } finally {
-        setIsTesting(false);
       }
+      return action.payload;
     },
-    [buildWorkflowDefinition],
+    [buildWorkflowDefinition, dispatch],
   );
 
   const executeWorkflow = useCallback(
@@ -330,41 +308,22 @@ export function useWorkflowEditor(initialWorkflow: WorkflowDefinition) {
         }
       }
 
-      setIsExecuting(true);
-      try {
-        const res = await fetch(`/api/workflows/${metadata.id}/execute`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            conversationId: params.conversationId,
-            triggerInput: params.triggerInput ?? {},
-          }),
-        });
-        const data = (await res.json()) as {
-          success: boolean;
-          executionId?: string;
-          status?: string;
-          error?: string;
-        };
-
-        if (!res.ok || !data.success || !data.executionId) {
-          toast.error(data.error ?? "Failed to execute workflow.");
-          return null;
-        }
-
-        toast.success("Workflow execution queued.");
-        return {
-          executionId: data.executionId,
-          status: data.status ?? "pending",
-        };
-      } catch {
-        toast.error("Network error while starting execution.");
+      const action = await dispatch(
+        executeWorkflowDefinition({
+          workflowId: metadata.id,
+          conversationId: params.conversationId,
+          triggerInput: params.triggerInput ?? {},
+        }),
+      );
+      if (executeWorkflowDefinition.rejected.match(action)) {
+        toast.error(action.payload ?? "Failed to execute workflow.");
         return null;
-      } finally {
-        setIsExecuting(false);
       }
+
+      toast.success("Workflow execution queued.");
+      return action.payload;
     },
-    [isDirty, metadata.id, saveWorkflow],
+    [dispatch, isDirty, metadata.id, saveWorkflow],
   );
 
   const selectedNode = useMemo(

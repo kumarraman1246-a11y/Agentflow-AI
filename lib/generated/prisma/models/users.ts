@@ -209,6 +209,8 @@ export type usersWhereInput = {
   workflows?: Prisma.WorkflowsListRelationFilter
   workflow_executions?: Prisma.Workflow_executionsListRelationFilter
   workflow_node_executions?: Prisma.Workflow_node_executionsListRelationFilter
+  workflow_execution_logs?: Prisma.Workflow_execution_logsListRelationFilter
+  model_usage_logs?: Prisma.Model_usage_logsListRelationFilter
   documents?: Prisma.DocumentsListRelationFilter
   document_chunks?: Prisma.Document_chunksListRelationFilter
   integrations?: Prisma.IntegrationsListRelationFilter
@@ -234,6 +236,8 @@ export type usersOrderByWithRelationInput = {
   workflows?: Prisma.workflowsOrderByRelationAggregateInput
   workflow_executions?: Prisma.workflow_executionsOrderByRelationAggregateInput
   workflow_node_executions?: Prisma.workflow_node_executionsOrderByRelationAggregateInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsOrderByRelationAggregateInput
+  model_usage_logs?: Prisma.model_usage_logsOrderByRelationAggregateInput
   documents?: Prisma.documentsOrderByRelationAggregateInput
   document_chunks?: Prisma.document_chunksOrderByRelationAggregateInput
   integrations?: Prisma.integrationsOrderByRelationAggregateInput
@@ -262,6 +266,8 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   workflows?: Prisma.WorkflowsListRelationFilter
   workflow_executions?: Prisma.Workflow_executionsListRelationFilter
   workflow_node_executions?: Prisma.Workflow_node_executionsListRelationFilter
+  workflow_execution_logs?: Prisma.Workflow_execution_logsListRelationFilter
+  model_usage_logs?: Prisma.Model_usage_logsListRelationFilter
   documents?: Prisma.DocumentsListRelationFilter
   document_chunks?: Prisma.Document_chunksListRelationFilter
   integrations?: Prisma.IntegrationsListRelationFilter
@@ -313,6 +319,8 @@ export type usersCreateInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -338,6 +346,8 @@ export type usersUncheckedCreateInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -363,6 +373,8 @@ export type usersUpdateInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -388,6 +400,8 @@ export type usersUncheckedUpdateInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -617,6 +631,34 @@ export type usersUpdateOneRequiredWithoutWorkflow_node_executionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutWorkflow_node_executionsInput, Prisma.usersUpdateWithoutWorkflow_node_executionsInput>, Prisma.usersUncheckedUpdateWithoutWorkflow_node_executionsInput>
 }
 
+export type usersCreateNestedOneWithoutWorkflow_execution_logsInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutWorkflow_execution_logsInput, Prisma.usersUncheckedCreateWithoutWorkflow_execution_logsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutWorkflow_execution_logsInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutWorkflow_execution_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutWorkflow_execution_logsInput, Prisma.usersUncheckedCreateWithoutWorkflow_execution_logsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutWorkflow_execution_logsInput
+  upsert?: Prisma.usersUpsertWithoutWorkflow_execution_logsInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutWorkflow_execution_logsInput, Prisma.usersUpdateWithoutWorkflow_execution_logsInput>, Prisma.usersUncheckedUpdateWithoutWorkflow_execution_logsInput>
+}
+
+export type usersCreateNestedOneWithoutModel_usage_logsInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutModel_usage_logsInput, Prisma.usersUncheckedCreateWithoutModel_usage_logsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutModel_usage_logsInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutModel_usage_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutModel_usage_logsInput, Prisma.usersUncheckedCreateWithoutModel_usage_logsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutModel_usage_logsInput
+  upsert?: Prisma.usersUpsertWithoutModel_usage_logsInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutModel_usage_logsInput, Prisma.usersUpdateWithoutModel_usage_logsInput>, Prisma.usersUncheckedUpdateWithoutModel_usage_logsInput>
+}
+
 export type usersCreateNestedOneWithoutDocumentsInput = {
   create?: Prisma.XOR<Prisma.usersCreateWithoutDocumentsInput, Prisma.usersUncheckedCreateWithoutDocumentsInput>
   connectOrCreate?: Prisma.usersCreateOrConnectWithoutDocumentsInput
@@ -691,6 +733,8 @@ export type usersCreateWithoutProfilesInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -715,6 +759,8 @@ export type usersUncheckedCreateWithoutProfilesInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -755,6 +801,8 @@ export type usersUpdateWithoutProfilesInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -779,6 +827,8 @@ export type usersUncheckedUpdateWithoutProfilesInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -803,6 +853,8 @@ export type usersCreateWithoutWorkspace_membersInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -827,6 +879,8 @@ export type usersUncheckedCreateWithoutWorkspace_membersInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -867,6 +921,8 @@ export type usersUpdateWithoutWorkspace_membersInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -891,6 +947,8 @@ export type usersUncheckedUpdateWithoutWorkspace_membersInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -915,6 +973,8 @@ export type usersCreateWithoutWorkspacesInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -939,6 +999,8 @@ export type usersUncheckedCreateWithoutWorkspacesInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -979,6 +1041,8 @@ export type usersUpdateWithoutWorkspacesInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1003,6 +1067,8 @@ export type usersUncheckedUpdateWithoutWorkspacesInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1027,6 +1093,8 @@ export type usersCreateWithoutCreated_customersInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -1051,6 +1119,8 @@ export type usersUncheckedCreateWithoutCreated_customersInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -1091,6 +1161,8 @@ export type usersUpdateWithoutCreated_customersInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1115,6 +1187,8 @@ export type usersUncheckedUpdateWithoutCreated_customersInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1139,6 +1213,8 @@ export type usersCreateWithoutCreated_tasksInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -1163,6 +1239,8 @@ export type usersUncheckedCreateWithoutCreated_tasksInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -1203,6 +1281,8 @@ export type usersUpdateWithoutCreated_tasksInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1227,6 +1307,8 @@ export type usersUncheckedUpdateWithoutCreated_tasksInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1251,6 +1333,8 @@ export type usersCreateWithoutConversationsInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -1275,6 +1359,8 @@ export type usersUncheckedCreateWithoutConversationsInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -1315,6 +1401,8 @@ export type usersUpdateWithoutConversationsInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1339,6 +1427,8 @@ export type usersUncheckedUpdateWithoutConversationsInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1363,6 +1453,8 @@ export type usersCreateWithoutAgent_tool_approvalsInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -1387,6 +1479,8 @@ export type usersUncheckedCreateWithoutAgent_tool_approvalsInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -1427,6 +1521,8 @@ export type usersUpdateWithoutAgent_tool_approvalsInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1451,6 +1547,8 @@ export type usersUncheckedUpdateWithoutAgent_tool_approvalsInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1475,6 +1573,8 @@ export type usersCreateWithoutAgent_tool_executionsInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -1499,6 +1599,8 @@ export type usersUncheckedCreateWithoutAgent_tool_executionsInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -1539,6 +1641,8 @@ export type usersUpdateWithoutAgent_tool_executionsInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1563,6 +1667,8 @@ export type usersUncheckedUpdateWithoutAgent_tool_executionsInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1587,6 +1693,8 @@ export type usersCreateWithoutWorkflowsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -1611,6 +1719,8 @@ export type usersUncheckedCreateWithoutWorkflowsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -1651,6 +1761,8 @@ export type usersUpdateWithoutWorkflowsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1675,6 +1787,8 @@ export type usersUncheckedUpdateWithoutWorkflowsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1699,6 +1813,8 @@ export type usersCreateWithoutWorkflow_executionsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutUsersInput
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -1723,6 +1839,8 @@ export type usersUncheckedCreateWithoutWorkflow_executionsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -1763,6 +1881,8 @@ export type usersUpdateWithoutWorkflow_executionsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutUsersNestedInput
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1787,6 +1907,8 @@ export type usersUncheckedUpdateWithoutWorkflow_executionsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1811,6 +1933,8 @@ export type usersCreateWithoutWorkflow_node_executionsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutUsersInput
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -1835,6 +1959,8 @@ export type usersUncheckedCreateWithoutWorkflow_node_executionsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -1875,6 +2001,8 @@ export type usersUpdateWithoutWorkflow_node_executionsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutUsersNestedInput
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -1899,6 +2027,248 @@ export type usersUncheckedUpdateWithoutWorkflow_node_executionsInput = {
   agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
+  documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
+  document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
+  integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_credentials?: Prisma.integration_credentialsUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutWorkflow_execution_logsInput = {
+  id?: string
+  email: string
+  password_hash: string
+  is_verified?: boolean
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  profiles?: Prisma.profilesCreateNestedOneWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  workspaces?: Prisma.workspacesCreateNestedManyWithoutUsersInput
+  conversations?: Prisma.conversationsCreateNestedManyWithoutUsersInput
+  created_customers?: Prisma.customersCreateNestedManyWithoutUsersInput
+  created_tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutUsersInput
+  agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutUsersInput
+  workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
+  workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
+  workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
+  documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
+  document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
+  integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
+  integration_credentials?: Prisma.integration_credentialsCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutWorkflow_execution_logsInput = {
+  id?: string
+  email: string
+  password_hash: string
+  is_verified?: boolean
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  profiles?: Prisma.profilesUncheckedCreateNestedOneWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  workspaces?: Prisma.workspacesUncheckedCreateNestedManyWithoutUsersInput
+  conversations?: Prisma.conversationsUncheckedCreateNestedManyWithoutUsersInput
+  created_customers?: Prisma.customersUncheckedCreateNestedManyWithoutUsersInput
+  created_tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutUsersInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
+  documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
+  document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
+  integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_credentials?: Prisma.integration_credentialsUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutWorkflow_execution_logsInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutWorkflow_execution_logsInput, Prisma.usersUncheckedCreateWithoutWorkflow_execution_logsInput>
+}
+
+export type usersUpsertWithoutWorkflow_execution_logsInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutWorkflow_execution_logsInput, Prisma.usersUncheckedUpdateWithoutWorkflow_execution_logsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutWorkflow_execution_logsInput, Prisma.usersUncheckedCreateWithoutWorkflow_execution_logsInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutWorkflow_execution_logsInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutWorkflow_execution_logsInput, Prisma.usersUncheckedUpdateWithoutWorkflow_execution_logsInput>
+}
+
+export type usersUpdateWithoutWorkflow_execution_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  is_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profiles?: Prisma.profilesUpdateOneWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  workspaces?: Prisma.workspacesUpdateManyWithoutUsersNestedInput
+  conversations?: Prisma.conversationsUpdateManyWithoutUsersNestedInput
+  created_customers?: Prisma.customersUpdateManyWithoutUsersNestedInput
+  created_tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutUsersNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutUsersNestedInput
+  workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
+  workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
+  workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
+  documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
+  document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
+  integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
+  integration_credentials?: Prisma.integration_credentialsUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutWorkflow_execution_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  is_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profiles?: Prisma.profilesUncheckedUpdateOneWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  workspaces?: Prisma.workspacesUncheckedUpdateManyWithoutUsersNestedInput
+  conversations?: Prisma.conversationsUncheckedUpdateManyWithoutUsersNestedInput
+  created_customers?: Prisma.customersUncheckedUpdateManyWithoutUsersNestedInput
+  created_tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutUsersNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
+  documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
+  document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
+  integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
+  integration_credentials?: Prisma.integration_credentialsUncheckedUpdateManyWithoutUsersNestedInput
+}
+
+export type usersCreateWithoutModel_usage_logsInput = {
+  id?: string
+  email: string
+  password_hash: string
+  is_verified?: boolean
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  profiles?: Prisma.profilesCreateNestedOneWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutUsersInput
+  workspaces?: Prisma.workspacesCreateNestedManyWithoutUsersInput
+  conversations?: Prisma.conversationsCreateNestedManyWithoutUsersInput
+  created_customers?: Prisma.customersCreateNestedManyWithoutUsersInput
+  created_tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutUsersInput
+  agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutUsersInput
+  workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
+  workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
+  workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
+  document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
+  integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
+  integration_credentials?: Prisma.integration_credentialsCreateNestedManyWithoutUsersInput
+}
+
+export type usersUncheckedCreateWithoutModel_usage_logsInput = {
+  id?: string
+  email: string
+  password_hash: string
+  is_verified?: boolean
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  profiles?: Prisma.profilesUncheckedCreateNestedOneWithoutUsersInput
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutUsersInput
+  workspaces?: Prisma.workspacesUncheckedCreateNestedManyWithoutUsersInput
+  conversations?: Prisma.conversationsUncheckedCreateNestedManyWithoutUsersInput
+  created_customers?: Prisma.customersUncheckedCreateNestedManyWithoutUsersInput
+  created_tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutUsersInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
+  document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
+  integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
+  integration_credentials?: Prisma.integration_credentialsUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type usersCreateOrConnectWithoutModel_usage_logsInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutModel_usage_logsInput, Prisma.usersUncheckedCreateWithoutModel_usage_logsInput>
+}
+
+export type usersUpsertWithoutModel_usage_logsInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutModel_usage_logsInput, Prisma.usersUncheckedUpdateWithoutModel_usage_logsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutModel_usage_logsInput, Prisma.usersUncheckedCreateWithoutModel_usage_logsInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutModel_usage_logsInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutModel_usage_logsInput, Prisma.usersUncheckedUpdateWithoutModel_usage_logsInput>
+}
+
+export type usersUpdateWithoutModel_usage_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  is_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profiles?: Prisma.profilesUpdateOneWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutUsersNestedInput
+  workspaces?: Prisma.workspacesUpdateManyWithoutUsersNestedInput
+  conversations?: Prisma.conversationsUpdateManyWithoutUsersNestedInput
+  created_customers?: Prisma.customersUpdateManyWithoutUsersNestedInput
+  created_tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutUsersNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutUsersNestedInput
+  workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
+  workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
+  workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
+  document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
+  integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
+  integration_credentials?: Prisma.integration_credentialsUpdateManyWithoutUsersNestedInput
+}
+
+export type usersUncheckedUpdateWithoutModel_usage_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password_hash?: Prisma.StringFieldUpdateOperationsInput | string
+  is_verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profiles?: Prisma.profilesUncheckedUpdateOneWithoutUsersNestedInput
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutUsersNestedInput
+  workspaces?: Prisma.workspacesUncheckedUpdateManyWithoutUsersNestedInput
+  conversations?: Prisma.conversationsUncheckedUpdateManyWithoutUsersNestedInput
+  created_customers?: Prisma.customersUncheckedUpdateManyWithoutUsersNestedInput
+  created_tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutUsersNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1924,6 +2294,8 @@ export type usersCreateWithoutDocumentsInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
   integration_credentials?: Prisma.integration_credentialsCreateNestedManyWithoutUsersInput
@@ -1948,6 +2320,8 @@ export type usersUncheckedCreateWithoutDocumentsInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_credentials?: Prisma.integration_credentialsUncheckedCreateNestedManyWithoutUsersInput
@@ -1988,6 +2362,8 @@ export type usersUpdateWithoutDocumentsInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
   integration_credentials?: Prisma.integration_credentialsUpdateManyWithoutUsersNestedInput
@@ -2012,6 +2388,8 @@ export type usersUncheckedUpdateWithoutDocumentsInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_credentials?: Prisma.integration_credentialsUncheckedUpdateManyWithoutUsersNestedInput
@@ -2036,6 +2414,8 @@ export type usersCreateWithoutDocument_chunksInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
   integration_credentials?: Prisma.integration_credentialsCreateNestedManyWithoutUsersInput
@@ -2060,6 +2440,8 @@ export type usersUncheckedCreateWithoutDocument_chunksInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
   integration_credentials?: Prisma.integration_credentialsUncheckedCreateNestedManyWithoutUsersInput
@@ -2100,6 +2482,8 @@ export type usersUpdateWithoutDocument_chunksInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
   integration_credentials?: Prisma.integration_credentialsUpdateManyWithoutUsersNestedInput
@@ -2124,6 +2508,8 @@ export type usersUncheckedUpdateWithoutDocument_chunksInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
   integration_credentials?: Prisma.integration_credentialsUncheckedUpdateManyWithoutUsersNestedInput
@@ -2148,6 +2534,8 @@ export type usersCreateWithoutIntegrationsInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integration_credentials?: Prisma.integration_credentialsCreateNestedManyWithoutUsersInput
@@ -2172,6 +2560,8 @@ export type usersUncheckedCreateWithoutIntegrationsInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integration_credentials?: Prisma.integration_credentialsUncheckedCreateNestedManyWithoutUsersInput
@@ -2212,6 +2602,8 @@ export type usersUpdateWithoutIntegrationsInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integration_credentials?: Prisma.integration_credentialsUpdateManyWithoutUsersNestedInput
@@ -2236,6 +2628,8 @@ export type usersUncheckedUpdateWithoutIntegrationsInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integration_credentials?: Prisma.integration_credentialsUncheckedUpdateManyWithoutUsersNestedInput
@@ -2260,6 +2654,8 @@ export type usersCreateWithoutIntegration_credentialsInput = {
   workflows?: Prisma.workflowsCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutUsersInput
@@ -2284,6 +2680,8 @@ export type usersUncheckedCreateWithoutIntegration_credentialsInput = {
   workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutUsersInput
   workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutUsersInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutUsersInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutUsersInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutUsersInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutUsersInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutUsersInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutUsersInput
@@ -2324,6 +2722,8 @@ export type usersUpdateWithoutIntegration_credentialsInput = {
   workflows?: Prisma.workflowsUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutUsersNestedInput
@@ -2348,6 +2748,8 @@ export type usersUncheckedUpdateWithoutIntegration_credentialsInput = {
   workflows?: Prisma.workflowsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutUsersNestedInput
   workflow_node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutUsersNestedInput
+  workflow_execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutUsersNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutUsersNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutUsersNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutUsersNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutUsersNestedInput
@@ -2369,6 +2771,8 @@ export type UsersCountOutputType = {
   workflows: number
   workflow_executions: number
   workflow_node_executions: number
+  workflow_execution_logs: number
+  model_usage_logs: number
   documents: number
   document_chunks: number
   integrations: number
@@ -2386,6 +2790,8 @@ export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   workflows?: boolean | UsersCountOutputTypeCountWorkflowsArgs
   workflow_executions?: boolean | UsersCountOutputTypeCountWorkflow_executionsArgs
   workflow_node_executions?: boolean | UsersCountOutputTypeCountWorkflow_node_executionsArgs
+  workflow_execution_logs?: boolean | UsersCountOutputTypeCountWorkflow_execution_logsArgs
+  model_usage_logs?: boolean | UsersCountOutputTypeCountModel_usage_logsArgs
   documents?: boolean | UsersCountOutputTypeCountDocumentsArgs
   document_chunks?: boolean | UsersCountOutputTypeCountDocument_chunksArgs
   integrations?: boolean | UsersCountOutputTypeCountIntegrationsArgs
@@ -2475,6 +2881,20 @@ export type UsersCountOutputTypeCountWorkflow_node_executionsArgs<ExtArgs extend
 /**
  * UsersCountOutputType without action
  */
+export type UsersCountOutputTypeCountWorkflow_execution_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.workflow_execution_logsWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountModel_usage_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.model_usage_logsWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
 export type UsersCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.documentsWhereInput
 }
@@ -2520,6 +2940,8 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   workflows?: boolean | Prisma.users$workflowsArgs<ExtArgs>
   workflow_executions?: boolean | Prisma.users$workflow_executionsArgs<ExtArgs>
   workflow_node_executions?: boolean | Prisma.users$workflow_node_executionsArgs<ExtArgs>
+  workflow_execution_logs?: boolean | Prisma.users$workflow_execution_logsArgs<ExtArgs>
+  model_usage_logs?: boolean | Prisma.users$model_usage_logsArgs<ExtArgs>
   documents?: boolean | Prisma.users$documentsArgs<ExtArgs>
   document_chunks?: boolean | Prisma.users$document_chunksArgs<ExtArgs>
   integrations?: boolean | Prisma.users$integrationsArgs<ExtArgs>
@@ -2570,6 +2992,8 @@ export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   workflows?: boolean | Prisma.users$workflowsArgs<ExtArgs>
   workflow_executions?: boolean | Prisma.users$workflow_executionsArgs<ExtArgs>
   workflow_node_executions?: boolean | Prisma.users$workflow_node_executionsArgs<ExtArgs>
+  workflow_execution_logs?: boolean | Prisma.users$workflow_execution_logsArgs<ExtArgs>
+  model_usage_logs?: boolean | Prisma.users$model_usage_logsArgs<ExtArgs>
   documents?: boolean | Prisma.users$documentsArgs<ExtArgs>
   document_chunks?: boolean | Prisma.users$document_chunksArgs<ExtArgs>
   integrations?: boolean | Prisma.users$integrationsArgs<ExtArgs>
@@ -2593,6 +3017,8 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     workflows: Prisma.$workflowsPayload<ExtArgs>[]
     workflow_executions: Prisma.$workflow_executionsPayload<ExtArgs>[]
     workflow_node_executions: Prisma.$workflow_node_executionsPayload<ExtArgs>[]
+    workflow_execution_logs: Prisma.$workflow_execution_logsPayload<ExtArgs>[]
+    model_usage_logs: Prisma.$model_usage_logsPayload<ExtArgs>[]
     documents: Prisma.$documentsPayload<ExtArgs>[]
     document_chunks: Prisma.$document_chunksPayload<ExtArgs>[]
     integrations: Prisma.$integrationsPayload<ExtArgs>[]
@@ -3011,6 +3437,8 @@ export interface Prisma__usersClient<T, Null = never, ExtArgs extends runtime.Ty
   workflows<T extends Prisma.users$workflowsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$workflowsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflowsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflow_executions<T extends Prisma.users$workflow_executionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$workflow_executionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflow_executionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflow_node_executions<T extends Prisma.users$workflow_node_executionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$workflow_node_executionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflow_node_executionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workflow_execution_logs<T extends Prisma.users$workflow_execution_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$workflow_execution_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflow_execution_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  model_usage_logs<T extends Prisma.users$model_usage_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$model_usage_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$model_usage_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documents<T extends Prisma.users$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$documentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   document_chunks<T extends Prisma.users$document_chunksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$document_chunksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$document_chunksPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   integrations<T extends Prisma.users$integrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$integrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$integrationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3700,6 +4128,54 @@ export type users$workflow_node_executionsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.Workflow_node_executionsScalarFieldEnum | Prisma.Workflow_node_executionsScalarFieldEnum[]
+}
+
+/**
+ * users.workflow_execution_logs
+ */
+export type users$workflow_execution_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the workflow_execution_logs
+   */
+  select?: Prisma.workflow_execution_logsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the workflow_execution_logs
+   */
+  omit?: Prisma.workflow_execution_logsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.workflow_execution_logsInclude<ExtArgs> | null
+  where?: Prisma.workflow_execution_logsWhereInput
+  orderBy?: Prisma.workflow_execution_logsOrderByWithRelationInput | Prisma.workflow_execution_logsOrderByWithRelationInput[]
+  cursor?: Prisma.workflow_execution_logsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Workflow_execution_logsScalarFieldEnum | Prisma.Workflow_execution_logsScalarFieldEnum[]
+}
+
+/**
+ * users.model_usage_logs
+ */
+export type users$model_usage_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the model_usage_logs
+   */
+  select?: Prisma.model_usage_logsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the model_usage_logs
+   */
+  omit?: Prisma.model_usage_logsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.model_usage_logsInclude<ExtArgs> | null
+  where?: Prisma.model_usage_logsWhereInput
+  orderBy?: Prisma.model_usage_logsOrderByWithRelationInput | Prisma.model_usage_logsOrderByWithRelationInput[]
+  cursor?: Prisma.model_usage_logsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Model_usage_logsScalarFieldEnum | Prisma.Model_usage_logsScalarFieldEnum[]
 }
 
 /**

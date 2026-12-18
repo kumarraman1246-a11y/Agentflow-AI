@@ -3,6 +3,7 @@ import "server-only";
 
 import type {
   WorkflowExecutionEngine,
+  WorkflowLogCallback,
   WorkflowProgressCallback,
   StartWorkflowExecutionInput,
   ResumeWorkflowExecutionInput,
@@ -31,6 +32,7 @@ import {
   shouldRetryNodeFailure,
   sleepWithAbort,
 } from "./retry-policy.service";
+import { classifyError } from "./error-classifier.service";
 
 import {
   getFirstWorkflowNode,
@@ -168,6 +170,7 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
     triggerInput?: unknown,
     onProgress?: WorkflowProgressCallback,
     isRecovery = false,
+    onLog?: WorkflowLogCallback,
   ): Promise<WorkflowExecutionState> {
     let state = initialState;
     let currentNode = initialNode;
@@ -246,6 +249,17 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
               recoverable: false,
             });
             await onProgress?.(state, failedRecord);
+            await onLog?.({
+              executionId: context.executionId,
+              userId: context.userId,
+              nodeId: currentNode.id,
+              nodeType: currentNode.type,
+              eventType: "node_failed",
+              level: "error",
+              message: `Node "${currentNode.id}" blocked on recovery: ${blockedError.message}`,
+              errorCategory: "unknown",
+              metadata: { code: blockedError.code, recoverable: false },
+            });
             return state;
           }
 
@@ -312,6 +326,16 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
 
           state = updateWorkflowExecutionProgress(state, runningRecord);
           await onProgress?.(state, runningRecord);
+          await onLog?.({
+            executionId: context.executionId,
+            userId: context.userId,
+            nodeId: currentNode.id,
+            nodeType: currentNode.type,
+            eventType: "node_started",
+            level: "info",
+            message: `Starting node "${currentNode.id}" (${currentNode.type}, attempt ${attempt}/${maxAttempts}).`,
+            metadata: { attempt, maxAttempts },
+          });
 
           const executor = this.registry.get(currentNode.type);
           let result: Awaited<ReturnType<typeof executor.execute>>;
@@ -330,27 +354,39 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
               throw execError;
             }
 
+            const classified = classifyError(execError);
+
             result = {
               status: "failed",
               error: {
-                code: "NODE_EXECUTION_ERROR",
-                message:
-                  execError instanceof Error
-                    ? execError.message
-                    : "Workflow node threw an unexpected error.",
-                recoverable: true,
+                code: classified.code,
+                message: classified.message,
+                recoverable: classified.recoverable,
               },
             };
           }
 
           const now = new Date().toISOString();
+          const durationMs = Math.max(
+            0,
+            new Date(now).getTime() - new Date(firstStartedAt).getTime(),
+          );
 
           if (result.status === "failed") {
+            const classified = classifyError(
+              result.error ?? {
+                code: "NODE_EXECUTION_FAILED",
+                message: "Workflow node failed.",
+                recoverable: false,
+              },
+            );
+
             const nodeError = {
-              code: result.error?.code ?? "NODE_EXECUTION_FAILED",
-              message: result.error?.message ?? "Workflow node failed.",
+              code: classified.code,
+              message: classified.message,
+              category: classified.category,
               nodeId: currentNode.id,
-              recoverable: result.error?.recoverable ?? false,
+              recoverable: classified.recoverable,
               occurredAt: now,
             };
 
@@ -380,6 +416,17 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
                 recoverable: true,
               });
               await onProgress?.(state, retryingRecord);
+              await onLog?.({
+                executionId: context.executionId,
+                userId: context.userId,
+                nodeId: currentNode.id,
+                nodeType: currentNode.type,
+                eventType: "node_retrying",
+                level: "warn",
+                message: `Retrying node "${currentNode.id}" in ${delayMs}ms: ${nodeError.message}`,
+                errorCategory: nodeError.category,
+                metadata: { attempt, maxAttempts, delayMs, code: nodeError.code },
+              });
 
               await sleepWithAbort(delayMs, context.signal);
               state = transitionWorkflowExecution(state, "running");
@@ -390,6 +437,7 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
               ...runningRecord,
               status: "failed",
               error: nodeError,
+              durationMs,
               lastErrorAt: now,
               completedAt: now,
             };
@@ -403,6 +451,7 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
               state = recordWorkflowExecutionError(state, {
                 code: nodeError.code,
                 message: nodeError.message,
+                category: nodeError.category,
                 nodeId: currentNode.id,
                 recoverable: nodeError.recoverable,
               });
@@ -414,10 +463,23 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
             state = failWorkflowExecution(state, {
               code: nodeError.code,
               message: nodeError.message,
+              category: nodeError.category,
               nodeId: currentNode.id,
               recoverable: nodeError.recoverable,
             });
             await onProgress?.(state, failedRecord);
+            await onLog?.({
+              executionId: context.executionId,
+              userId: context.userId,
+              nodeId: currentNode.id,
+              nodeType: currentNode.type,
+              eventType: "node_failed",
+              level: "error",
+              message: `Node "${currentNode.id}" failed (${nodeError.category ?? "unknown"}): ${nodeError.message}`,
+              errorCategory: nodeError.category,
+              durationMs,
+              metadata: { code: nodeError.code, recoverable: nodeError.recoverable },
+            });
             return state;
           }
 
@@ -436,11 +498,13 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
           const finishedRecord: NodeExecutionRecord = {
             ...runningRecord,
             status: result.status,
+            durationMs,
             ...(mappedOutput !== undefined ? { output: mappedOutput } : {}),
             ...(result.error
               ? {
                   error: {
                     ...result.error,
+                    category: classifyError(result.error).category,
                     nodeId: currentNode.id,
                     occurredAt: now,
                   },
@@ -451,6 +515,23 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
 
           state = updateWorkflowExecutionProgress(state, finishedRecord);
           await onProgress?.(state, finishedRecord);
+          await onLog?.({
+            executionId: context.executionId,
+            userId: context.userId,
+            nodeId: currentNode.id,
+            nodeType: currentNode.type,
+            eventType:
+              result.status === "awaiting_approval"
+                ? "approval_requested"
+                : "node_completed",
+            level: "info",
+            message:
+              result.status === "awaiting_approval"
+                ? `Node "${currentNode.id}" paused awaiting human approval.`
+                : `Node "${currentNode.id}" completed in ${durationMs}ms.`,
+            durationMs,
+            metadata: { status: result.status },
+          });
           completedResult = result;
           break;
         }
@@ -561,18 +642,52 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
 
       const completedState = completeWorkflowExecution(state);
       await onProgress?.(completedState);
+      await onLog?.({
+        executionId: context.executionId,
+        userId: context.userId,
+        eventType: "execution_completed",
+        level: "info",
+        message: "Workflow execution completed successfully.",
+      });
       return completedState;
     } catch (error) {
+      if (
+        context.signal?.aborted ||
+        (error instanceof Error &&
+          error.message === "Workflow execution was cancelled.")
+      ) {
+        const cancelledState = await this.cancel(state);
+        await onProgress?.(cancelledState);
+        await onLog?.({
+          executionId: context.executionId,
+          userId: context.userId,
+          nodeId: state.currentNodeId ?? undefined,
+          eventType: "execution_cancelled",
+          level: "warn",
+          message: "Workflow execution was cancelled.",
+          errorCategory: "cancelled",
+        });
+        return cancelledState;
+      }
+
+      const classified = classifyError(error, "WORKFLOW_EXECUTION_FAILED");
       const failedState = failWorkflowExecution(state, {
-        code: "WORKFLOW_EXECUTION_FAILED",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Workflow execution failed.",
+        code: classified.code,
+        message: classified.message,
+        category: classified.category,
         nodeId: state.currentNodeId ?? undefined,
         recoverable: false,
       });
       await onProgress?.(failedState);
+      await onLog?.({
+        executionId: context.executionId,
+        userId: context.userId,
+        nodeId: state.currentNodeId ?? undefined,
+        eventType: "execution_failed",
+        level: "error",
+        message: classified.message,
+        errorCategory: classified.category,
+      });
       return failedState;
     }
   }
@@ -582,6 +697,13 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
   ): Promise<WorkflowExecutionState> {
     const state = startWorkflowExecution(input.state);
     await input.onProgress?.(state);
+    await input.onLog?.({
+      executionId: input.context.executionId,
+      userId: input.context.userId,
+      eventType: "execution_started",
+      level: "info",
+      message: `Workflow "${input.workflow.name}" (v${input.workflow.version}) started.`,
+    });
 
     return this.executeNodes(
       input.workflow,
@@ -592,6 +714,7 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
       input.triggerInput,
       input.onProgress,
       false,
+      input.onLog,
     );
   }
 
@@ -630,6 +753,7 @@ export class WorkflowEngine implements WorkflowExecutionEngine {
       input.triggerInput,
       input.onProgress,
       true,
+      input.onLog,
     );
   }
 

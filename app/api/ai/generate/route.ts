@@ -21,8 +21,10 @@ import {
   generateAIResponse,
   streamAIResponse,
 } from "@/modules/ai/services/ai.service";
+import { streamAgentExecution } from "@/modules/agents/services/agent-graph.service";
 import { AIError } from "@/modules/ai/utils/ai-error";
 import { verifySession } from "@/lib/security/session";
+import { withUser } from "@/lib/security/with-user";
 import {
   appendMessage,
   getRecentConversationMessages,
@@ -81,7 +83,12 @@ export async function POST(request: NextRequest) {
     // Extract all supported AI generation and prompt-management fields.
     const {
       prompt,
+      provider,
+      model,
       conversationId,
+      workspaceId,
+      agentMode,
+      preferredTool,
       retry,
       stream,
       systemInstruction,
@@ -94,6 +101,40 @@ export async function POST(request: NextRequest) {
       responseFormat,
       responseSchema,
     } = body;
+
+    if (
+      provider !== undefined &&
+      provider !== "gemini" &&
+      provider !== "groq"
+    ) {
+      return badRequest('Provider must be either "gemini" or "groq".');
+    }
+
+    if (model !== undefined && typeof model !== "string") {
+      return badRequest("Model must be a string.");
+    }
+
+    if (agentMode !== undefined && typeof agentMode !== "boolean") {
+      return badRequest("Agent mode must be a boolean.");
+    }
+
+    if (
+      preferredTool !== undefined &&
+      preferredTool !== null &&
+      typeof preferredTool !== "string"
+    ) {
+      return badRequest("Preferred tool must be a string.");
+    }
+
+    if (
+      workspaceId !== undefined &&
+      (typeof workspaceId !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+          workspaceId,
+        ))
+    ) {
+      return badRequest("Workspace ID must be a valid UUID.");
+    }
 
     if (
       conversationId !== undefined &&
@@ -257,9 +298,11 @@ export async function POST(request: NextRequest) {
     // Automatically create a conversation for authenticated users
     // when the request does not contain an existing conversation ID.
     if (authenticatedUserId && !activeConversationId) {
-      const model = process.env.GEMINI_MODEL;
+      const resolvedModel =
+        (typeof model === "string" && model.trim()) ||
+        process.env.GEMINI_MODEL;
 
-      if (!model) {
+      if (!resolvedModel) {
         throw new AIError(
           "AI model configuration is missing.",
           "MODEL_CONFIGURATION_ERROR",
@@ -273,7 +316,7 @@ export async function POST(request: NextRequest) {
 
       const conversation = await createConversation(
         authenticatedUserId,
-        model,
+        resolvedModel,
         title,
       );
 
@@ -342,6 +385,8 @@ export async function POST(request: NextRequest) {
     // Send the validated request to the centralized AI service.
     const aiRequest = {
         prompt: prompt as string,
+        provider: provider as "gemini" | "groq" | undefined,
+        model: typeof model === "string" ? model.trim() : undefined,
         systemInstruction,
         systemPromptName,
         systemPromptVersion: systemPromptVersion as number | undefined,
@@ -353,6 +398,200 @@ export async function POST(request: NextRequest) {
         responseSchema,
         conversationHistory,
       };
+
+    // Autonomous LangGraph agent execution mode for AI Chat (Gemini).
+    if (agentMode === true && stream === true && provider !== "groq") {
+      if (!authenticatedUserId || !activeConversationId) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Authentication required.",
+            code: "UNAUTHORIZED",
+          },
+          { status: 401 },
+        );
+      }
+
+      const resolvedWorkspaceId = await withUser(
+        authenticatedUserId,
+        async (tx) => {
+          if (typeof workspaceId === "string") {
+            const member = await tx.workspace_members.findFirst({
+              where: {
+                workspace_id: workspaceId,
+                user_id: authenticatedUserId,
+              },
+              select: { workspace_id: true },
+            });
+            return member?.workspace_id ?? null;
+          }
+
+          const defaultMember = await tx.workspace_members.findFirst({
+            where: { user_id: authenticatedUserId },
+            orderBy: { joined_at: "asc" },
+            select: { workspace_id: true },
+          });
+          return defaultMember?.workspace_id ?? null;
+        },
+      );
+
+      const encoder = new TextEncoder();
+      const threadId = crypto.randomUUID();
+      const userInstruction = hasPrompt
+        ? (prompt as string).trim()
+        : `Template: ${promptTemplateName}\nVariables: ${JSON.stringify(promptVariables ?? {})}`;
+
+      const readableStream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          function sendEvent(payload: Record<string, unknown>) {
+            controller.enqueue(
+              encoder.encode(`data: ${JSON.stringify(payload)}\n\n`),
+            );
+          }
+
+          try {
+            let streamedContent = "";
+            let finalState:
+              | {
+                  status?: string;
+                  finalResponse?: string;
+                  errors?: Array<{ message?: string }>;
+                  pendingToolCall?: { name?: string } | null;
+                }
+              | undefined;
+
+            for await (const event of streamAgentExecution({
+              userId: authenticatedUserId,
+              conversationId: activeConversationId!,
+              workspaceId: resolvedWorkspaceId,
+              preferredTool:
+                typeof preferredTool === "string" && preferredTool.trim()
+                  ? preferredTool.trim()
+                  : null,
+              conversationHistory: conversationHistory ?? [],
+              userInstruction,
+              threadId,
+            })) {
+              if (event.type === "update") {
+                sendEvent({
+                  type: "status",
+                  node: event.node,
+                  status: event.state.status ?? null,
+                  conversationId: activeConversationId ?? null,
+                });
+              } else if (event.type === "chunk") {
+                streamedContent += event.text;
+                sendEvent({
+                  type: "chunk",
+                  text: event.text,
+                  node: event.node,
+                  conversationId: activeConversationId ?? null,
+                });
+              } else if (event.type === "approval_required") {
+                sendEvent({
+                  type: "approval_required",
+                  approvalId: event.approvalId,
+                  toolName: event.toolName,
+                  toolCallId: event.toolCallId,
+                  arguments: event.arguments,
+                  threadId: event.threadId,
+                  conversationId: activeConversationId ?? null,
+                });
+              } else if (event.type === "done") {
+                finalState = event.state;
+              }
+            }
+
+            if (finalState?.status === "awaiting_approval") {
+              if (!streamedContent.trim()) {
+                const pendingName =
+                  finalState.pendingToolCall?.name ?? "business action";
+                sendEvent({
+                  type: "chunk",
+                  text: `I need your approval before running **${pendingName}**. Please review and approve or reject the request below.`,
+                  conversationId: activeConversationId ?? null,
+                });
+              }
+
+              sendEvent({
+                type: "done",
+                conversationId: activeConversationId ?? null,
+              });
+              return;
+            }
+
+            const errorFallback =
+              finalState?.status === "failed" &&
+              Array.isArray(finalState.errors) &&
+              finalState.errors.length > 0
+                ? `Execution failed: ${finalState.errors[finalState.errors.length - 1]?.message ?? "Unknown agent error."}`
+                : "";
+
+            const finalText = (
+              finalState?.finalResponse ||
+              streamedContent ||
+              errorFallback ||
+              ""
+            ).trim();
+
+            if (finalText && !streamedContent.trim()) {
+              sendEvent({
+                type: "chunk",
+                text: finalText,
+                conversationId: activeConversationId ?? null,
+              });
+            }
+
+            sendEvent({
+              type: "done",
+              conversationId: activeConversationId ?? null,
+            });
+
+            if (finalText) {
+              try {
+                await appendMessage(
+                  authenticatedUserId!,
+                  activeConversationId!,
+                  {
+                    role: "assistant",
+                    content: finalText,
+                  },
+                );
+              } catch (persistenceError) {
+                console.error(
+                  "Failed to persist streamed agent response:",
+                  persistenceError,
+                );
+              }
+            }
+          } catch (error) {
+            console.error("Agent streaming error:", error);
+            sendEvent({
+              type: "error",
+              error:
+                error instanceof AIError
+                  ? error.message
+                  : "Unable to complete the agent response. Please try again.",
+              code:
+                error instanceof AIError
+                  ? error.code
+                  : "AGENT_STREAM_FAILED",
+              conversationId: activeConversationId ?? null,
+            });
+          } finally {
+            controller.close();
+          }
+        },
+      });
+
+      return new Response(readableStream, {
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+        },
+      });
+    }
 
         // Return incremental AI output when streaming is requested.
     if (stream === true) {

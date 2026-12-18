@@ -148,8 +148,20 @@ export async function executeAgentTool(
     const tool = toolRegistry.get(toolCall.name);
     const metadata = tool.metadata;
 
+    // Inject server-verified workspaceId when omitted or non-UUID from the model.
+    const rawWorkspaceArg = toolCall.arguments.workspaceId;
+    const hasValidWorkspaceUuid =
+      typeof rawWorkspaceArg === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        rawWorkspaceArg,
+      );
+    const effectiveArguments =
+      context.workspaceId && !hasValidWorkspaceUuid
+        ? { ...toolCall.arguments, workspaceId: context.workspaceId }
+        : toolCall.arguments;
+
     // Validate arguments before any authorization or database changes.
-    const validatedInput = tool.inputSchema.parse(toolCall.arguments) as Record<
+    const validatedInput = tool.inputSchema.parse(effectiveArguments) as Record<
       string,
       unknown
     >;
@@ -165,8 +177,8 @@ export async function executeAgentTool(
     // Check application-level workspace permissions.
     await assertToolPermissions(metadata, validatedInput, context);
 
-    // Bind approval and duplicate protection to the exact original tool arguments.
-    const argumentsHash = hashToolArguments(toolCall.arguments);
+    // Bind approval and duplicate protection to the exact effective tool arguments.
+    const argumentsHash = hashToolArguments(effectiveArguments);
 
     const workspaceId =
       typeof validatedInput.workspaceId === "string"

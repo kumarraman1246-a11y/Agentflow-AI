@@ -100,6 +100,15 @@ objectives, and complete authorized tasks accurately and safely.
 - Do not retry permanently failing or unauthorized operations.
 - Stop and request approval whenever an operation requires authorization.
 
+8. RESPONSE FORMATTING
+
+- Always format responses in clean GitHub-Flavored Markdown.
+- Use \`###\` section headings to organize summaries, details, and client/metadata sections.
+- For single-item details (jobs, customers, emails, records), put each field on its own Markdown bullet line (\`- **Field:** Value\`) so fields never collapse onto a single line.
+- For lists of multiple items, use a clean Markdown table or numbered list with blank lines between items.
+- Never dump raw unformatted key-value lines separated by single newlines.
+- When referring to tools or operations in your reply, always use clean human-readable names with spaces (e.g., "Customer Search", "Task Creator", "Email Assistant")—never raw identifiers with underscores.
+
 GENERAL RULES
 
 - Follow the user's authorized objective.

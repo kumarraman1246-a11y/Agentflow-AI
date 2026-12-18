@@ -42,6 +42,7 @@ export type Workflow_executionsMinAggregateOutputType = {
   conversation_id: string | null
   workspace_id: string | null
   status: string | null
+  idempotency_key: string | null
   started_at: Date | null
   completed_at: Date | null
   created_at: Date | null
@@ -56,6 +57,7 @@ export type Workflow_executionsMaxAggregateOutputType = {
   conversation_id: string | null
   workspace_id: string | null
   status: string | null
+  idempotency_key: string | null
   started_at: Date | null
   completed_at: Date | null
   created_at: Date | null
@@ -70,6 +72,7 @@ export type Workflow_executionsCountAggregateOutputType = {
   conversation_id: number
   workspace_id: number
   status: number
+  idempotency_key: number
   context: number
   state: number
   workflow_definition: number
@@ -98,6 +101,7 @@ export type Workflow_executionsMinAggregateInputType = {
   conversation_id?: true
   workspace_id?: true
   status?: true
+  idempotency_key?: true
   started_at?: true
   completed_at?: true
   created_at?: true
@@ -112,6 +116,7 @@ export type Workflow_executionsMaxAggregateInputType = {
   conversation_id?: true
   workspace_id?: true
   status?: true
+  idempotency_key?: true
   started_at?: true
   completed_at?: true
   created_at?: true
@@ -126,6 +131,7 @@ export type Workflow_executionsCountAggregateInputType = {
   conversation_id?: true
   workspace_id?: true
   status?: true
+  idempotency_key?: true
   context?: true
   state?: true
   workflow_definition?: true
@@ -231,6 +237,7 @@ export type Workflow_executionsGroupByOutputType = {
   conversation_id: string
   workspace_id: string | null
   status: string
+  idempotency_key: string | null
   context: runtime.JsonValue
   state: runtime.JsonValue
   workflow_definition: runtime.JsonValue
@@ -272,6 +279,7 @@ export type workflow_executionsWhereInput = {
   conversation_id?: Prisma.UuidFilter<"workflow_executions"> | string
   workspace_id?: Prisma.UuidNullableFilter<"workflow_executions"> | string | null
   status?: Prisma.StringFilter<"workflow_executions"> | string
+  idempotency_key?: Prisma.StringNullableFilter<"workflow_executions"> | string | null
   context?: Prisma.JsonFilter<"workflow_executions">
   state?: Prisma.JsonFilter<"workflow_executions">
   workflow_definition?: Prisma.JsonFilter<"workflow_executions">
@@ -285,6 +293,8 @@ export type workflow_executionsWhereInput = {
   conversations?: Prisma.XOR<Prisma.ConversationsScalarRelationFilter, Prisma.conversationsWhereInput>
   workspaces?: Prisma.XOR<Prisma.WorkspacesNullableScalarRelationFilter, Prisma.workspacesWhereInput> | null
   node_executions?: Prisma.Workflow_node_executionsListRelationFilter
+  execution_logs?: Prisma.Workflow_execution_logsListRelationFilter
+  model_usage_logs?: Prisma.Model_usage_logsListRelationFilter
 }
 
 export type workflow_executionsOrderByWithRelationInput = {
@@ -295,6 +305,7 @@ export type workflow_executionsOrderByWithRelationInput = {
   conversation_id?: Prisma.SortOrder
   workspace_id?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  idempotency_key?: Prisma.SortOrderInput | Prisma.SortOrder
   context?: Prisma.SortOrder
   state?: Prisma.SortOrder
   workflow_definition?: Prisma.SortOrder
@@ -308,10 +319,13 @@ export type workflow_executionsOrderByWithRelationInput = {
   conversations?: Prisma.conversationsOrderByWithRelationInput
   workspaces?: Prisma.workspacesOrderByWithRelationInput
   node_executions?: Prisma.workflow_node_executionsOrderByRelationAggregateInput
+  execution_logs?: Prisma.workflow_execution_logsOrderByRelationAggregateInput
+  model_usage_logs?: Prisma.model_usage_logsOrderByRelationAggregateInput
 }
 
 export type workflow_executionsWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  user_id_idempotency_key?: Prisma.workflow_executionsUser_idIdempotency_keyCompoundUniqueInput
   AND?: Prisma.workflow_executionsWhereInput | Prisma.workflow_executionsWhereInput[]
   OR?: Prisma.workflow_executionsWhereInput[]
   NOT?: Prisma.workflow_executionsWhereInput | Prisma.workflow_executionsWhereInput[]
@@ -321,6 +335,7 @@ export type workflow_executionsWhereUniqueInput = Prisma.AtLeast<{
   conversation_id?: Prisma.UuidFilter<"workflow_executions"> | string
   workspace_id?: Prisma.UuidNullableFilter<"workflow_executions"> | string | null
   status?: Prisma.StringFilter<"workflow_executions"> | string
+  idempotency_key?: Prisma.StringNullableFilter<"workflow_executions"> | string | null
   context?: Prisma.JsonFilter<"workflow_executions">
   state?: Prisma.JsonFilter<"workflow_executions">
   workflow_definition?: Prisma.JsonFilter<"workflow_executions">
@@ -334,7 +349,9 @@ export type workflow_executionsWhereUniqueInput = Prisma.AtLeast<{
   conversations?: Prisma.XOR<Prisma.ConversationsScalarRelationFilter, Prisma.conversationsWhereInput>
   workspaces?: Prisma.XOR<Prisma.WorkspacesNullableScalarRelationFilter, Prisma.workspacesWhereInput> | null
   node_executions?: Prisma.Workflow_node_executionsListRelationFilter
-}, "id">
+  execution_logs?: Prisma.Workflow_execution_logsListRelationFilter
+  model_usage_logs?: Prisma.Model_usage_logsListRelationFilter
+}, "id" | "user_id_idempotency_key">
 
 export type workflow_executionsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -344,6 +361,7 @@ export type workflow_executionsOrderByWithAggregationInput = {
   conversation_id?: Prisma.SortOrder
   workspace_id?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  idempotency_key?: Prisma.SortOrderInput | Prisma.SortOrder
   context?: Prisma.SortOrder
   state?: Prisma.SortOrder
   workflow_definition?: Prisma.SortOrder
@@ -370,6 +388,7 @@ export type workflow_executionsScalarWhereWithAggregatesInput = {
   conversation_id?: Prisma.UuidWithAggregatesFilter<"workflow_executions"> | string
   workspace_id?: Prisma.UuidNullableWithAggregatesFilter<"workflow_executions"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"workflow_executions"> | string
+  idempotency_key?: Prisma.StringNullableWithAggregatesFilter<"workflow_executions"> | string | null
   context?: Prisma.JsonWithAggregatesFilter<"workflow_executions">
   state?: Prisma.JsonWithAggregatesFilter<"workflow_executions">
   workflow_definition?: Prisma.JsonWithAggregatesFilter<"workflow_executions">
@@ -384,6 +403,7 @@ export type workflow_executionsCreateInput = {
   id?: string
   workflow_version: number
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -397,6 +417,8 @@ export type workflow_executionsCreateInput = {
   conversations: Prisma.conversationsCreateNestedOneWithoutWorkflow_executionsInput
   workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflow_executionsInput
   node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsUncheckedCreateInput = {
@@ -407,6 +429,7 @@ export type workflow_executionsUncheckedCreateInput = {
   conversation_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -416,12 +439,15 @@ export type workflow_executionsUncheckedCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -435,6 +461,8 @@ export type workflow_executionsUpdateInput = {
   conversations?: Prisma.conversationsUpdateOneRequiredWithoutWorkflow_executionsNestedInput
   workspaces?: Prisma.workspacesUpdateOneWithoutWorkflow_executionsNestedInput
   node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateInput = {
@@ -445,6 +473,7 @@ export type workflow_executionsUncheckedUpdateInput = {
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -454,6 +483,8 @@ export type workflow_executionsUncheckedUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsCreateManyInput = {
@@ -464,6 +495,7 @@ export type workflow_executionsCreateManyInput = {
   conversation_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -478,6 +510,7 @@ export type workflow_executionsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -496,6 +529,7 @@ export type workflow_executionsUncheckedUpdateManyInput = {
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -516,6 +550,11 @@ export type workflow_executionsOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type workflow_executionsUser_idIdempotency_keyCompoundUniqueInput = {
+  user_id: string
+  idempotency_key: string
+}
+
 export type workflow_executionsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   workflow_id?: Prisma.SortOrder
@@ -524,6 +563,7 @@ export type workflow_executionsCountOrderByAggregateInput = {
   conversation_id?: Prisma.SortOrder
   workspace_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  idempotency_key?: Prisma.SortOrder
   context?: Prisma.SortOrder
   state?: Prisma.SortOrder
   workflow_definition?: Prisma.SortOrder
@@ -546,6 +586,7 @@ export type workflow_executionsMaxOrderByAggregateInput = {
   conversation_id?: Prisma.SortOrder
   workspace_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  idempotency_key?: Prisma.SortOrder
   started_at?: Prisma.SortOrder
   completed_at?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -560,6 +601,7 @@ export type workflow_executionsMinOrderByAggregateInput = {
   conversation_id?: Prisma.SortOrder
   workspace_id?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  idempotency_key?: Prisma.SortOrder
   started_at?: Prisma.SortOrder
   completed_at?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
@@ -573,6 +615,11 @@ export type workflow_executionsSumOrderByAggregateInput = {
 export type Workflow_executionsScalarRelationFilter = {
   is?: Prisma.workflow_executionsWhereInput
   isNot?: Prisma.workflow_executionsWhereInput
+}
+
+export type Workflow_executionsNullableScalarRelationFilter = {
+  is?: Prisma.workflow_executionsWhereInput | null
+  isNot?: Prisma.workflow_executionsWhereInput | null
 }
 
 export type workflow_executionsCreateNestedManyWithoutUsersInput = {
@@ -757,10 +804,41 @@ export type workflow_executionsUpdateOneRequiredWithoutNode_executionsNestedInpu
   update?: Prisma.XOR<Prisma.XOR<Prisma.workflow_executionsUpdateToOneWithWhereWithoutNode_executionsInput, Prisma.workflow_executionsUpdateWithoutNode_executionsInput>, Prisma.workflow_executionsUncheckedUpdateWithoutNode_executionsInput>
 }
 
+export type workflow_executionsCreateNestedOneWithoutExecution_logsInput = {
+  create?: Prisma.XOR<Prisma.workflow_executionsCreateWithoutExecution_logsInput, Prisma.workflow_executionsUncheckedCreateWithoutExecution_logsInput>
+  connectOrCreate?: Prisma.workflow_executionsCreateOrConnectWithoutExecution_logsInput
+  connect?: Prisma.workflow_executionsWhereUniqueInput
+}
+
+export type workflow_executionsUpdateOneRequiredWithoutExecution_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.workflow_executionsCreateWithoutExecution_logsInput, Prisma.workflow_executionsUncheckedCreateWithoutExecution_logsInput>
+  connectOrCreate?: Prisma.workflow_executionsCreateOrConnectWithoutExecution_logsInput
+  upsert?: Prisma.workflow_executionsUpsertWithoutExecution_logsInput
+  connect?: Prisma.workflow_executionsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workflow_executionsUpdateToOneWithWhereWithoutExecution_logsInput, Prisma.workflow_executionsUpdateWithoutExecution_logsInput>, Prisma.workflow_executionsUncheckedUpdateWithoutExecution_logsInput>
+}
+
+export type workflow_executionsCreateNestedOneWithoutModel_usage_logsInput = {
+  create?: Prisma.XOR<Prisma.workflow_executionsCreateWithoutModel_usage_logsInput, Prisma.workflow_executionsUncheckedCreateWithoutModel_usage_logsInput>
+  connectOrCreate?: Prisma.workflow_executionsCreateOrConnectWithoutModel_usage_logsInput
+  connect?: Prisma.workflow_executionsWhereUniqueInput
+}
+
+export type workflow_executionsUpdateOneWithoutModel_usage_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.workflow_executionsCreateWithoutModel_usage_logsInput, Prisma.workflow_executionsUncheckedCreateWithoutModel_usage_logsInput>
+  connectOrCreate?: Prisma.workflow_executionsCreateOrConnectWithoutModel_usage_logsInput
+  upsert?: Prisma.workflow_executionsUpsertWithoutModel_usage_logsInput
+  disconnect?: Prisma.workflow_executionsWhereInput | boolean
+  delete?: Prisma.workflow_executionsWhereInput | boolean
+  connect?: Prisma.workflow_executionsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workflow_executionsUpdateToOneWithWhereWithoutModel_usage_logsInput, Prisma.workflow_executionsUpdateWithoutModel_usage_logsInput>, Prisma.workflow_executionsUncheckedUpdateWithoutModel_usage_logsInput>
+}
+
 export type workflow_executionsCreateWithoutUsersInput = {
   id?: string
   workflow_version: number
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -773,6 +851,8 @@ export type workflow_executionsCreateWithoutUsersInput = {
   conversations: Prisma.conversationsCreateNestedOneWithoutWorkflow_executionsInput
   workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflow_executionsInput
   node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsUncheckedCreateWithoutUsersInput = {
@@ -782,6 +862,7 @@ export type workflow_executionsUncheckedCreateWithoutUsersInput = {
   conversation_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -791,6 +872,8 @@ export type workflow_executionsUncheckedCreateWithoutUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsCreateOrConnectWithoutUsersInput = {
@@ -830,6 +913,7 @@ export type workflow_executionsScalarWhereInput = {
   conversation_id?: Prisma.UuidFilter<"workflow_executions"> | string
   workspace_id?: Prisma.UuidNullableFilter<"workflow_executions"> | string | null
   status?: Prisma.StringFilter<"workflow_executions"> | string
+  idempotency_key?: Prisma.StringNullableFilter<"workflow_executions"> | string | null
   context?: Prisma.JsonFilter<"workflow_executions">
   state?: Prisma.JsonFilter<"workflow_executions">
   workflow_definition?: Prisma.JsonFilter<"workflow_executions">
@@ -844,6 +928,7 @@ export type workflow_executionsCreateWithoutWorkspacesInput = {
   id?: string
   workflow_version: number
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -856,6 +941,8 @@ export type workflow_executionsCreateWithoutWorkspacesInput = {
   users: Prisma.usersCreateNestedOneWithoutWorkflow_executionsInput
   conversations: Prisma.conversationsCreateNestedOneWithoutWorkflow_executionsInput
   node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsUncheckedCreateWithoutWorkspacesInput = {
@@ -865,6 +952,7 @@ export type workflow_executionsUncheckedCreateWithoutWorkspacesInput = {
   user_id: string
   conversation_id: string
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -874,6 +962,8 @@ export type workflow_executionsUncheckedCreateWithoutWorkspacesInput = {
   created_at?: Date | string
   updated_at?: Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsCreateOrConnectWithoutWorkspacesInput = {
@@ -906,6 +996,7 @@ export type workflow_executionsCreateWithoutConversationsInput = {
   id?: string
   workflow_version: number
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -918,6 +1009,8 @@ export type workflow_executionsCreateWithoutConversationsInput = {
   users: Prisma.usersCreateNestedOneWithoutWorkflow_executionsInput
   workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflow_executionsInput
   node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsUncheckedCreateWithoutConversationsInput = {
@@ -927,6 +1020,7 @@ export type workflow_executionsUncheckedCreateWithoutConversationsInput = {
   user_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -936,6 +1030,8 @@ export type workflow_executionsUncheckedCreateWithoutConversationsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsCreateOrConnectWithoutConversationsInput = {
@@ -968,6 +1064,7 @@ export type workflow_executionsCreateWithoutWorkflowsInput = {
   id?: string
   workflow_version: number
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -980,6 +1077,8 @@ export type workflow_executionsCreateWithoutWorkflowsInput = {
   conversations: Prisma.conversationsCreateNestedOneWithoutWorkflow_executionsInput
   workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflow_executionsInput
   node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsUncheckedCreateWithoutWorkflowsInput = {
@@ -989,6 +1088,7 @@ export type workflow_executionsUncheckedCreateWithoutWorkflowsInput = {
   conversation_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -998,6 +1098,8 @@ export type workflow_executionsUncheckedCreateWithoutWorkflowsInput = {
   created_at?: Date | string
   updated_at?: Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsCreateOrConnectWithoutWorkflowsInput = {
@@ -1030,6 +1132,7 @@ export type workflow_executionsCreateWithoutNode_executionsInput = {
   id?: string
   workflow_version: number
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1042,6 +1145,8 @@ export type workflow_executionsCreateWithoutNode_executionsInput = {
   users: Prisma.usersCreateNestedOneWithoutWorkflow_executionsInput
   conversations: Prisma.conversationsCreateNestedOneWithoutWorkflow_executionsInput
   workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflow_executionsInput
+  execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsUncheckedCreateWithoutNode_executionsInput = {
@@ -1052,6 +1157,7 @@ export type workflow_executionsUncheckedCreateWithoutNode_executionsInput = {
   conversation_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1060,6 +1166,8 @@ export type workflow_executionsUncheckedCreateWithoutNode_executionsInput = {
   completed_at?: Date | string | null
   created_at?: Date | string
   updated_at?: Date | string
+  execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutExecutionInput
 }
 
 export type workflow_executionsCreateOrConnectWithoutNode_executionsInput = {
@@ -1082,6 +1190,7 @@ export type workflow_executionsUpdateWithoutNode_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1094,6 +1203,8 @@ export type workflow_executionsUpdateWithoutNode_executionsInput = {
   users?: Prisma.usersUpdateOneRequiredWithoutWorkflow_executionsNestedInput
   conversations?: Prisma.conversationsUpdateOneRequiredWithoutWorkflow_executionsNestedInput
   workspaces?: Prisma.workspacesUpdateOneWithoutWorkflow_executionsNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateWithoutNode_executionsInput = {
@@ -1104,6 +1215,7 @@ export type workflow_executionsUncheckedUpdateWithoutNode_executionsInput = {
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1112,6 +1224,208 @@ export type workflow_executionsUncheckedUpdateWithoutNode_executionsInput = {
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutExecutionNestedInput
+}
+
+export type workflow_executionsCreateWithoutExecution_logsInput = {
+  id?: string
+  workflow_version: number
+  status?: string
+  idempotency_key?: string | null
+  context: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  state: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  trigger_input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  started_at?: Date | string | null
+  completed_at?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  workflows: Prisma.workflowsCreateNestedOneWithoutExecutionsInput
+  users: Prisma.usersCreateNestedOneWithoutWorkflow_executionsInput
+  conversations: Prisma.conversationsCreateNestedOneWithoutWorkflow_executionsInput
+  workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflow_executionsInput
+  node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutExecutionInput
+}
+
+export type workflow_executionsUncheckedCreateWithoutExecution_logsInput = {
+  id?: string
+  workflow_id: string
+  workflow_version: number
+  user_id: string
+  conversation_id: string
+  workspace_id?: string | null
+  status?: string
+  idempotency_key?: string | null
+  context: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  state: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  trigger_input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  started_at?: Date | string | null
+  completed_at?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutExecutionInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutExecutionInput
+}
+
+export type workflow_executionsCreateOrConnectWithoutExecution_logsInput = {
+  where: Prisma.workflow_executionsWhereUniqueInput
+  create: Prisma.XOR<Prisma.workflow_executionsCreateWithoutExecution_logsInput, Prisma.workflow_executionsUncheckedCreateWithoutExecution_logsInput>
+}
+
+export type workflow_executionsUpsertWithoutExecution_logsInput = {
+  update: Prisma.XOR<Prisma.workflow_executionsUpdateWithoutExecution_logsInput, Prisma.workflow_executionsUncheckedUpdateWithoutExecution_logsInput>
+  create: Prisma.XOR<Prisma.workflow_executionsCreateWithoutExecution_logsInput, Prisma.workflow_executionsUncheckedCreateWithoutExecution_logsInput>
+  where?: Prisma.workflow_executionsWhereInput
+}
+
+export type workflow_executionsUpdateToOneWithWhereWithoutExecution_logsInput = {
+  where?: Prisma.workflow_executionsWhereInput
+  data: Prisma.XOR<Prisma.workflow_executionsUpdateWithoutExecution_logsInput, Prisma.workflow_executionsUncheckedUpdateWithoutExecution_logsInput>
+}
+
+export type workflow_executionsUpdateWithoutExecution_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  trigger_input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflows?: Prisma.workflowsUpdateOneRequiredWithoutExecutionsNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutWorkflow_executionsNestedInput
+  conversations?: Prisma.conversationsUpdateOneRequiredWithoutWorkflow_executionsNestedInput
+  workspaces?: Prisma.workspacesUpdateOneWithoutWorkflow_executionsNestedInput
+  node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutExecutionNestedInput
+}
+
+export type workflow_executionsUncheckedUpdateWithoutExecution_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workflow_id?: Prisma.StringFieldUpdateOperationsInput | string
+  workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
+  user_id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  trigger_input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutExecutionNestedInput
+}
+
+export type workflow_executionsCreateWithoutModel_usage_logsInput = {
+  id?: string
+  workflow_version: number
+  status?: string
+  idempotency_key?: string | null
+  context: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  state: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  trigger_input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  started_at?: Date | string | null
+  completed_at?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  workflows: Prisma.workflowsCreateNestedOneWithoutExecutionsInput
+  users: Prisma.usersCreateNestedOneWithoutWorkflow_executionsInput
+  conversations: Prisma.conversationsCreateNestedOneWithoutWorkflow_executionsInput
+  workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflow_executionsInput
+  node_executions?: Prisma.workflow_node_executionsCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsCreateNestedManyWithoutExecutionInput
+}
+
+export type workflow_executionsUncheckedCreateWithoutModel_usage_logsInput = {
+  id?: string
+  workflow_id: string
+  workflow_version: number
+  user_id: string
+  conversation_id: string
+  workspace_id?: string | null
+  status?: string
+  idempotency_key?: string | null
+  context: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  state: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  trigger_input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  started_at?: Date | string | null
+  completed_at?: Date | string | null
+  created_at?: Date | string
+  updated_at?: Date | string
+  node_executions?: Prisma.workflow_node_executionsUncheckedCreateNestedManyWithoutExecutionInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedCreateNestedManyWithoutExecutionInput
+}
+
+export type workflow_executionsCreateOrConnectWithoutModel_usage_logsInput = {
+  where: Prisma.workflow_executionsWhereUniqueInput
+  create: Prisma.XOR<Prisma.workflow_executionsCreateWithoutModel_usage_logsInput, Prisma.workflow_executionsUncheckedCreateWithoutModel_usage_logsInput>
+}
+
+export type workflow_executionsUpsertWithoutModel_usage_logsInput = {
+  update: Prisma.XOR<Prisma.workflow_executionsUpdateWithoutModel_usage_logsInput, Prisma.workflow_executionsUncheckedUpdateWithoutModel_usage_logsInput>
+  create: Prisma.XOR<Prisma.workflow_executionsCreateWithoutModel_usage_logsInput, Prisma.workflow_executionsUncheckedCreateWithoutModel_usage_logsInput>
+  where?: Prisma.workflow_executionsWhereInput
+}
+
+export type workflow_executionsUpdateToOneWithWhereWithoutModel_usage_logsInput = {
+  where?: Prisma.workflow_executionsWhereInput
+  data: Prisma.XOR<Prisma.workflow_executionsUpdateWithoutModel_usage_logsInput, Prisma.workflow_executionsUncheckedUpdateWithoutModel_usage_logsInput>
+}
+
+export type workflow_executionsUpdateWithoutModel_usage_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  trigger_input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflows?: Prisma.workflowsUpdateOneRequiredWithoutExecutionsNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutWorkflow_executionsNestedInput
+  conversations?: Prisma.conversationsUpdateOneRequiredWithoutWorkflow_executionsNestedInput
+  workspaces?: Prisma.workspacesUpdateOneWithoutWorkflow_executionsNestedInput
+  node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutExecutionNestedInput
+}
+
+export type workflow_executionsUncheckedUpdateWithoutModel_usage_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workflow_id?: Prisma.StringFieldUpdateOperationsInput | string
+  workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
+  user_id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  trigger_input?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsCreateManyUsersInput = {
@@ -1121,6 +1435,7 @@ export type workflow_executionsCreateManyUsersInput = {
   conversation_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1135,6 +1450,7 @@ export type workflow_executionsUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1147,6 +1463,8 @@ export type workflow_executionsUpdateWithoutUsersInput = {
   conversations?: Prisma.conversationsUpdateOneRequiredWithoutWorkflow_executionsNestedInput
   workspaces?: Prisma.workspacesUpdateOneWithoutWorkflow_executionsNestedInput
   node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateWithoutUsersInput = {
@@ -1156,6 +1474,7 @@ export type workflow_executionsUncheckedUpdateWithoutUsersInput = {
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1165,6 +1484,8 @@ export type workflow_executionsUncheckedUpdateWithoutUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateManyWithoutUsersInput = {
@@ -1174,6 +1495,7 @@ export type workflow_executionsUncheckedUpdateManyWithoutUsersInput = {
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1191,6 +1513,7 @@ export type workflow_executionsCreateManyWorkspacesInput = {
   user_id: string
   conversation_id: string
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1205,6 +1528,7 @@ export type workflow_executionsUpdateWithoutWorkspacesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1217,6 +1541,8 @@ export type workflow_executionsUpdateWithoutWorkspacesInput = {
   users?: Prisma.usersUpdateOneRequiredWithoutWorkflow_executionsNestedInput
   conversations?: Prisma.conversationsUpdateOneRequiredWithoutWorkflow_executionsNestedInput
   node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateWithoutWorkspacesInput = {
@@ -1226,6 +1552,7 @@ export type workflow_executionsUncheckedUpdateWithoutWorkspacesInput = {
   user_id?: Prisma.StringFieldUpdateOperationsInput | string
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1235,6 +1562,8 @@ export type workflow_executionsUncheckedUpdateWithoutWorkspacesInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateManyWithoutWorkspacesInput = {
@@ -1244,6 +1573,7 @@ export type workflow_executionsUncheckedUpdateManyWithoutWorkspacesInput = {
   user_id?: Prisma.StringFieldUpdateOperationsInput | string
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1261,6 +1591,7 @@ export type workflow_executionsCreateManyConversationsInput = {
   user_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1275,6 +1606,7 @@ export type workflow_executionsUpdateWithoutConversationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1287,6 +1619,8 @@ export type workflow_executionsUpdateWithoutConversationsInput = {
   users?: Prisma.usersUpdateOneRequiredWithoutWorkflow_executionsNestedInput
   workspaces?: Prisma.workspacesUpdateOneWithoutWorkflow_executionsNestedInput
   node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateWithoutConversationsInput = {
@@ -1296,6 +1630,7 @@ export type workflow_executionsUncheckedUpdateWithoutConversationsInput = {
   user_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1305,6 +1640,8 @@ export type workflow_executionsUncheckedUpdateWithoutConversationsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateManyWithoutConversationsInput = {
@@ -1314,6 +1651,7 @@ export type workflow_executionsUncheckedUpdateManyWithoutConversationsInput = {
   user_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1331,6 +1669,7 @@ export type workflow_executionsCreateManyWorkflowsInput = {
   conversation_id: string
   workspace_id?: string | null
   status?: string
+  idempotency_key?: string | null
   context: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1345,6 +1684,7 @@ export type workflow_executionsUpdateWithoutWorkflowsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   workflow_version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1357,6 +1697,8 @@ export type workflow_executionsUpdateWithoutWorkflowsInput = {
   conversations?: Prisma.conversationsUpdateOneRequiredWithoutWorkflow_executionsNestedInput
   workspaces?: Prisma.workspacesUpdateOneWithoutWorkflow_executionsNestedInput
   node_executions?: Prisma.workflow_node_executionsUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateWithoutWorkflowsInput = {
@@ -1366,6 +1708,7 @@ export type workflow_executionsUncheckedUpdateWithoutWorkflowsInput = {
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1375,6 +1718,8 @@ export type workflow_executionsUncheckedUpdateWithoutWorkflowsInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   node_executions?: Prisma.workflow_node_executionsUncheckedUpdateManyWithoutExecutionNestedInput
+  execution_logs?: Prisma.workflow_execution_logsUncheckedUpdateManyWithoutExecutionNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutExecutionNestedInput
 }
 
 export type workflow_executionsUncheckedUpdateManyWithoutWorkflowsInput = {
@@ -1384,6 +1729,7 @@ export type workflow_executionsUncheckedUpdateManyWithoutWorkflowsInput = {
   conversation_id?: Prisma.StringFieldUpdateOperationsInput | string
   workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   context?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   state?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   workflow_definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1401,10 +1747,14 @@ export type workflow_executionsUncheckedUpdateManyWithoutWorkflowsInput = {
 
 export type Workflow_executionsCountOutputType = {
   node_executions: number
+  execution_logs: number
+  model_usage_logs: number
 }
 
 export type Workflow_executionsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   node_executions?: boolean | Workflow_executionsCountOutputTypeCountNode_executionsArgs
+  execution_logs?: boolean | Workflow_executionsCountOutputTypeCountExecution_logsArgs
+  model_usage_logs?: boolean | Workflow_executionsCountOutputTypeCountModel_usage_logsArgs
 }
 
 /**
@@ -1424,6 +1774,20 @@ export type Workflow_executionsCountOutputTypeCountNode_executionsArgs<ExtArgs e
   where?: Prisma.workflow_node_executionsWhereInput
 }
 
+/**
+ * Workflow_executionsCountOutputType without action
+ */
+export type Workflow_executionsCountOutputTypeCountExecution_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.workflow_execution_logsWhereInput
+}
+
+/**
+ * Workflow_executionsCountOutputType without action
+ */
+export type Workflow_executionsCountOutputTypeCountModel_usage_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.model_usage_logsWhereInput
+}
+
 
 export type workflow_executionsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1433,6 +1797,7 @@ export type workflow_executionsSelect<ExtArgs extends runtime.Types.Extensions.I
   conversation_id?: boolean
   workspace_id?: boolean
   status?: boolean
+  idempotency_key?: boolean
   context?: boolean
   state?: boolean
   workflow_definition?: boolean
@@ -1446,6 +1811,8 @@ export type workflow_executionsSelect<ExtArgs extends runtime.Types.Extensions.I
   conversations?: boolean | Prisma.conversationsDefaultArgs<ExtArgs>
   workspaces?: boolean | Prisma.workflow_executions$workspacesArgs<ExtArgs>
   node_executions?: boolean | Prisma.workflow_executions$node_executionsArgs<ExtArgs>
+  execution_logs?: boolean | Prisma.workflow_executions$execution_logsArgs<ExtArgs>
+  model_usage_logs?: boolean | Prisma.workflow_executions$model_usage_logsArgs<ExtArgs>
   _count?: boolean | Prisma.Workflow_executionsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workflow_executions"]>
 
@@ -1457,6 +1824,7 @@ export type workflow_executionsSelectCreateManyAndReturn<ExtArgs extends runtime
   conversation_id?: boolean
   workspace_id?: boolean
   status?: boolean
+  idempotency_key?: boolean
   context?: boolean
   state?: boolean
   workflow_definition?: boolean
@@ -1479,6 +1847,7 @@ export type workflow_executionsSelectUpdateManyAndReturn<ExtArgs extends runtime
   conversation_id?: boolean
   workspace_id?: boolean
   status?: boolean
+  idempotency_key?: boolean
   context?: boolean
   state?: boolean
   workflow_definition?: boolean
@@ -1501,6 +1870,7 @@ export type workflow_executionsSelectScalar = {
   conversation_id?: boolean
   workspace_id?: boolean
   status?: boolean
+  idempotency_key?: boolean
   context?: boolean
   state?: boolean
   workflow_definition?: boolean
@@ -1511,13 +1881,15 @@ export type workflow_executionsSelectScalar = {
   updated_at?: boolean
 }
 
-export type workflow_executionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "workflow_id" | "workflow_version" | "user_id" | "conversation_id" | "workspace_id" | "status" | "context" | "state" | "workflow_definition" | "trigger_input" | "started_at" | "completed_at" | "created_at" | "updated_at", ExtArgs["result"]["workflow_executions"]>
+export type workflow_executionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "workflow_id" | "workflow_version" | "user_id" | "conversation_id" | "workspace_id" | "status" | "idempotency_key" | "context" | "state" | "workflow_definition" | "trigger_input" | "started_at" | "completed_at" | "created_at" | "updated_at", ExtArgs["result"]["workflow_executions"]>
 export type workflow_executionsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workflows?: boolean | Prisma.workflowsDefaultArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   conversations?: boolean | Prisma.conversationsDefaultArgs<ExtArgs>
   workspaces?: boolean | Prisma.workflow_executions$workspacesArgs<ExtArgs>
   node_executions?: boolean | Prisma.workflow_executions$node_executionsArgs<ExtArgs>
+  execution_logs?: boolean | Prisma.workflow_executions$execution_logsArgs<ExtArgs>
+  model_usage_logs?: boolean | Prisma.workflow_executions$model_usage_logsArgs<ExtArgs>
   _count?: boolean | Prisma.Workflow_executionsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type workflow_executionsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1541,6 +1913,8 @@ export type $workflow_executionsPayload<ExtArgs extends runtime.Types.Extensions
     conversations: Prisma.$conversationsPayload<ExtArgs>
     workspaces: Prisma.$workspacesPayload<ExtArgs> | null
     node_executions: Prisma.$workflow_node_executionsPayload<ExtArgs>[]
+    execution_logs: Prisma.$workflow_execution_logsPayload<ExtArgs>[]
+    model_usage_logs: Prisma.$model_usage_logsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1550,6 +1924,7 @@ export type $workflow_executionsPayload<ExtArgs extends runtime.Types.Extensions
     conversation_id: string
     workspace_id: string | null
     status: string
+    idempotency_key: string | null
     context: runtime.JsonValue
     state: runtime.JsonValue
     workflow_definition: runtime.JsonValue
@@ -1957,6 +2332,8 @@ export interface Prisma__workflow_executionsClient<T, Null = never, ExtArgs exte
   conversations<T extends Prisma.conversationsDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.conversationsDefaultArgs<ExtArgs>>): Prisma.Prisma__conversationsClient<runtime.Types.Result.GetResult<Prisma.$conversationsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   workspaces<T extends Prisma.workflow_executions$workspacesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workflow_executions$workspacesArgs<ExtArgs>>): Prisma.Prisma__workspacesClient<runtime.Types.Result.GetResult<Prisma.$workspacesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   node_executions<T extends Prisma.workflow_executions$node_executionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workflow_executions$node_executionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflow_node_executionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  execution_logs<T extends Prisma.workflow_executions$execution_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workflow_executions$execution_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflow_execution_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  model_usage_logs<T extends Prisma.workflow_executions$model_usage_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workflow_executions$model_usage_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$model_usage_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1993,6 +2370,7 @@ export interface workflow_executionsFieldRefs {
   readonly conversation_id: Prisma.FieldRef<"workflow_executions", 'String'>
   readonly workspace_id: Prisma.FieldRef<"workflow_executions", 'String'>
   readonly status: Prisma.FieldRef<"workflow_executions", 'String'>
+  readonly idempotency_key: Prisma.FieldRef<"workflow_executions", 'String'>
   readonly context: Prisma.FieldRef<"workflow_executions", 'Json'>
   readonly state: Prisma.FieldRef<"workflow_executions", 'Json'>
   readonly workflow_definition: Prisma.FieldRef<"workflow_executions", 'Json'>
@@ -2442,6 +2820,54 @@ export type workflow_executions$node_executionsArgs<ExtArgs extends runtime.Type
   take?: number
   skip?: number
   distinct?: Prisma.Workflow_node_executionsScalarFieldEnum | Prisma.Workflow_node_executionsScalarFieldEnum[]
+}
+
+/**
+ * workflow_executions.execution_logs
+ */
+export type workflow_executions$execution_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the workflow_execution_logs
+   */
+  select?: Prisma.workflow_execution_logsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the workflow_execution_logs
+   */
+  omit?: Prisma.workflow_execution_logsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.workflow_execution_logsInclude<ExtArgs> | null
+  where?: Prisma.workflow_execution_logsWhereInput
+  orderBy?: Prisma.workflow_execution_logsOrderByWithRelationInput | Prisma.workflow_execution_logsOrderByWithRelationInput[]
+  cursor?: Prisma.workflow_execution_logsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Workflow_execution_logsScalarFieldEnum | Prisma.Workflow_execution_logsScalarFieldEnum[]
+}
+
+/**
+ * workflow_executions.model_usage_logs
+ */
+export type workflow_executions$model_usage_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the model_usage_logs
+   */
+  select?: Prisma.model_usage_logsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the model_usage_logs
+   */
+  omit?: Prisma.model_usage_logsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.model_usage_logsInclude<ExtArgs> | null
+  where?: Prisma.model_usage_logsWhereInput
+  orderBy?: Prisma.model_usage_logsOrderByWithRelationInput | Prisma.model_usage_logsOrderByWithRelationInput[]
+  cursor?: Prisma.model_usage_logsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Model_usage_logsScalarFieldEnum | Prisma.Model_usage_logsScalarFieldEnum[]
 }
 
 /**

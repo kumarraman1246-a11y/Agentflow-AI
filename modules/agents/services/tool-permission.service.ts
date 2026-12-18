@@ -10,9 +10,27 @@ import type { ToolExecutionContext } from "@/modules/agents/registry/tool.types"
 // Unknown permissions are rejected by default.
 const WORKSPACE_PERMISSIONS = new Set([
   "customers:read",
+  "customers:create",
   "database:read",
   "documents:read",
   "tasks:create",
+]);
+
+// User-scoped integration permissions are enforced against the authenticated
+// user's connected integrations during adapter execution.
+const USER_INTEGRATION_PERMISSIONS = new Set([
+  "integrations:gmail:read",
+  "integrations:gmail:send",
+  "integrations:sheets:read",
+  "integrations:sheets:write",
+  "integrations:slack:write",
+  
+  "integrations:custom_rest:read",
+  "integrations:custom_rest:execute",
+  "integrations:discord:write",
+  "integrations:telegram:write",
+  "integrations:github:read",
+  "integrations:github:write",
 ]);
 
 const WorkspaceIdSchema = z.string().uuid();
@@ -35,11 +53,24 @@ export async function assertToolPermissions(
     return;
   }
 
+  let requiresWorkspaceCheck = false;
+
   // Reject permissions that have not been explicitly implemented.
   for (const permission of permissions) {
-    if (!WORKSPACE_PERMISSIONS.has(permission)) {
+    if (WORKSPACE_PERMISSIONS.has(permission)) {
+      requiresWorkspaceCheck = true;
+    } else if (!USER_INTEGRATION_PERMISSIONS.has(permission)) {
       throw new Error(`Unsupported tool permission: ${permission}`);
     }
+  }
+
+  if (!requiresWorkspaceCheck) {
+    if (!context.userId) {
+      throw new Error(
+        `User is not authorized to execute "${metadata.name}".`
+      );
+    }
+    return;
   }
 
   const workspaceIdResult = WorkspaceIdSchema.safeParse(input.workspaceId);

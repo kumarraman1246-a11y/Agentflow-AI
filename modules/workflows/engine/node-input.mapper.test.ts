@@ -237,6 +237,41 @@ describe("mapWorkflowNodeInput", () => {
     });
   });
 
+  it("resolves template expressions inside Action node config.arguments", () => {
+    const actionWithTemplates = {
+      ...actionNode,
+      config: {
+        toolName: "gmail_send_email",
+        arguments: {
+          to: "rahul@example.com",
+          subject: "Welcome",
+          body: "{{previous.finalResponse}}",
+        },
+      },
+    };
+
+    const result = mapWorkflowNodeInput({
+      workflow,
+      node: actionWithTemplates,
+      context,
+      state: {
+        ...state,
+        nodeOutputs: {
+          "agent-1": {
+            finalResponse: "Hi New Tester, welcome to AgentFlow AI!",
+          },
+        },
+      },
+      previousNodeId: "agent-1",
+    });
+
+    expect(result).toEqual({
+      userId: context.userId,
+      conversationId: context.conversationId,
+      body: "Hi New Tester, welcome to AgentFlow AI!",
+    });
+  });
+
   it("maps approved tool details into Action input", () => {
     const previousOutput = {
       approvalId: "550e8400-e29b-41d4-a716-446655440002",
@@ -324,15 +359,18 @@ describe("mapWorkflowNodeInput", () => {
     });
   });
 
-  it("throws when Approval input has no tool call", () => {
-    expect(() =>
-      mapWorkflowNodeInput({
-        workflow,
-        node: approvalNode,
-        context,
-        state,
-      }),
-    ).toThrow("Approval node requires a toolCall");
+  it("maps standalone Approval input when no tool call is provided", () => {
+    const result = mapWorkflowNodeInput({
+      workflow,
+      node: approvalNode,
+      context,
+      state,
+    });
+
+    expect(result).toEqual({
+      userId: context.userId,
+      conversationId: context.conversationId,
+    });
   });
 });
 

@@ -410,6 +410,8 @@ export const ModelName = {
   workflows: 'workflows',
   workflow_executions: 'workflow_executions',
   workflow_node_executions: 'workflow_node_executions',
+  workflow_execution_logs: 'workflow_execution_logs',
+  model_usage_logs: 'model_usage_logs',
   documents: 'documents',
   document_chunks: 'document_chunks',
   integrations: 'integrations',
@@ -429,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "profiles" | "users" | "workspace_members" | "workspaces" | "customers" | "tasks" | "conversations" | "conversation_messages" | "agent_tool_approvals" | "agent_tool_executions" | "workflows" | "workflow_executions" | "workflow_node_executions" | "documents" | "document_chunks" | "integrations" | "integration_credentials"
+    modelProps: "profiles" | "users" | "workspace_members" | "workspaces" | "customers" | "tasks" | "conversations" | "conversation_messages" | "agent_tool_approvals" | "agent_tool_executions" | "workflows" | "workflow_executions" | "workflow_node_executions" | "workflow_execution_logs" | "model_usage_logs" | "documents" | "document_chunks" | "integrations" | "integration_credentials"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1395,6 +1397,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    workflow_execution_logs: {
+      payload: Prisma.$workflow_execution_logsPayload<ExtArgs>
+      fields: Prisma.workflow_execution_logsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.workflow_execution_logsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.workflow_execution_logsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>
+        }
+        findFirst: {
+          args: Prisma.workflow_execution_logsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.workflow_execution_logsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>
+        }
+        findMany: {
+          args: Prisma.workflow_execution_logsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>[]
+        }
+        create: {
+          args: Prisma.workflow_execution_logsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>
+        }
+        createMany: {
+          args: Prisma.workflow_execution_logsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.workflow_execution_logsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>[]
+        }
+        delete: {
+          args: Prisma.workflow_execution_logsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>
+        }
+        update: {
+          args: Prisma.workflow_execution_logsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>
+        }
+        deleteMany: {
+          args: Prisma.workflow_execution_logsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.workflow_execution_logsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.workflow_execution_logsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>[]
+        }
+        upsert: {
+          args: Prisma.workflow_execution_logsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_execution_logsPayload>
+        }
+        aggregate: {
+          args: Prisma.Workflow_execution_logsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkflow_execution_logs>
+        }
+        groupBy: {
+          args: Prisma.workflow_execution_logsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Workflow_execution_logsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.workflow_execution_logsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Workflow_execution_logsCountAggregateOutputType> | number
+        }
+      }
+    }
+    model_usage_logs: {
+      payload: Prisma.$model_usage_logsPayload<ExtArgs>
+      fields: Prisma.model_usage_logsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.model_usage_logsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.model_usage_logsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>
+        }
+        findFirst: {
+          args: Prisma.model_usage_logsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.model_usage_logsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>
+        }
+        findMany: {
+          args: Prisma.model_usage_logsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>[]
+        }
+        create: {
+          args: Prisma.model_usage_logsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>
+        }
+        createMany: {
+          args: Prisma.model_usage_logsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.model_usage_logsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>[]
+        }
+        delete: {
+          args: Prisma.model_usage_logsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>
+        }
+        update: {
+          args: Prisma.model_usage_logsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>
+        }
+        deleteMany: {
+          args: Prisma.model_usage_logsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.model_usage_logsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.model_usage_logsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>[]
+        }
+        upsert: {
+          args: Prisma.model_usage_logsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$model_usage_logsPayload>
+        }
+        aggregate: {
+          args: Prisma.Model_usage_logsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateModel_usage_logs>
+        }
+        groupBy: {
+          args: Prisma.model_usage_logsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Model_usage_logsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.model_usage_logsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Model_usage_logsCountAggregateOutputType> | number
+        }
+      }
+    }
     documents: {
       payload: Prisma.$documentsPayload<ExtArgs>
       fields: Prisma.documentsFieldRefs
@@ -1886,6 +2036,9 @@ export const WorkflowsScalarFieldEnum = {
   description: 'description',
   version: 'version',
   status: 'status',
+  trigger_type: 'trigger_type',
+  cron_expression: 'cron_expression',
+  webhook_secret: 'webhook_secret',
   definition: 'definition',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -1902,6 +2055,7 @@ export const Workflow_executionsScalarFieldEnum = {
   conversation_id: 'conversation_id',
   workspace_id: 'workspace_id',
   status: 'status',
+  idempotency_key: 'idempotency_key',
   context: 'context',
   state: 'state',
   workflow_definition: 'workflow_definition',
@@ -1928,6 +2082,7 @@ export const Workflow_node_executionsScalarFieldEnum = {
   attempts: 'attempts',
   max_attempts: 'max_attempts',
   idempotency_key: 'idempotency_key',
+  duration_ms: 'duration_ms',
   started_at: 'started_at',
   completed_at: 'completed_at',
   next_retry_at: 'next_retry_at',
@@ -1936,6 +2091,45 @@ export const Workflow_node_executionsScalarFieldEnum = {
 } as const
 
 export type Workflow_node_executionsScalarFieldEnum = (typeof Workflow_node_executionsScalarFieldEnum)[keyof typeof Workflow_node_executionsScalarFieldEnum]
+
+
+export const Workflow_execution_logsScalarFieldEnum = {
+  id: 'id',
+  execution_id: 'execution_id',
+  user_id: 'user_id',
+  node_id: 'node_id',
+  node_type: 'node_type',
+  event_type: 'event_type',
+  level: 'level',
+  message: 'message',
+  error_category: 'error_category',
+  metadata: 'metadata',
+  duration_ms: 'duration_ms',
+  created_at: 'created_at'
+} as const
+
+export type Workflow_execution_logsScalarFieldEnum = (typeof Workflow_execution_logsScalarFieldEnum)[keyof typeof Workflow_execution_logsScalarFieldEnum]
+
+
+export const Model_usage_logsScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  workspace_id: 'workspace_id',
+  conversation_id: 'conversation_id',
+  execution_id: 'execution_id',
+  node_id: 'node_id',
+  provider: 'provider',
+  model: 'model',
+  prompt_tokens: 'prompt_tokens',
+  completion_tokens: 'completion_tokens',
+  total_tokens: 'total_tokens',
+  duration_ms: 'duration_ms',
+  status: 'status',
+  error_category: 'error_category',
+  created_at: 'created_at'
+} as const
+
+export type Model_usage_logsScalarFieldEnum = (typeof Model_usage_logsScalarFieldEnum)[keyof typeof Model_usage_logsScalarFieldEnum]
 
 
 export const DocumentsScalarFieldEnum = {
@@ -2302,6 +2496,8 @@ export type GlobalOmitConfig = {
   workflows?: Prisma.workflowsOmit
   workflow_executions?: Prisma.workflow_executionsOmit
   workflow_node_executions?: Prisma.workflow_node_executionsOmit
+  workflow_execution_logs?: Prisma.workflow_execution_logsOmit
+  model_usage_logs?: Prisma.model_usage_logsOmit
   documents?: Prisma.documentsOmit
   document_chunks?: Prisma.document_chunksOmit
   integrations?: Prisma.integrationsOmit

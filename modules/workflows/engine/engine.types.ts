@@ -2,6 +2,7 @@ import type { WorkflowDefinition } from "@/modules/workflows/definitions/workflo
 import type { WorkflowExecutionContext } from "@/modules/workflows/execution/execution.context";
 import type {
   NodeExecutionRecord,
+  WorkflowExecutionLogEntry,
   WorkflowExecutionState,
 } from "@/modules/workflows/execution/execution.types";
 
@@ -14,6 +15,13 @@ export type WorkflowProgressCallback = (
 ) => Promise<void> | void;
 
 /**
+ * Callback invoked to persist immutable step-by-step execution log events.
+ */
+export type WorkflowLogCallback = (
+  entry: WorkflowExecutionLogEntry,
+) => Promise<void> | void;
+
+/**
  * Input required to start a workflow execution.
  */
 export interface StartWorkflowExecutionInput {
@@ -22,6 +30,7 @@ export interface StartWorkflowExecutionInput {
   context: WorkflowExecutionContext;
   triggerInput: unknown;
   onProgress?: WorkflowProgressCallback;
+  onLog?: WorkflowLogCallback;
 }
 
 /**
@@ -33,6 +42,7 @@ export interface ResumeWorkflowExecutionInput {
   context: WorkflowExecutionContext;
   approvalId: string;
   onProgress?: WorkflowProgressCallback;
+  onLog?: WorkflowLogCallback;
 }
 
 /**
@@ -44,6 +54,7 @@ export interface RecoverWorkflowExecutionInput {
   context: WorkflowExecutionContext;
   triggerInput?: unknown;
   onProgress?: WorkflowProgressCallback;
+  onLog?: WorkflowLogCallback;
 }
 
 /**

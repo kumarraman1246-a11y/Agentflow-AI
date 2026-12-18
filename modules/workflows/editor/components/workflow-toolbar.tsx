@@ -9,6 +9,7 @@ import {
   Save,
 } from "lucide-react";
 import Link from "next/link";
+import { Loader } from "@/components/ui/loader";
 
 import type { WorkflowDefinition } from "@/modules/workflows/definitions/workflow.types";
 import type {
@@ -46,14 +47,14 @@ export function WorkflowToolbar({
   const errorCount = validation.errors.length;
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-white px-4 py-2.5">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2 sm:px-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
         <Link
           href="/workflows"
-          className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-zinc-200 px-2.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Workflows
+          <span className="hidden sm:inline">Workflows</span>
         </Link>
 
         <input
@@ -61,7 +62,7 @@ export function WorkflowToolbar({
           value={metadata.name}
           onChange={(e) => onUpdateMetadata({ name: e.target.value })}
           aria-label="Workflow name"
-          className="min-w-[180px] max-w-[280px] rounded-md border border-transparent px-2 py-1 text-sm font-semibold text-slate-900 hover:border-slate-200 focus:border-slate-400 focus:outline-none"
+          className="w-36 rounded-md border border-transparent px-2 py-1 text-sm font-semibold text-zinc-900 hover:border-zinc-200 focus:border-zinc-400 focus:outline-none sm:w-44 xl:w-56"
         />
 
         <select
@@ -88,7 +89,7 @@ export function WorkflowToolbar({
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           onClick={onValidate}
@@ -117,8 +118,8 @@ export function WorkflowToolbar({
           disabled={isSaving}
           className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-50"
         >
-          <Save className="h-3.5 w-3.5" />
-          {isSaving ? "Saving..." : "Save"}
+          {isSaving ? <Loader size="xs" /> : <Save className="h-3.5 w-3.5" />}
+          Save
         </button>
 
         <button
@@ -127,8 +128,8 @@ export function WorkflowToolbar({
           disabled={isTesting}
           className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
         >
-          <FlaskConical className="h-3.5 w-3.5" />
-          {isTesting ? "Testing..." : "Test"}
+          {isTesting ? <Loader size="xs" className="text-indigo-700" /> : <FlaskConical className="h-3.5 w-3.5" />}
+          Test
         </button>
 
         <button
@@ -137,8 +138,8 @@ export function WorkflowToolbar({
           disabled={isExecuting}
           className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
         >
-          <Play className="h-3.5 w-3.5" />
-          {isExecuting ? "Running..." : "Execute"}
+          {isExecuting ? <Loader size="xs" className="text-white" /> : <Play className="h-3.5 w-3.5" />}
+          Execute
         </button>
       </div>
     </header>

@@ -51,6 +51,49 @@ function findSplitPoint(text: string, start: number, maxEnd: number): number {
 }
 
 /**
+ * Aligns the overlap start forward to a clean paragraph, line, sentence, or
+ * word boundary so the next chunk never begins mid-word.
+ */
+function findOverlapStart(
+  text: string,
+  rawStart: number,
+  splitEnd: number,
+): number {
+  if (rawStart <= 0) {
+    return 0;
+  }
+
+  // If rawStart already sits right after whitespace, skip any leading spaces.
+  if (/\s/.test(text[rawStart - 1] ?? "")) {
+    let idx = rawStart;
+    while (idx < splitEnd && /\s/.test(text[idx] ?? "")) {
+      idx += 1;
+    }
+    return idx < splitEnd ? idx : rawStart;
+  }
+
+  // Prefer starting at a sentence or paragraph boundary inside the overlap window.
+  const searchLimit = Math.min(splitEnd, rawStart + 120);
+  const sentenceMatch = /(?:\n\n|\n|[.!?]\s+)/g;
+  sentenceMatch.lastIndex = rawStart;
+  const found = sentenceMatch.exec(text);
+  if (found && found.index + found[0].length < searchLimit) {
+    return found.index + found[0].length;
+  }
+
+  // Otherwise advance to the start of the next whole word.
+  let idx = rawStart;
+  while (idx < splitEnd && !/\s/.test(text[idx] ?? "")) {
+    idx += 1;
+  }
+  while (idx < splitEnd && /\s/.test(text[idx] ?? "")) {
+    idx += 1;
+  }
+
+  return idx < splitEnd ? idx : rawStart;
+}
+
+/**
  * Splits an extracted document into overlapping chunks while preserving
  * page numbers and character offset metadata.
  */
@@ -110,8 +153,12 @@ export function chunkExtractedDocument(
         break;
       }
 
-      const nextCursor = Math.max(splitEnd - chunkOverlap, cursor + 1);
-      cursor = nextCursor;
+      const rawNextCursor = Math.max(splitEnd - chunkOverlap, cursor + 1);
+      const alignedCursor =
+        chunkOverlap > 0
+          ? findOverlapStart(text, rawNextCursor, splitEnd)
+          : rawNextCursor;
+      cursor = Math.max(alignedCursor, cursor + 1);
     }
   }
 

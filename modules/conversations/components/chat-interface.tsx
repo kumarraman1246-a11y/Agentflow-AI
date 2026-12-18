@@ -1,53 +1,118 @@
 
 "use client";
-import { useEffect, useRef, useState } from "react";
-import axios from "axios";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Download, Menu, MoreVertical, Plus, X } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { cn } from "@/lib/utils";
+import {
+  deleteConversationById,
+  fetchAiModels,
+  fetchConversations,
+  openConversationById,
+  renameConversation,
+  setActiveConversationId,
+  setChatMessages,
+  setHistoryError as setHistoryErrorAction,
+  setSelectedModelId as setSelectedModelIdAction,
+  DEFAULT_MODEL_OPTION,
+  type ChatMessageItem as Message,
+} from "@/modules/conversations/store/conversations.slice";
 import { ChatInput } from "./chat-input";
 import { ChatMessage } from "./chat-message";
-import { Menu, X, MoreVertical } from "lucide-react";
 
-interface Message {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
+interface PendingChatApproval {
+  approvalId: string;
+  toolName: string;
+  toolCallId: string;
+  arguments: Record<string, unknown>;
 }
 
-interface Conversation {
-  id: string;
-  title: string;
-  model: string;
-  createdAt: string;
-  updatedAt: string;
-}
+const NODE_STATUS_LABELS: Record<string, string> = {
+  startPlanning: "Understanding your request...",
+  planTask: "Planning steps & tools...",
+  callGemini: "Reasoning with Gemini...",
+  createApprovalRequest: "Preparing approval request...",
+  executeTools: "Running authorized business tools...",
+  verifyResults: "Verifying results...",
+};
 
 export function ChatInterface() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const dispatch = useAppDispatch();
+  const {
+    items: conversations,
+    messages,
+    activeConversationId: conversationId,
+    modelOptions,
+    selectedModelId,
+    isHistoryLoading,
+    isRenaming,
+    isDeleting,
+    historyError,
+  } = useAppSelector((state) => state.conversations);
+
+  const setMessages = useCallback(
+    (
+      updater: Message[] | ((prev: Message[]) => Message[]),
+    ) => {
+      dispatch(setChatMessages(updater));
+    },
+    [dispatch],
+  );
+  const setConversationId = useCallback(
+    (id: string | null) => {
+      dispatch(setActiveConversationId(id));
+    },
+    [dispatch],
+  );
+  const setSelectedModelId = useCallback(
+    (id: string) => {
+      dispatch(setSelectedModelIdAction(id));
+    },
+    [dispatch],
+  );
+  const setHistoryError = useCallback(
+    (err: string | null) => {
+      dispatch(setHistoryErrorAction(err));
+    },
+    [dispatch],
+  );
+
   const [isLoading, setIsLoading] = useState(false);
   const [isWaitingForFirstChunk, setIsWaitingForFirstChunk] = useState(false);
-  const [conversationId, setConversationId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [failedMessage, setFailedMessage] = useState<Message | null>(null);
   const [failedConversationId, setFailedConversationId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState<string | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
-  const [isRenaming, setIsRenaming] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [agentPhaseLabel, setAgentPhaseLabel] = useState<string>(
+    "AgentFlow AI is thinking...",
+  );
+  const [pendingApproval, setPendingApproval] =
+    useState<PendingChatApproval | null>(null);
+  const [isHandlingApproval, setIsHandlingApproval] = useState(false);
+
+  useEffect(() => {
+    void dispatch(fetchAiModels());
+    void dispatch(fetchConversations());
+  }, [dispatch]);
+
+  const loadConversations = useCallback(async () => {
+    await dispatch(fetchConversations());
+  }, [dispatch]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "end",
-      });
+      behavior: "smooth",
+      block: "end",
+    });
   }, [messages, isLoading]);
-  
-  useEffect(() => {
-    loadConversations();
-  }, []);
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
@@ -66,177 +131,65 @@ export function ChatInterface() {
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
     };
-  }, []); 
-
-  async function loadConversations() {
-    setIsHistoryLoading(true);
-    setHistoryError(null);
-
-    try {
-      const response = await axios.get("/api/conversations");
-
-      if (response.data.success) {
-        setConversations(response.data.data);
-      }
-    } catch (err) {
-      setHistoryError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.error || "Unable to load conversation history."
-          : "Something went wrong while loading history."
-      );
-    } finally {
-      setIsHistoryLoading(false);
-    }
-  }// Select conversation
-  async function loadConversation(conversationId: string) {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await axios.get(`/api/conversations/${conversationId}`);
-
-      if (response.data.success) {
-        setConversationId(conversationId);
-        setMessages(response.data.data.messages);
-        setFailedMessage(null);
-        setFailedConversationId(null);
-        setIsHistoryOpen(false); // close sidebar when conversation is selected
-      }
-    } catch (err) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.error || "Unable to load conversation."
-          : "Something went wrong while loading conversation."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  }, []);
 
   async function openConversation(id: string) {
-    try {
-      setHistoryError(null);
-
-      const response = await axios.get(`/api/conversations/${id}`);
-
-      if (!response.data.success) {
-        throw new Error("Unable to open conversation.");
-      }
-
-      const conversation = response.data.data;
-
-      setMessages(
-        conversation.messages
-          .filter(
-            (message: { role: string }) =>
-              message.role === "user" || message.role === "assistant"
-          )
-          .map(
-            (message: {
-              id: string;
-              role: "user" | "assistant";
-              content: string;
-            }) => ({
-              id: message.id,
-              role: message.role,
-              content: message.content,
-            })
-          )
-      );
-
-      setConversationId(id);
+    const action = await dispatch(openConversationById(id));
+    if (openConversationById.fulfilled.match(action)) {
       setFailedMessage(null);
       setFailedConversationId(null);
       setError(null);
       setIsHistoryOpen(false);
-    } catch (err) {
-      setHistoryError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.error || "Unable to open conversation."
-          : err instanceof Error
-            ? err.message
-            : "Something went wrong."
-      );
     }
   }
-  
 
   async function handleRenameConversation(id: string) {
     const trimmedTitle = newTitle.trim();
-
     if (!trimmedTitle || isRenaming) return;
 
-    setIsRenaming(true);
-    setHistoryError(null);
-
-    try {
-      await axios.patch(`/api/conversations/${id}`, {
-        title: trimmedTitle,
-      });
-
-      setConversations((current) =>
-        current.map((conversation) =>
-          conversation.id === id
-            ? { ...conversation, title: trimmedTitle }
-            : conversation
-        )
-      );
-
+    const action = await dispatch(renameConversation({ id, title: trimmedTitle }));
+    if (renameConversation.fulfilled.match(action)) {
       setRenamingId(null);
       setNewTitle("");
-    } catch (err) {
-      setHistoryError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.error || "Unable to rename conversation."
-          : "Something went wrong while renaming."
-      );
-    } finally {
-      setIsRenaming(false);
     }
   }
 
+  function handleNewChat() {
+    setConversationId(null);
+    setMessages([]);
+    setError(null);
+    setFailedMessage(null);
+    setFailedConversationId(null);
+    setIsHistoryOpen(false);
+  }
 
-  async function handleDeleteConversation(id: string) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this conversation?"
-    );
-
-    if (!confirmed) return;
-
-    setHistoryError(null);
-
-    try {
-      await axios.delete(`/api/conversations/${id}`);
-
-      setConversations((current) =>
-        current.filter((conversation) => conversation.id !== id)
-      );
-
-      if (conversationId === id) {
-        setConversationId(null);
-        setMessages([]);
+  async function confirmDeleteConversation() {
+    if (!deleteTargetId) return;
+    const action = await dispatch(deleteConversationById(deleteTargetId));
+    if (deleteConversationById.fulfilled.match(action)) {
+      if (conversationId === deleteTargetId) {
         setError(null);
         setFailedMessage(null);
         setFailedConversationId(null);
       }
-
       setOpenMenuId(null);
-    } catch (err) {
-      setHistoryError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.error || "Unable to delete conversation."
-          : "Something went wrong while deleting."
-      );
+      setDeleteTargetId(null);
     }
   }
 
   
-  async function handleSend(content: string, isRetry = false) {
+  async function handleSend(
+    content: string,
+    preferredTool?: string | null,
+    isRetry = false,
+  ) {
     if (isLoading || (isRetry && !failedMessage)) return;
 
     setError(null);
     setIsLoading(true);
     setIsWaitingForFirstChunk(true);
+    setAgentPhaseLabel("AgentFlow AI is thinking...");
+    setPendingApproval(null);
 
     // Preserve failure details until a retry succeeds.
     if (!isRetry) {
@@ -293,6 +246,9 @@ export function ChatInterface() {
     let streamErrorMessage: string | null = null;
     let returnedConversationId: string | null = targetConversationId;
 
+    const activeModel =
+      modelOptions.find((m) => m.id === selectedModelId) ?? DEFAULT_MODEL_OPTION;
+
     try {
       const response = await fetch("/api/ai/generate", {
         method: "POST",
@@ -301,7 +257,11 @@ export function ChatInterface() {
         },
         body: JSON.stringify({
           prompt: content,
+          provider: activeModel.provider,
+          model: activeModel.id,
           stream: true,
+          agentMode: activeModel.supportsAgentTools,
+          ...(preferredTool ? { preferredTool } : {}),
           ...(targetConversationId && {
             conversationId: targetConversationId,
           }),
@@ -340,14 +300,39 @@ export function ChatInterface() {
         const event = JSON.parse(data) as {
           type?: string;
           text?: string;
+          node?: string;
           error?: string;
           code?: string;
           conversationId?: string | null;
+          approvalId?: string;
+          toolName?: string;
+          toolCallId?: string;
+          arguments?: Record<string, unknown>;
         };
 
         if (typeof event.conversationId === "string") {
           returnedConversationId = event.conversationId;
           setConversationId(event.conversationId);
+        }
+
+        if (event.type === "status" && typeof event.node === "string") {
+          const label = NODE_STATUS_LABELS[event.node];
+          if (label) {
+            setAgentPhaseLabel(label);
+          }
+        }
+
+        if (
+          event.type === "approval_required" &&
+          typeof event.approvalId === "string" &&
+          typeof event.toolName === "string"
+        ) {
+          setPendingApproval({
+            approvalId: event.approvalId,
+            toolName: event.toolName,
+            toolCallId: event.toolCallId ?? "",
+            arguments: event.arguments ?? {},
+          });
         }
 
         if (event.type === "chunk" && typeof event.text === "string") {
@@ -433,6 +418,9 @@ export function ChatInterface() {
       setFailedMessage(null);
       setFailedConversationId(null);
       setError(null);
+      if (!targetConversationId) {
+        void loadConversations();
+      }
     } catch (err) {
       if (assistantMessageAdded) {
         setMessages((current) =>
@@ -470,30 +458,134 @@ export function ChatInterface() {
   }
 
 
+  async function handleApprovalDecision(decision: "approve" | "reject") {
+    if (!pendingApproval || isHandlingApproval) return;
+    setIsHandlingApproval(true);
+    setError(null);
+
+    try {
+      const response = await fetch(
+        `/api/agents/approvals/${pendingApproval.approvalId}/${decision}`,
+        { method: "POST" },
+      );
+      const data = (await response.json()) as {
+        success?: boolean;
+        error?: string;
+        result?: { finalResponse?: string; status?: string };
+      };
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.error || `Unable to ${decision} the requested action.`,
+        );
+      }
+
+      const followUpContent =
+        decision === "approve"
+          ? data.result?.finalResponse ||
+            "The approved action has been executed."
+          : "The action was rejected and was not executed.";
+
+      setPendingApproval(null);
+      setMessages((current) => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: followUpContent,
+        },
+      ]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to process approval decision.",
+      );
+    } finally {
+      setIsHandlingApproval(false);
+    }
+  }
+
   return (
-    <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-5xl flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-      <header className="flex items-center justify-between border-b border-gray-200 px-4 py-3 sm:px-6">
-        <div>
-          <h1 className="text-lg font-semibold text-gray-900">
-            {isHistoryOpen ? "Conversation History" : "AI Chat"}
+    <div className="mx-auto flex h-[calc(100dvh-7.5rem)] max-w-6xl flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-xs">
+      <header className="flex items-center justify-between gap-3 border-b border-zinc-200 px-4 py-3 sm:px-5">
+        <div className="min-w-0">
+          <h1 className="text-sm font-semibold text-zinc-900">
+            {isHistoryOpen ? "Conversation History" : "AI Assistant"}
           </h1>
 
           {!isHistoryOpen && (
-            <p className="mt-1 text-sm text-gray-500">
-              Chat with AgentFlow AI to manage your business workflows.
+            <p className="mt-0.5 truncate text-xs text-zinc-500">
+              Chat with AgentFlow AI to search customers, query docs, or trigger actions.
             </p>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsHistoryOpen((current) => !current)}
-          aria-label={isHistoryOpen ? "Close conversation history" : "Open conversation history"}
-          title={isHistoryOpen ? "Close history" : "Conversation history"}
-          className="rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 md:hidden"
-        >
-          {isHistoryOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-2">
+          <select
+            aria-label="AI Model"
+            value={selectedModelId}
+            onChange={(e) => setSelectedModelId(e.target.value)}
+            disabled={isLoading}
+            className="h-8 max-w-[230px] rounded-md border border-zinc-200 bg-white px-2 text-xs text-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-900 disabled:opacity-50"
+          >
+            {modelOptions.map((option) => (
+              <option
+                key={option.id}
+                value={option.id}
+                disabled={!option.available}
+              >
+                {option.label}
+                {!option.available ? " (Add GROQ_API_KEY)" : ""}
+              </option>
+            ))}
+          </select>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={messages.length === 0}
+            onClick={() => {
+              const md = messages
+                .map((m) => `### ${m.role === "user" ? "You" : "AgentFlow AI"}\n\n${m.content}`)
+                .join("\n\n---\n\n");
+              const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `agentflow-chat-${Date.now()}.md`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            title="Export chat as Markdown"
+            className="h-8 gap-1.5 text-xs"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Export</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleNewChat}
+            className="h-8 gap-1.5 text-xs"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">New Chat</span>
+          </Button>
+
+          <button
+            type="button"
+            onClick={() => setIsHistoryOpen((current) => !current)}
+            aria-label={isHistoryOpen ? "Close conversation history" : "Open conversation history"}
+            title={isHistoryOpen ? "Close history" : "Conversation history"}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 md:hidden"
+          >
+            {isHistoryOpen ? <X size={16} /> : <Menu size={16} />}
+          </button>
+        </div>
       </header>
       
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
@@ -503,10 +595,8 @@ export function ChatInterface() {
           >
 
           <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
-            {isHistoryLoading && (
-              <p className="px-2 py-3 text-sm text-gray-500">
-                Loading conversations...
-              </p>
+            {isHistoryLoading && conversations.length === 0 && (
+              <Loader centered label="Loading conversations" />
             )}
 
             {historyError && (
@@ -526,7 +616,12 @@ export function ChatInterface() {
               {conversations.map((conversation) => (
                 <div
                   key={conversation.id}
-                  className="flex items-center gap-1 rounded-lg hover:bg-gray-100"
+                  className={cn(
+                    "flex items-center gap-1 rounded-md transition-colors",
+                    conversation.id === conversationId
+                      ? "bg-zinc-100"
+                      : "hover:bg-zinc-50",
+                  )}
                 >
                   {renamingId === conversation.id ? (
                     <form
@@ -599,7 +694,10 @@ export function ChatInterface() {
 
                               <button
                                 type="button"
-                                onClick={() => handleDeleteConversation(conversation.id)}
+                                onClick={() => {
+                                  setDeleteTargetId(conversation.id);
+                                  setOpenMenuId(null);
+                                }}
                                 className="block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
                               >
                                 Delete
@@ -643,7 +741,108 @@ export function ChatInterface() {
            {isWaitingForFirstChunk && (
               <div className="flex items-center gap-3 text-sm text-gray-500">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
-                <span>AgentFlow AI is thinking...</span>
+                <span>{agentPhaseLabel}</span>
+              </div>
+            )}
+
+            {pendingApproval && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 shadow-xs">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <p className="font-semibold text-amber-900">
+                      Approval Required:{" "}
+                      {pendingApproval.toolName.replace(/_/g, " ")}
+                    </p>
+                    <p className="text-xs text-amber-800">
+                      Review the details below before authorizing this action.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={messages.length === 0}
+            onClick={() => {
+              const md = messages
+                .map((m) => `### ${m.role === "user" ? "You" : "AgentFlow AI"}\n\n${m.content}`)
+                .join("\n\n---\n\n");
+              const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `agentflow-chat-${Date.now()}.md`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            title="Export chat as Markdown"
+            className="h-8 gap-1.5 text-xs"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Export</span>
+          </Button>
+
+          <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isHandlingApproval}
+                      onClick={() => void handleApprovalDecision("reject")}
+                      className="h-8 border-amber-300 bg-white text-xs text-amber-900 hover:bg-amber-100"
+                    >
+                      Reject
+                    </Button>
+                    <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={messages.length === 0}
+            onClick={() => {
+              const md = messages
+                .map((m) => `### ${m.role === "user" ? "You" : "AgentFlow AI"}\n\n${m.content}`)
+                .join("\n\n---\n\n");
+              const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `agentflow-chat-${Date.now()}.md`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            title="Export chat as Markdown"
+            className="h-8 gap-1.5 text-xs"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Export</span>
+          </Button>
+
+          <Button
+                      type="button"
+                      size="sm"
+                      loading={isHandlingApproval}
+                      onClick={() => void handleApprovalDecision("approve")}
+                      className="h-8 bg-amber-700 text-xs text-white hover:bg-amber-800"
+                    >
+                      Approve &amp; Continue
+                    </Button>
+                  </div>
+                </div>
+                {Object.keys(pendingApproval.arguments).length > 0 && (
+                  <dl className="mt-3 grid gap-1.5 rounded-md border border-amber-200/80 bg-white/80 p-2.5 text-xs sm:grid-cols-2">
+                    {Object.entries(pendingApproval.arguments)
+                      .filter(([key]) => key !== "workspaceId")
+                      .map(([key, val]) => (
+                        <div key={key} className="min-w-0">
+                          <dt className="font-medium text-amber-900/80 capitalize">
+                            {key.replace(/([A-Z])/g, " $1").trim()}
+                          </dt>
+                          <dd className="truncate text-zinc-800">
+                            {typeof val === "string" ? val : JSON.stringify(val)}
+                          </dd>
+                        </div>
+                      ))}
+                  </dl>
+                )}
               </div>
             )}
 
@@ -661,7 +860,7 @@ export function ChatInterface() {
                     {failedMessage && (
                     <button
                         type="button"
-                        onClick={() => handleSend(failedMessage.content, true)}
+                        onClick={() => handleSend(failedMessage.content, null, true)}
                         disabled={isLoading}
                         className="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
                     >
@@ -678,6 +877,16 @@ export function ChatInterface() {
           </div>
         </section>
        </div>
+
+       <ConfirmDialog
+         open={Boolean(deleteTargetId)}
+         onClose={() => setDeleteTargetId(null)}
+         onConfirm={confirmDeleteConversation}
+         title="Delete conversation"
+         description="Are you sure you want to delete this conversation? All messages in this thread will be permanently removed."
+         confirmLabel="Delete"
+         loading={isDeleting}
+       />
      </div>  
   );
 }

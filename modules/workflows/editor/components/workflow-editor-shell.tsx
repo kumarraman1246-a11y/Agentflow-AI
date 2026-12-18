@@ -1,18 +1,22 @@
 "use client";
 
 import { ReactFlowProvider } from "@xyflow/react";
-import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Layers, SlidersHorizontal, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 
 import type { WorkflowDefinition } from "@/modules/workflows/definitions/workflow.types";
 import type { DryRunWorkflowResult } from "@/modules/workflows/engine/workflow-dry-run.service";
 import { useWorkflowEditor } from "@/modules/workflows/editor/hooks/use-workflow-editor";
 
+import { FriendlyInputBuilder } from "./friendly-input-builder";
 import { NodeConfigPanel } from "./node-config-panel";
 import { NodeLibrary } from "./node-library";
 import { WorkflowCanvas } from "./workflow-canvas";
 import { WorkflowToolbar } from "./workflow-toolbar";
+import { HumanReadableOutput } from "@/modules/workflows/monitoring/components/human-readable-output";
 
 interface WorkflowEditorShellProps {
   initialWorkflow: WorkflowDefinition;
@@ -56,16 +60,19 @@ export function WorkflowEditorShell({
   const editor = useWorkflowEditor(initialWorkflow);
 
   const [testModalOpen, setTestModalOpen] = useState(false);
-  const [sampleInputText, setSampleInputText] = useState(
-    '{\n  "amount": 250,\n  "customerName": "Ada Lovelace"\n}',
-  );
+  const [sampleInput, setSampleInput] = useState<Record<string, unknown>>({
+    amount: 250,
+    customerName: "Ada Lovelace",
+  });
+  const [sampleInputValid, setSampleInputValid] = useState(true);
   const [dryRunResult, setDryRunResult] =
     useState<DryRunWorkflowResult | null>(null);
 
   const [executeModalOpen, setExecuteModalOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationOption[]>([]);
   const [selectedConversationId, setSelectedConversationId] = useState("");
-  const [executeInputText, setExecuteInputText] = useState("{}");
+  const [executeInput, setExecuteInput] = useState<Record<string, unknown>>({});
+  const [executeInputValid, setExecuteInputValid] = useState(true);
   const [lastExecution, setLastExecution] = useState<{
     executionId: string;
     status: string;
@@ -74,6 +81,10 @@ export function WorkflowEditorShell({
     useState<ExecutionDetails | null>(null);
   const [isResuming, setIsResuming] = useState(false);
   const [pollNonce, setPollNonce] = useState(0);
+  const handledApprovalIdsRef = useRef<Set<string>>(new Set());
+  const [mobilePanel, setMobilePanel] = useState<
+    "none" | "library" | "inspector"
+  >("none");
 
   useEffect(() => {
     if (!executeModalOpen) return;
@@ -92,18 +103,21 @@ export function WorkflowEditorShell({
       });
   }, [executeModalOpen, selectedConversationId]);
 
+  const activeExecutionId = lastExecution?.executionId ?? null;
+
   useEffect(() => {
-    if (!executeModalOpen || !lastExecution?.executionId) {
+    if (!executeModalOpen || !activeExecutionId) {
       return;
     }
 
+    const executionId = activeExecutionId;
     let cancelled = false;
     let timerId: ReturnType<typeof setTimeout> | null = null;
 
     async function pollExecutionStatus() {
       try {
         const res = await fetch(
-          `/api/workflows/executions/${lastExecution!.executionId}`,
+          `/api/workflows/executions/${executionId}`,
         );
         if (!res.ok) return;
         const body = (await res.json()) as {
@@ -125,20 +139,28 @@ export function WorkflowEditorShell({
         if (cancelled || !body.success || !body.execution) return;
 
         const nextStatus = body.execution.status;
+        const incomingApproval = body.execution.state?.pendingApproval ?? null;
+        const isStaleHandledApproval =
+          nextStatus === "awaiting_approval" &&
+          incomingApproval?.approvalId !== undefined &&
+          handledApprovalIdsRef.current.has(incomingApproval.approvalId);
+
+        const effectiveStatus = isStaleHandledApproval ? "running" : nextStatus;
+
         setExecutionDetails({
-          status: nextStatus,
+          status: effectiveStatus,
           nodeExecutions: body.nodeExecutions ?? [],
           completedAt: body.execution.completedAt ?? null,
-          pendingApproval: body.execution.state?.pendingApproval ?? null,
+          pendingApproval: isStaleHandledApproval ? null : incomingApproval,
         });
         setLastExecution((prev) =>
-          prev ? { ...prev, status: nextStatus } : prev,
+          prev ? { ...prev, status: effectiveStatus } : prev,
         );
 
-        if (!TERMINAL_EXECUTION_STATUSES.has(nextStatus)) {
+        if (isStaleHandledApproval || !TERMINAL_EXECUTION_STATUSES.has(nextStatus)) {
           timerId = setTimeout(() => {
             void pollExecutionStatus();
-          }, 1500);
+          }, isStaleHandledApproval ? 800 : 1500);
         }
       } catch {
         if (!cancelled) {
@@ -157,71 +179,80 @@ export function WorkflowEditorShell({
         clearTimeout(timerId);
       }
     };
-  }, [executeModalOpen, lastExecution?.executionId, pollNonce]);
+  }, [executeModalOpen, activeExecutionId, pollNonce]);
 
-  async function handleApproveAndResume() {
-    if (
-      !lastExecution?.executionId ||
-      !executionDetails?.pendingApproval?.approvalId
-    ) {
+  async function handleApprovalDecision(decision: "approve" | "reject") {
+    const executionId = lastExecution?.executionId;
+    const approvalId = executionDetails?.pendingApproval?.approvalId;
+    if (!executionId || !approvalId || isResuming) {
       return;
     }
 
+    handledApprovalIdsRef.current.add(approvalId);
     setIsResuming(true);
     try {
-      const res = await fetch(
-        `/api/workflows/executions/${lastExecution.executionId}/resume`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            approvalId: executionDetails.pendingApproval.approvalId,
-          }),
-        },
-      );
+      const endpoint =
+        decision === "approve"
+          ? `/api/workflows/executions/${executionId}/resume`
+          : `/api/workflows/executions/${executionId}/reject`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approvalId }),
+      });
       const data = (await res.json()) as { success?: boolean; error?: string };
       if (!res.ok || !data.success) {
-        toast.error(data.error ?? "Failed to resume workflow execution.");
+        handledApprovalIdsRef.current.delete(approvalId);
+        toast.error(
+          data.error ??
+            `Failed to ${decision === "approve" ? "resume" : "reject"} workflow execution.`,
+        );
+        setPollNonce((n) => n + 1);
         return;
       }
 
-      toast.success("Approval granted. Resuming workflow...");
+      toast.success(
+        decision === "approve"
+          ? "Approval granted. Resuming workflow..."
+          : "Approval rejected. Workflow cancelled.",
+      );
+      setExecutionDetails((prev) =>
+        prev ? { ...prev, pendingApproval: null, status: decision === "approve" ? "running" : "cancelled" } : prev,
+      );
       setLastExecution((prev) =>
-        prev ? { ...prev, status: "running" } : prev,
+        prev
+          ? { ...prev, status: decision === "approve" ? "running" : "cancelled" }
+          : prev,
       );
       setPollNonce((n) => n + 1);
     } catch {
-      toast.error("Network error while resuming execution.");
+      handledApprovalIdsRef.current.delete(approvalId);
+      toast.error("Network error while processing approval.");
     } finally {
       setIsResuming(false);
     }
   }
 
   async function handleRunTest() {
-    let parsedInput: Record<string, unknown> = {};
-    try {
-      parsedInput = JSON.parse(sampleInputText) as Record<string, unknown>;
-    } catch {
-      toast.error("Sample trigger input must be valid JSON.");
+    if (!sampleInputValid) {
+      toast.error("Please fix the sample trigger input before running.");
       return;
     }
 
-    const res = await editor.runDryTest(parsedInput);
+    const res = await editor.runDryTest(sampleInput);
     if (res) {
       setDryRunResult(res);
     }
   }
 
   async function handleRunExecution() {
-    let parsedInput: Record<string, unknown> = {};
-    try {
-      parsedInput = JSON.parse(executeInputText) as Record<string, unknown>;
-    } catch {
-      toast.error("Trigger input must be valid JSON.");
+    if (!executeInputValid) {
+      toast.error("Please fix the trigger input before executing.");
       return;
     }
+    const parsedInput = executeInput;
 
-    if (editor.metadata.status !== "published") {
+    if (editor.metadata.status !== "published" || editor.isDirty) {
       const saved = await editor.saveWorkflow({ status: "published" });
       if (!saved) return;
     }
@@ -273,7 +304,7 @@ export function WorkflowEditorShell({
   }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col overflow-hidden bg-slate-50">
+    <div className="-m-4 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-zinc-50 sm:-m-6 lg:-m-8">
       <WorkflowToolbar
         metadata={editor.metadata}
         isDirty={editor.isDirty}
@@ -303,15 +334,74 @@ export function WorkflowEditorShell({
         }}
       />
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <NodeLibrary
-          onAddNode={(nodeType) =>
-            editor.addNodeAtPosition(nodeType, {
-              x: 240 + editor.nodes.length * 24,
-              y: 120 + editor.nodes.length * 40,
-            })
+      {/* Mobile & Tablet Panel Switcher (<1024px) */}
+      <div className="flex items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-1.5 lg:hidden">
+        <Button
+          type="button"
+          variant={mobilePanel === "library" ? "default" : "outline"}
+          size="xs"
+          onClick={() =>
+            setMobilePanel((prev) => (prev === "library" ? "none" : "library"))
           }
-        />
+        >
+          <Layers className="h-3.5 w-3.5" />
+          Nodes
+        </Button>
+
+        <span className="truncate text-[11px] text-zinc-500">
+          {editor.selectedNode
+            ? `Selected: ${editor.selectedNode.data.label}`
+            : "Tap a node to configure"}
+        </span>
+
+        <Button
+          type="button"
+          variant={mobilePanel === "inspector" ? "default" : "outline"}
+          size="xs"
+          onClick={() =>
+            setMobilePanel((prev) =>
+              prev === "inspector" ? "none" : "inspector",
+            )
+          }
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          Inspector
+        </Button>
+      </div>
+
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {/* Desktop Docked Node Library */}
+        <div className="hidden lg:flex">
+          <NodeLibrary
+            onAddNode={(nodeType) =>
+              editor.addNodeAtPosition(nodeType, {
+                x: 240 + editor.nodes.length * 24,
+                y: 120 + editor.nodes.length * 40,
+              })
+            }
+          />
+        </div>
+
+        {/* Mobile/Tablet Node Library Drawer */}
+        {mobilePanel === "library" && (
+          <div className="absolute inset-0 z-30 flex lg:hidden">
+            <div className="relative z-10 flex h-full bg-white shadow-xl">
+              <NodeLibrary
+                onAddNode={(nodeType) => {
+                  editor.addNodeAtPosition(nodeType, {
+                    x: 160 + editor.nodes.length * 20,
+                    y: 100 + editor.nodes.length * 32,
+                  });
+                  setMobilePanel("none");
+                }}
+              />
+            </div>
+            <div
+              className="flex-1 bg-zinc-950/30"
+              onClick={() => setMobilePanel("none")}
+            />
+          </div>
+        )}
 
         <ReactFlowProvider>
           <WorkflowCanvas
@@ -326,14 +416,40 @@ export function WorkflowEditorShell({
           />
         </ReactFlowProvider>
 
-        <NodeConfigPanel
-          selectedNode={editor.selectedNode}
-          metadata={editor.metadata}
-          validationErrors={editor.validation.errors}
-          onUpdateNodeData={editor.updateNodeData}
-          onDeleteNode={editor.deleteNode}
-          onUpdateMetadata={editor.updateMetadata}
-        />
+        {/* Desktop Docked Inspector */}
+        <div className="hidden lg:flex">
+          <NodeConfigPanel
+            selectedNode={editor.selectedNode}
+            metadata={editor.metadata}
+            validationErrors={editor.validation.errors}
+            onUpdateNodeData={editor.updateNodeData}
+            onDeleteNode={editor.deleteNode}
+            onUpdateMetadata={editor.updateMetadata}
+          />
+        </div>
+
+        {/* Mobile/Tablet Inspector Drawer */}
+        {mobilePanel === "inspector" && (
+          <div className="absolute inset-0 z-30 flex justify-end lg:hidden">
+            <div
+              className="flex-1 bg-zinc-950/30"
+              onClick={() => setMobilePanel("none")}
+            />
+            <div className="relative z-10 flex h-full max-w-[90vw] bg-white shadow-xl">
+              <NodeConfigPanel
+                selectedNode={editor.selectedNode}
+                metadata={editor.metadata}
+                validationErrors={editor.validation.errors}
+                onUpdateNodeData={editor.updateNodeData}
+                onDeleteNode={(id) => {
+                  editor.deleteNode(id);
+                  setMobilePanel("none");
+                }}
+                onUpdateMetadata={editor.updateMetadata}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {testModalOpen && (
@@ -359,17 +475,13 @@ export function WorkflowEditorShell({
             </div>
 
             <div className="flex-1 space-y-4 overflow-y-auto p-5">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  Sample Trigger Input (JSON)
-                </label>
-                <textarea
-                  rows={5}
-                  value={sampleInputText}
-                  onChange={(e) => setSampleInputText(e.target.value)}
-                  className="w-full rounded-md border px-3 py-2 font-mono text-xs"
-                />
-              </div>
+              <FriendlyInputBuilder
+                title="Sample Trigger Input"
+                description="Enter the details to test your workflow (no JSON required)."
+                value={sampleInput}
+                onChange={setSampleInput}
+                onJsonValidityChange={setSampleInputValid}
+              />
 
               {dryRunResult && (
                 <div className="space-y-2 rounded-lg border bg-slate-50 p-3">
@@ -432,9 +544,10 @@ export function WorkflowEditorShell({
                 type="button"
                 onClick={() => void handleRunTest()}
                 disabled={editor.isTesting}
-                className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
-                {editor.isTesting ? "Running..." : "Run Dry Test"}
+                {editor.isTesting && <Loader size="xs" className="text-white" />}
+                Run Dry Test
               </button>
             </div>
           </div>
@@ -484,17 +597,13 @@ export function WorkflowEditorShell({
                 </select>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">
-                  Trigger Input (JSON)
-                </label>
-                <textarea
-                  rows={4}
-                  value={executeInputText}
-                  onChange={(e) => setExecuteInputText(e.target.value)}
-                  className="w-full rounded-md border px-3 py-2 font-mono text-xs"
-                />
-              </div>
+              <FriendlyInputBuilder
+                title="Workflow Input Details"
+                description="Provide any customer or request fields for this run (optional)."
+                value={executeInput}
+                onChange={setExecuteInput}
+                onJsonValidityChange={setExecuteInputValid}
+              />
 
               {lastExecution && (
                 <div
@@ -506,27 +615,64 @@ export function WorkflowEditorShell({
                         : "border-slate-200 bg-slate-50 text-slate-900"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-semibold">
-                      Execution Status: {lastExecution.status}
+                      Execution Status: {lastExecution.status.replace(/_/g, " ")}
                     </p>
-                    <div className="flex items-center gap-2">
-                      {lastExecution.status === "awaiting_approval" &&
-                        executionDetails?.pendingApproval?.approvalId && (
-                          <button
-                            type="button"
-                            onClick={() => void handleApproveAndResume()}
-                            disabled={isResuming}
-                            className="rounded bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
-                          >
-                            {isResuming ? "Resuming..." : "Approve & Resume"}
-                          </button>
-                        )}
-                      <span className="font-mono text-[11px]">
-                        {lastExecution.executionId}
-                      </span>
-                    </div>
+                    <span className="font-mono text-[11px]">
+                      {lastExecution.executionId}
+                    </span>
                   </div>
+
+                  {lastExecution.status === "awaiting_approval" &&
+                    executionDetails?.pendingApproval?.approvalId &&
+                    (() => {
+                      const pending = executionDetails.pendingApproval;
+                      const pausedNode = editor.nodes.find(
+                        (n) => n.id === pending.nodeId,
+                      );
+                      const nodeCfg = pausedNode?.data.config as
+                        | { title?: string; description?: string }
+                        | undefined;
+                      const approvalTitle =
+                        nodeCfg?.title ||
+                        pausedNode?.data.label ||
+                        "Approval Required";
+                      const approvalDesc = nodeCfg?.description;
+
+                      return (
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded border border-amber-200 bg-amber-50 p-2.5 text-amber-950">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-amber-900">
+                              {approvalTitle}
+                            </p>
+                            {approvalDesc && (
+                              <p className="mt-0.5 text-[11px] text-amber-800">
+                                {approvalDesc}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleApprovalDecision("reject")}
+                              disabled={isResuming}
+                              className="rounded border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+                            >
+                              Reject
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleApprovalDecision("approve")}
+                              disabled={isResuming}
+                              className="rounded bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+                            >
+                              {isResuming ? "Processing..." : "Approve & Resume"}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                   {executionDetails &&
                     executionDetails.nodeExecutions.length > 0 && (
@@ -536,25 +682,21 @@ export function WorkflowEditorShell({
                             key={node.node_id}
                             className="rounded border border-black/10 bg-white/80 p-2"
                           >
-                            <div className="flex items-center justify-between font-mono text-[11px]">
-                              <span>
-                                {node.node_id} ({node.node_type})
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="font-medium text-slate-800">
+                                {node.node_id}{" "}
+                                <span className="text-slate-500">
+                                  ({node.node_type.replace(/_/g, " ")})
+                                </span>
                               </span>
-                              <span className="font-semibold">
-                                {node.status}
+                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold capitalize text-slate-700">
+                                {node.status.replace(/_/g, " ")}
                               </span>
                             </div>
-                            {node.error !== undefined && node.error !== null && (
-                              <pre className="mt-1 overflow-x-auto text-[11px] text-red-700">
-                                {JSON.stringify(node.error, null, 2)}
-                              </pre>
-                            )}
-                            {node.output !== undefined &&
-                              node.output !== null && (
-                                <pre className="mt-1 max-h-24 overflow-auto text-[11px] text-slate-700">
-                                  {JSON.stringify(node.output, null, 2)}
-                                </pre>
-                              )}
+                            <HumanReadableOutput
+                              output={node.output}
+                              error={node.error}
+                            />
                           </div>
                         ))}
                       </div>

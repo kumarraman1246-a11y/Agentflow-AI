@@ -19,6 +19,8 @@ export type ToolPermission = string;
 export interface ToolExecutionContext {
   userId: string;
   conversationId: string;
+  workspaceId?: string | null;
+  threadId?: string;
   signal?: AbortSignal;
 }
 
@@ -58,9 +60,4 @@ export interface AgentTool<
 }
 
 
-export interface ToolExecutionContext {
-  userId: string;
-  conversationId: string;
-  threadId?: string;
-  signal?: AbortSignal;
-}
+

@@ -7,9 +7,10 @@ export interface WorkflowExecutionContext {
   workflowId: string;
   workflowVersion: number;
 
-  // Authenticated user and conversation context.
+  // Authenticated user, workspace, and conversation context.
   userId: string;
   conversationId: string;
+  workspaceId?: string | null;
   threadId?: string;
 
   // Shared workflow input variables.

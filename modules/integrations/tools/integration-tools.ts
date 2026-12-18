@@ -12,6 +12,12 @@ import {
 } from "../google-sheets/google-sheets.connector";
 import { sendSlackNotification } from "../slack/slack.connector";
 import { executeCustomRestRequest } from "../custom-rest/custom-rest.connector";
+import { sendDiscordMessage } from "../discord/discord.connector";
+import { sendTelegramMessage } from "../telegram/telegram.connector";
+import {
+  createGithubIssue,
+  listGithubIssues,
+} from "../github/github.connector";
 
 const OptionalIntegrationId = z
   .string()
@@ -22,7 +28,7 @@ const OptionalIntegrationId = z
 export const gmailReadEmailsTool = createIntegrationTool({
   name: "gmail_read_emails",
   description:
-    "Read and search recent emails from the connected Gmail account.",
+    "Read and search recent emails from the connected Gmail account, returning full email body content and headers.",
   provider: "gmail",
   tags: ["gmail", "email", "read"],
   riskLevel: "low",
@@ -42,6 +48,7 @@ export const gmailReadEmailsTool = createIntegrationTool({
         to: z.string(),
         subject: z.string(),
         snippet: z.string(),
+        body: z.string(),
         receivedAt: z.string(),
       }),
     ),
@@ -61,10 +68,10 @@ export const gmailSendEmailTool = createIntegrationTool({
   requiresApproval: true,
   inputSchema: z.object({
     integrationId: OptionalIntegrationId,
-    to: z.string().email("Recipient must be a valid email address."),
-    subject: z.string().min(1, "Subject is required.").max(255),
-    body: z.string().min(1, "Email body is required."),
-    cc: z.string().email().optional(),
+    to: z.string().trim().email("Recipient must be a valid email address."),
+    subject: z.string().trim().min(1, "Subject is required.").max(255),
+    body: z.string().trim().min(1, "Email body is required."),
+    cc: z.string().trim().email().optional(),
   }),
   outputSchema: z.object({
     messageId: z.string(),
@@ -76,7 +83,9 @@ export const gmailSendEmailTool = createIntegrationTool({
   handler: (ctx, input) => sendGmailEmail(ctx, input),
 });
 
-const SheetCellValue = z.union([z.string(), z.number(), z.boolean()]);
+const SheetInputCellValue = z
+  .string()
+  .describe("Cell value as text (numbers and booleans are auto-parsed by Google Sheets).");
 
 export const sheetsReadRangeTool = createIntegrationTool({
   name: "sheets_read_range",
@@ -95,7 +104,7 @@ export const sheetsReadRangeTool = createIntegrationTool({
   outputSchema: z.object({
     spreadsheetId: z.string(),
     range: z.string(),
-    values: z.array(z.array(SheetCellValue)),
+    values: z.array(z.array(z.union([z.string(), z.number(), z.boolean()]))),
   }),
   handler: (ctx, input) => readGoogleSheet(ctx, input),
 });
@@ -113,7 +122,7 @@ export const sheetsAppendRowTool = createIntegrationTool({
     integrationId: OptionalIntegrationId,
     spreadsheetId: z.string().min(1),
     range: z.string().min(1),
-    values: z.array(z.array(SheetCellValue)).min(1),
+    values: z.array(z.array(SheetInputCellValue)).min(1),
   }),
   outputSchema: z.object({
     spreadsheetId: z.string(),
@@ -136,7 +145,7 @@ export const sheetsUpdateRangeTool = createIntegrationTool({
     integrationId: OptionalIntegrationId,
     spreadsheetId: z.string().min(1),
     range: z.string().min(1),
-    values: z.array(z.array(SheetCellValue)).min(1),
+    values: z.array(z.array(SheetInputCellValue)).min(1),
   }),
   outputSchema: z.object({
     spreadsheetId: z.string(),
@@ -169,10 +178,54 @@ export const slackSendNotificationTool = createIntegrationTool({
   handler: (ctx, input) => sendSlackNotification(ctx, input),
 });
 
+export const customRestListEndpointsTool = createIntegrationTool({
+  name: "custom_rest_list_endpoints",
+  description:
+    "List saved API endpoints, HTTP methods, required fields, and sample JSON bodies for the connected Custom REST API integration. Call this first when you need to discover the exact endpoint path or payload schema.",
+  provider: "custom_rest",
+  tags: ["rest", "http", "api", "discover"],
+  riskLevel: "low",
+  requiredPermissions: ["integrations:custom_rest:read"],
+  requiresApproval: false,
+  inputSchema: z.object({
+    integrationId: OptionalIntegrationId,
+  }),
+  outputSchema: z.object({
+    integrationId: z.string(),
+    baseUrl: z.string(),
+    endpoints: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        method: z.string(),
+        path: z.string(),
+        description: z.string().optional(),
+        requiredFields: z.array(z.string()).optional(),
+        sampleBody: z.record(z.string(), z.unknown()).optional(),
+      }),
+    ),
+  }),
+  handler: async (ctx) => ({
+    integrationId: ctx.integrationId,
+    baseUrl: typeof ctx.config.baseUrl === "string" ? ctx.config.baseUrl : "",
+    endpoints: Array.isArray(ctx.config.endpoints)
+      ? (ctx.config.endpoints as Array<{
+          id: string;
+          name: string;
+          method: string;
+          path: string;
+          description?: string;
+          requiredFields?: string[];
+          sampleBody?: Record<string, unknown>;
+        }>)
+      : [],
+  }),
+});
+
 export const customRestRequestTool = createIntegrationTool({
   name: "custom_rest_request",
   description:
-    "Send an HTTP request to a connected Custom REST API integration. Requires human approval.",
+    "Send an HTTP request to a connected Custom REST API integration. Call custom_rest_list_endpoints first if you do not know the exact path or body fields. Requires human approval.",
   provider: "custom_rest",
   tags: ["rest", "http", "api"],
   riskLevel: "high",
@@ -182,7 +235,7 @@ export const customRestRequestTool = createIntegrationTool({
     integrationId: OptionalIntegrationId,
     method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
     path: z.string().min(1, "Relative API path is required (e.g. '/v1/orders')."),
-    query: z.record(z.string(), z.string()).optional(),
+    query: z.record(z.string(), z.coerce.string()).optional(),
     headers: z.record(z.string(), z.string()).optional(),
     body: z.unknown().optional(),
   }),
@@ -194,6 +247,110 @@ export const customRestRequestTool = createIntegrationTool({
   handler: (ctx, input) => executeCustomRestRequest(ctx, input),
 });
 
+export const discordSendMessageTool = createIntegrationTool({
+  name: "discord_send_message",
+  description:
+    "Post a message to a Discord channel via connected Discord Webhook. Requires human approval.",
+  provider: "discord",
+  tags: ["discord", "notification", "write"],
+  riskLevel: "high",
+  requiredPermissions: ["integrations:discord:write"],
+  requiresApproval: true,
+  inputSchema: z.object({
+    integrationId: OptionalIntegrationId,
+    content: z.string().min(1, "Message content is required.").max(2000),
+    username: z.string().max(80).optional(),
+  }),
+  outputSchema: z.object({
+    ok: z.boolean(),
+    mode: z.enum(["mock", "live"]),
+    deliveredAt: z.string(),
+  }),
+  handler: (ctx, input) => sendDiscordMessage(ctx, input),
+});
+
+export const telegramSendMessageTool = createIntegrationTool({
+  name: "telegram_send_message",
+  description:
+    "Send a message to a Telegram chat using the connected Telegram Bot. Requires human approval.",
+  provider: "telegram",
+  tags: ["telegram", "notification", "write"],
+  riskLevel: "high",
+  requiredPermissions: ["integrations:telegram:write"],
+  requiresApproval: true,
+  inputSchema: z.object({
+    integrationId: OptionalIntegrationId,
+    chatId: z.string().optional().describe("Target Telegram chat ID (optional if defaultChatId is set)."),
+    text: z.string().min(1, "Message text is required.").max(4096),
+  }),
+  outputSchema: z.object({
+    ok: z.boolean(),
+    chatId: z.string(),
+    messageId: z.number().int(),
+    mode: z.enum(["mock", "live"]),
+  }),
+  handler: (ctx, input) => sendTelegramMessage(ctx, input),
+});
+
+export const githubListIssuesTool = createIntegrationTool({
+  name: "github_list_issues",
+  description:
+    "List issues in a GitHub repository using the connected GitHub account.",
+  provider: "github",
+  tags: ["github", "issues", "read"],
+  riskLevel: "low",
+  requiredPermissions: ["integrations:github:read"],
+  requiresApproval: false,
+  inputSchema: z.object({
+    integrationId: OptionalIntegrationId,
+    owner: z.string().optional().describe("Repository owner (optional if defaultRepo is configured)."),
+    repo: z.string().optional().describe("Repository name (optional if defaultRepo is configured)."),
+    state: z.enum(["open", "closed", "all"]).optional().default("open"),
+    limit: z.number().int().min(1).max(30).optional().default(10),
+  }),
+  outputSchema: z.object({
+    issues: z.array(
+      z.object({
+        number: z.number().int(),
+        title: z.string(),
+        state: z.string(),
+        url: z.string(),
+        author: z.string(),
+      }),
+    ),
+    total: z.number().int(),
+  }),
+  handler: (ctx, input) => listGithubIssues(ctx, input),
+});
+
+export const githubCreateIssueTool = createIntegrationTool({
+  name: "github_create_issue",
+  description:
+    "Create a new GitHub issue in a repository. Requires human approval.",
+  provider: "github",
+  tags: ["github", "issues", "write"],
+  riskLevel: "high",
+  requiredPermissions: ["integrations:github:write"],
+  requiresApproval: true,
+  inputSchema: z.object({
+    integrationId: OptionalIntegrationId,
+    owner: z.string().optional(),
+    repo: z.string().optional(),
+    title: z.string().min(1, "Issue title is required.").max(255),
+    body: z.string().optional(),
+    labels: z.array(z.string()).optional(),
+  }),
+  outputSchema: z.object({
+    number: z.number().int(),
+    title: z.string(),
+    state: z.string(),
+    url: z.string(),
+    author: z.string(),
+    mode: z.enum(["mock", "live"]),
+  }),
+  handler: (ctx, input) => createGithubIssue(ctx, input),
+});
+
 export const INTEGRATION_TOOLS = [
   gmailReadEmailsTool,
   gmailSendEmailTool,
@@ -201,5 +358,10 @@ export const INTEGRATION_TOOLS = [
   sheetsAppendRowTool,
   sheetsUpdateRangeTool,
   slackSendNotificationTool,
+  customRestListEndpointsTool,
   customRestRequestTool,
+  discordSendMessageTool,
+  telegramSendMessageTool,
+  githubListIssuesTool,
+  githubCreateIssueTool,
 ] as const;

@@ -1,15 +1,125 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Mic, MicOff, Sparkles, Wrench } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 
+interface BrowserSpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+const PROMPT_PRESETS = [
+  {
+    label: "Summarize Docs",
+    prompt: "Search our knowledge base documents for ",
+    tool: "document_search",
+  },
+  {
+    label: "Analyze Customer",
+    prompt: "Analyze customer profile and recent tasks for ",
+    tool: "customer_analyzer",
+  },
+  {
+    label: "Draft Email",
+    prompt: "Draft a professional follow-up email to ",
+    tool: "email_generator",
+  },
+  {
+    label: "Fetch Web / RSS",
+    prompt: "Fetch and summarize the key points from https://",
+    tool: "web_fetch",
+  },
+] as const;
+
+export const CHAT_TOOL_OPTIONS = [
+  { value: "", label: "Auto (Let AI choose)" },
+  { value: "customer_search", label: "Customer Search" },
+  { value: "customer_creator", label: "Customer Creator" },
+  { value: "database_reader", label: "Database Reader (Tasks & Customers)" },
+  { value: "document_search", label: "Document Search" },
+  { value: "task_creator", label: "Task Creator" },
+  { value: "email_generator", label: "Email Generator (Draft)" },
+  { value: "customer_analyzer", label: "Customer Analyzer" },
+  { value: "gmail_send_email", label: "Gmail: Send Email" },
+  { value: "gmail_read_emails", label: "Gmail: Read Emails" },
+  { value: "slack_send_notification", label: "Slack: Send Notification" },
+  { value: "sheets_read_range", label: "Google Sheets: Read" },
+  { value: "sheets_append_row", label: "Google Sheets: Append Row" },
+  { value: "sheets_update_range", label: "Google Sheets: Update Range" },
+  { value: "custom_rest_list_endpoints", label: "Custom REST: Discover Endpoints" },
+  { value: "custom_rest_request", label: "Custom REST API" },
+  { value: "discord_send_message", label: "Discord: Send Message" },
+  { value: "telegram_send_message", label: "Telegram: Send Message" },
+  { value: "github_list_issues", label: "GitHub: List Issues" },
+  { value: "github_create_issue", label: "GitHub: Create Issue" },
+  { value: "web_fetch", label: "Web / RSS Fetch (Public URL)" },
+] as const;
+
 interface ChatInputProps {
-  onSend: (message: string) => void;
+  onSend: (message: string, preferredTool?: string | null) => void;
   disabled?: boolean;
 }
 
 export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
   const [message, setMessage] = useState("");
+  const [selectedTool, setSelectedTool] = useState<string>("");
+  const [isListening, setIsListening] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const win = window as unknown as {
+      SpeechRecognition?: new () => BrowserSpeechRecognition;
+      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+    };
+    setSpeechSupported(Boolean(win.SpeechRecognition || win.webkitSpeechRecognition));
+    return () => {
+      recognitionRef.current?.stop();
+    };
+  }, []);
+
+  function toggleVoiceInput() {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => BrowserSpeechRecognition;
+      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    const recognition = new SpeechRec();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = "en-US";
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results)
+        .map((r) => r[0]?.transcript ?? "")
+        .join(" ")
+        .trim();
+      if (transcript) {
+        setMessage((prev) => (prev ? `${prev.trim()} ${transcript}` : transcript));
+      }
+    };
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+
+    recognitionRef.current = recognition;
+    setIsListening(true);
+    recognition.start();
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,30 +128,101 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
 
     if (!trimmedMessage || disabled) return;
 
-    onSend(trimmedMessage);
+    onSend(trimmedMessage, selectedTool || null);
     setMessage("");
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-end gap-3">
-      <textarea
-        value={message}
-        onChange={(event) => setMessage(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            event.currentTarget.form?.requestSubmit();
-          }
-        }}
-        placeholder="Message AgentFlow AI..."
-        rows={1}
-        disabled={disabled}
-        className="max-h-40 min-h-12 flex-1 resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
-      />
+    <form onSubmit={handleSubmit} className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <label
+          htmlFor="chat-tool-select"
+          className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600"
+        >
+          <Wrench className="h-3.5 w-3.5 text-zinc-400" />
+          Tool:
+        </label>
+        <select
+          id="chat-tool-select"
+          value={selectedTool}
+          onChange={(e) => setSelectedTool(e.target.value)}
+          disabled={disabled}
+          className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-100 disabled:opacity-60"
+        >
+          {CHAT_TOOL_OPTIONS.map((option) => (
+            <option key={option.value || "auto"} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        {selectedTool && (
+          <button
+            type="button"
+            onClick={() => setSelectedTool("")}
+            className="text-[11px] font-medium text-blue-600 hover:text-blue-700"
+          >
+            Reset to Auto
+          </button>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-1">
+          <Sparkles className="h-3 w-3 text-zinc-400" />
+          {PROMPT_PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              disabled={disabled}
+              onClick={() => {
+                setMessage(preset.prompt);
+                setSelectedTool(preset.tool);
+              }}
+              className="rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      <Button type="submit" disabled={disabled || !message.trim()}>
-        Send
-      </Button>
+      <div className="flex items-end gap-2">
+        {speechSupported && (
+          <button
+            type="button"
+            onClick={toggleVoiceInput}
+            disabled={disabled}
+            title={isListening ? "Stop listening" : "Voice input (Web Speech API)"}
+            aria-label={isListening ? "Stop voice input" : "Start voice input"}
+            className={`inline-flex h-12 w-11 shrink-0 items-center justify-center rounded-xl border transition ${
+              isListening
+                ? "animate-pulse border-red-300 bg-red-50 text-red-600"
+                : "border-gray-300 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+            } disabled:opacity-50`}
+          >
+            {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
+        )}
+        <textarea
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
+          placeholder={
+            selectedTool
+              ? `Ask AgentFlow AI using ${selectedTool.replace(/_/g, " ")}...`
+              : "Message AgentFlow AI..."
+          }
+          rows={1}
+          disabled={disabled}
+          className="max-h-40 min-h-12 flex-1 resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+        />
+
+        <Button type="submit" disabled={disabled || !message.trim()}>
+          Send
+        </Button>
+      </div>
     </form>
   );
 }

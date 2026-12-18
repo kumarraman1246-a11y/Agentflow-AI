@@ -21,7 +21,7 @@ export const ApprovalNodeInputSchema = z.object({
     id: z.string().trim().min(1),
     name: z.string().trim().min(1),
     arguments: z.record(z.string(), z.unknown()),
-  }).strict(),
+  }).strict().optional(),
 }).strict();
 
 /**

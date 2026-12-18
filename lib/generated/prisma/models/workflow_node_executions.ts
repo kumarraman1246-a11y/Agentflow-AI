@@ -29,11 +29,13 @@ export type AggregateWorkflow_node_executions = {
 export type Workflow_node_executionsAvgAggregateOutputType = {
   attempts: number | null
   max_attempts: number | null
+  duration_ms: number | null
 }
 
 export type Workflow_node_executionsSumAggregateOutputType = {
   attempts: number | null
   max_attempts: number | null
+  duration_ms: number | null
 }
 
 export type Workflow_node_executionsMinAggregateOutputType = {
@@ -46,6 +48,7 @@ export type Workflow_node_executionsMinAggregateOutputType = {
   attempts: number | null
   max_attempts: number | null
   idempotency_key: string | null
+  duration_ms: number | null
   started_at: Date | null
   completed_at: Date | null
   next_retry_at: Date | null
@@ -63,6 +66,7 @@ export type Workflow_node_executionsMaxAggregateOutputType = {
   attempts: number | null
   max_attempts: number | null
   idempotency_key: string | null
+  duration_ms: number | null
   started_at: Date | null
   completed_at: Date | null
   next_retry_at: Date | null
@@ -83,6 +87,7 @@ export type Workflow_node_executionsCountAggregateOutputType = {
   attempts: number
   max_attempts: number
   idempotency_key: number
+  duration_ms: number
   started_at: number
   completed_at: number
   next_retry_at: number
@@ -95,11 +100,13 @@ export type Workflow_node_executionsCountAggregateOutputType = {
 export type Workflow_node_executionsAvgAggregateInputType = {
   attempts?: true
   max_attempts?: true
+  duration_ms?: true
 }
 
 export type Workflow_node_executionsSumAggregateInputType = {
   attempts?: true
   max_attempts?: true
+  duration_ms?: true
 }
 
 export type Workflow_node_executionsMinAggregateInputType = {
@@ -112,6 +119,7 @@ export type Workflow_node_executionsMinAggregateInputType = {
   attempts?: true
   max_attempts?: true
   idempotency_key?: true
+  duration_ms?: true
   started_at?: true
   completed_at?: true
   next_retry_at?: true
@@ -129,6 +137,7 @@ export type Workflow_node_executionsMaxAggregateInputType = {
   attempts?: true
   max_attempts?: true
   idempotency_key?: true
+  duration_ms?: true
   started_at?: true
   completed_at?: true
   next_retry_at?: true
@@ -149,6 +158,7 @@ export type Workflow_node_executionsCountAggregateInputType = {
   attempts?: true
   max_attempts?: true
   idempotency_key?: true
+  duration_ms?: true
   started_at?: true
   completed_at?: true
   next_retry_at?: true
@@ -256,6 +266,7 @@ export type Workflow_node_executionsGroupByOutputType = {
   attempts: number
   max_attempts: number
   idempotency_key: string | null
+  duration_ms: number | null
   started_at: Date | null
   completed_at: Date | null
   next_retry_at: Date | null
@@ -299,6 +310,7 @@ export type workflow_node_executionsWhereInput = {
   attempts?: Prisma.IntFilter<"workflow_node_executions"> | number
   max_attempts?: Prisma.IntFilter<"workflow_node_executions"> | number
   idempotency_key?: Prisma.StringNullableFilter<"workflow_node_executions"> | string | null
+  duration_ms?: Prisma.IntNullableFilter<"workflow_node_executions"> | number | null
   started_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
   completed_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
   next_retry_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
@@ -321,6 +333,7 @@ export type workflow_node_executionsOrderByWithRelationInput = {
   attempts?: Prisma.SortOrder
   max_attempts?: Prisma.SortOrder
   idempotency_key?: Prisma.SortOrderInput | Prisma.SortOrder
+  duration_ms?: Prisma.SortOrderInput | Prisma.SortOrder
   started_at?: Prisma.SortOrderInput | Prisma.SortOrder
   completed_at?: Prisma.SortOrderInput | Prisma.SortOrder
   next_retry_at?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -347,6 +360,7 @@ export type workflow_node_executionsWhereUniqueInput = Prisma.AtLeast<{
   attempts?: Prisma.IntFilter<"workflow_node_executions"> | number
   max_attempts?: Prisma.IntFilter<"workflow_node_executions"> | number
   idempotency_key?: Prisma.StringNullableFilter<"workflow_node_executions"> | string | null
+  duration_ms?: Prisma.IntNullableFilter<"workflow_node_executions"> | number | null
   started_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
   completed_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
   next_retry_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
@@ -369,6 +383,7 @@ export type workflow_node_executionsOrderByWithAggregationInput = {
   attempts?: Prisma.SortOrder
   max_attempts?: Prisma.SortOrder
   idempotency_key?: Prisma.SortOrderInput | Prisma.SortOrder
+  duration_ms?: Prisma.SortOrderInput | Prisma.SortOrder
   started_at?: Prisma.SortOrderInput | Prisma.SortOrder
   completed_at?: Prisma.SortOrderInput | Prisma.SortOrder
   next_retry_at?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -397,6 +412,7 @@ export type workflow_node_executionsScalarWhereWithAggregatesInput = {
   attempts?: Prisma.IntWithAggregatesFilter<"workflow_node_executions"> | number
   max_attempts?: Prisma.IntWithAggregatesFilter<"workflow_node_executions"> | number
   idempotency_key?: Prisma.StringNullableWithAggregatesFilter<"workflow_node_executions"> | string | null
+  duration_ms?: Prisma.IntNullableWithAggregatesFilter<"workflow_node_executions"> | number | null
   started_at?: Prisma.DateTimeNullableWithAggregatesFilter<"workflow_node_executions"> | Date | string | null
   completed_at?: Prisma.DateTimeNullableWithAggregatesFilter<"workflow_node_executions"> | Date | string | null
   next_retry_at?: Prisma.DateTimeNullableWithAggregatesFilter<"workflow_node_executions"> | Date | string | null
@@ -415,6 +431,7 @@ export type workflow_node_executionsCreateInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -437,6 +454,7 @@ export type workflow_node_executionsUncheckedCreateInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -455,6 +473,7 @@ export type workflow_node_executionsUpdateInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -477,6 +496,7 @@ export type workflow_node_executionsUncheckedUpdateInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -497,6 +517,7 @@ export type workflow_node_executionsCreateManyInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -515,6 +536,7 @@ export type workflow_node_executionsUpdateManyMutationInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -535,6 +557,7 @@ export type workflow_node_executionsUncheckedUpdateManyInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -570,6 +593,7 @@ export type workflow_node_executionsCountOrderByAggregateInput = {
   attempts?: Prisma.SortOrder
   max_attempts?: Prisma.SortOrder
   idempotency_key?: Prisma.SortOrder
+  duration_ms?: Prisma.SortOrder
   started_at?: Prisma.SortOrder
   completed_at?: Prisma.SortOrder
   next_retry_at?: Prisma.SortOrder
@@ -580,6 +604,7 @@ export type workflow_node_executionsCountOrderByAggregateInput = {
 export type workflow_node_executionsAvgOrderByAggregateInput = {
   attempts?: Prisma.SortOrder
   max_attempts?: Prisma.SortOrder
+  duration_ms?: Prisma.SortOrder
 }
 
 export type workflow_node_executionsMaxOrderByAggregateInput = {
@@ -592,6 +617,7 @@ export type workflow_node_executionsMaxOrderByAggregateInput = {
   attempts?: Prisma.SortOrder
   max_attempts?: Prisma.SortOrder
   idempotency_key?: Prisma.SortOrder
+  duration_ms?: Prisma.SortOrder
   started_at?: Prisma.SortOrder
   completed_at?: Prisma.SortOrder
   next_retry_at?: Prisma.SortOrder
@@ -609,6 +635,7 @@ export type workflow_node_executionsMinOrderByAggregateInput = {
   attempts?: Prisma.SortOrder
   max_attempts?: Prisma.SortOrder
   idempotency_key?: Prisma.SortOrder
+  duration_ms?: Prisma.SortOrder
   started_at?: Prisma.SortOrder
   completed_at?: Prisma.SortOrder
   next_retry_at?: Prisma.SortOrder
@@ -619,6 +646,7 @@ export type workflow_node_executionsMinOrderByAggregateInput = {
 export type workflow_node_executionsSumOrderByAggregateInput = {
   attempts?: Prisma.SortOrder
   max_attempts?: Prisma.SortOrder
+  duration_ms?: Prisma.SortOrder
 }
 
 export type workflow_node_executionsCreateNestedManyWithoutUsersInput = {
@@ -705,6 +733,14 @@ export type workflow_node_executionsUncheckedUpdateManyWithoutExecutionNestedInp
   deleteMany?: Prisma.workflow_node_executionsScalarWhereInput | Prisma.workflow_node_executionsScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type workflow_node_executionsCreateWithoutUsersInput = {
   id?: string
   node_id: string
@@ -716,6 +752,7 @@ export type workflow_node_executionsCreateWithoutUsersInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -736,6 +773,7 @@ export type workflow_node_executionsUncheckedCreateWithoutUsersInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -785,6 +823,7 @@ export type workflow_node_executionsScalarWhereInput = {
   attempts?: Prisma.IntFilter<"workflow_node_executions"> | number
   max_attempts?: Prisma.IntFilter<"workflow_node_executions"> | number
   idempotency_key?: Prisma.StringNullableFilter<"workflow_node_executions"> | string | null
+  duration_ms?: Prisma.IntNullableFilter<"workflow_node_executions"> | number | null
   started_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
   completed_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
   next_retry_at?: Prisma.DateTimeNullableFilter<"workflow_node_executions"> | Date | string | null
@@ -803,6 +842,7 @@ export type workflow_node_executionsCreateWithoutExecutionInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -823,6 +863,7 @@ export type workflow_node_executionsUncheckedCreateWithoutExecutionInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -868,6 +909,7 @@ export type workflow_node_executionsCreateManyUsersInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -886,6 +928,7 @@ export type workflow_node_executionsUpdateWithoutUsersInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -906,6 +949,7 @@ export type workflow_node_executionsUncheckedUpdateWithoutUsersInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -925,6 +969,7 @@ export type workflow_node_executionsUncheckedUpdateManyWithoutUsersInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -944,6 +989,7 @@ export type workflow_node_executionsCreateManyExecutionInput = {
   attempts?: number
   max_attempts?: number
   idempotency_key?: string | null
+  duration_ms?: number | null
   started_at?: Date | string | null
   completed_at?: Date | string | null
   next_retry_at?: Date | string | null
@@ -962,6 +1008,7 @@ export type workflow_node_executionsUpdateWithoutExecutionInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -982,6 +1029,7 @@ export type workflow_node_executionsUncheckedUpdateWithoutExecutionInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1001,6 +1049,7 @@ export type workflow_node_executionsUncheckedUpdateManyWithoutExecutionInput = {
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   max_attempts?: Prisma.IntFieldUpdateOperationsInput | number
   idempotency_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duration_ms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   started_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completed_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   next_retry_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1023,6 +1072,7 @@ export type workflow_node_executionsSelect<ExtArgs extends runtime.Types.Extensi
   attempts?: boolean
   max_attempts?: boolean
   idempotency_key?: boolean
+  duration_ms?: boolean
   started_at?: boolean
   completed_at?: boolean
   next_retry_at?: boolean
@@ -1045,6 +1095,7 @@ export type workflow_node_executionsSelectCreateManyAndReturn<ExtArgs extends ru
   attempts?: boolean
   max_attempts?: boolean
   idempotency_key?: boolean
+  duration_ms?: boolean
   started_at?: boolean
   completed_at?: boolean
   next_retry_at?: boolean
@@ -1067,6 +1118,7 @@ export type workflow_node_executionsSelectUpdateManyAndReturn<ExtArgs extends ru
   attempts?: boolean
   max_attempts?: boolean
   idempotency_key?: boolean
+  duration_ms?: boolean
   started_at?: boolean
   completed_at?: boolean
   next_retry_at?: boolean
@@ -1089,6 +1141,7 @@ export type workflow_node_executionsSelectScalar = {
   attempts?: boolean
   max_attempts?: boolean
   idempotency_key?: boolean
+  duration_ms?: boolean
   started_at?: boolean
   completed_at?: boolean
   next_retry_at?: boolean
@@ -1096,7 +1149,7 @@ export type workflow_node_executionsSelectScalar = {
   updated_at?: boolean
 }
 
-export type workflow_node_executionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "execution_id" | "user_id" | "node_id" | "node_type" | "status" | "input" | "output" | "error" | "attempts" | "max_attempts" | "idempotency_key" | "started_at" | "completed_at" | "next_retry_at" | "created_at" | "updated_at", ExtArgs["result"]["workflow_node_executions"]>
+export type workflow_node_executionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "execution_id" | "user_id" | "node_id" | "node_type" | "status" | "input" | "output" | "error" | "attempts" | "max_attempts" | "idempotency_key" | "duration_ms" | "started_at" | "completed_at" | "next_retry_at" | "created_at" | "updated_at", ExtArgs["result"]["workflow_node_executions"]>
 export type workflow_node_executionsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   execution?: boolean | Prisma.workflow_executionsDefaultArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -1129,6 +1182,7 @@ export type $workflow_node_executionsPayload<ExtArgs extends runtime.Types.Exten
     attempts: number
     max_attempts: number
     idempotency_key: string | null
+    duration_ms: number | null
     started_at: Date | null
     completed_at: Date | null
     next_retry_at: Date | null
@@ -1571,6 +1625,7 @@ export interface workflow_node_executionsFieldRefs {
   readonly attempts: Prisma.FieldRef<"workflow_node_executions", 'Int'>
   readonly max_attempts: Prisma.FieldRef<"workflow_node_executions", 'Int'>
   readonly idempotency_key: Prisma.FieldRef<"workflow_node_executions", 'String'>
+  readonly duration_ms: Prisma.FieldRef<"workflow_node_executions", 'Int'>
   readonly started_at: Prisma.FieldRef<"workflow_node_executions", 'DateTime'>
   readonly completed_at: Prisma.FieldRef<"workflow_node_executions", 'DateTime'>
   readonly next_retry_at: Prisma.FieldRef<"workflow_node_executions", 'DateTime'>

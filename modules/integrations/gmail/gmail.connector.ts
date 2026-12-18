@@ -11,6 +11,7 @@ export interface GmailMessageSummary {
   to: string;
   subject: string;
   snippet: string;
+  body: string;
   receivedAt: string;
 }
 
@@ -43,6 +44,8 @@ const MOCK_INBOX: GmailMessageSummary[] = [
     subject: "Invoice #1042 Follow-up",
     snippet:
       "Hi team, could you send over the updated PDF invoice #1042 for our Q4 renewal?",
+    body:
+      "Hi team, could you send over the updated PDF invoice #1042 for our Q4 renewal? Please include the PO number on the billing line so our finance team can process it this week.",
     receivedAt: "2026-12-13T10:15:00.000Z",
   },
   {
@@ -53,6 +56,8 @@ const MOCK_INBOX: GmailMessageSummary[] = [
     subject: "Enterprise onboarding call",
     snippet:
       "We are ready to schedule the onboarding session for 25 seats next Tuesday.",
+    body:
+      "We are ready to schedule the onboarding session for 25 seats next Tuesday. Let us know if 10:00 AM EST works for your solutions engineer.",
     receivedAt: "2026-12-13T14:30:00.000Z",
   },
   {
@@ -63,6 +68,8 @@ const MOCK_INBOX: GmailMessageSummary[] = [
     subject: "Monthly usage statement",
     snippet:
       "Your December API usage statement is ready for review in your billing portal.",
+    body:
+      "Your December API usage statement is ready for review in your billing portal. Total charges for this cycle are $142.00 and will auto-settle on December 31.",
     receivedAt: "2026-12-14T08:00:00.000Z",
   },
 ];
@@ -115,6 +122,86 @@ export async function testGmailConnection(
   };
 }
 
+interface GmailMessagePart {
+  mimeType?: string;
+  headers?: Array<{ name: string; value: string }>;
+  body?: { data?: string };
+  parts?: GmailMessagePart[];
+}
+
+function decodeBase64Url(data: string): string {
+  return Buffer.from(data, "base64url").toString("utf8");
+}
+
+function stripHtmlToText(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function normalizeMimeType(mimeType?: string): string {
+  return mimeType?.split(";")[0]?.trim().toLowerCase() ?? "";
+}
+
+function collectPartsByMimeType(
+  part: GmailMessagePart | undefined,
+  mimeType: string,
+  acc: string[] = [],
+): string[] {
+  if (!part) return acc;
+
+  if (normalizeMimeType(part.mimeType) === mimeType && part.body?.data) {
+    acc.push(decodeBase64Url(part.body.data));
+  }
+
+  if (Array.isArray(part.parts)) {
+    for (const child of part.parts) {
+      collectPartsByMimeType(child, mimeType, acc);
+    }
+  }
+
+  return acc;
+}
+
+function extractGmailMessageBody(
+  payload: GmailMessagePart | undefined,
+  fallbackSnippet: string,
+): string {
+  const plainParts = collectPartsByMimeType(payload, "text/plain")
+    .map((text) => text.trim())
+    .filter(Boolean);
+  if (plainParts.length > 0) {
+    return plainParts.join("\n\n");
+  }
+
+  const htmlParts = collectPartsByMimeType(payload, "text/html")
+    .map((html) => stripHtmlToText(html))
+    .filter(Boolean);
+  if (htmlParts.length > 0) {
+    return htmlParts.join("\n\n");
+  }
+
+  if (payload?.body?.data) {
+    const raw = decodeBase64Url(payload.body.data).trim();
+    if (raw) return raw;
+  }
+
+  return fallbackSnippet;
+}
+
 export async function readGmailEmails(
   ctx: IntegrationRuntimeContext,
   input: ReadEmailsInput,
@@ -128,7 +215,8 @@ export async function readGmailEmails(
           (m) =>
             m.subject.toLowerCase().includes(query) ||
             m.from.toLowerCase().includes(query) ||
-            m.snippet.toLowerCase().includes(query),
+            m.snippet.toLowerCase().includes(query) ||
+            m.body.toLowerCase().includes(query),
         )
       : MOCK_INBOX;
     const messages = filtered.slice(0, maxResults);
@@ -169,7 +257,7 @@ export async function readGmailEmails(
   const details = await Promise.all(
     refs.map(async (ref) => {
       const msgRes = await fetch(
-        `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(ref.id)}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject&metadataHeaders=Date`,
+        `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(ref.id)}?format=full`,
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       if (!msgRes.ok) {
@@ -179,14 +267,13 @@ export async function readGmailEmails(
         id: string;
         threadId: string;
         snippet?: string;
-        payload?: {
-          headers?: Array<{ name: string; value: string }>;
-        };
+        payload?: GmailMessagePart;
       };
       const headers = msg.payload?.headers ?? [];
       const header = (name: string) =>
         headers.find((h) => h.name.toLowerCase() === name.toLowerCase())
           ?.value ?? "";
+      const snippet = msg.snippet ?? "";
 
       return {
         id: msg.id,
@@ -194,7 +281,8 @@ export async function readGmailEmails(
         from: header("From"),
         to: header("To"),
         subject: header("Subject"),
-        snippet: msg.snippet ?? "",
+        snippet,
+        body: extractGmailMessageBody(msg.payload, snippet),
         receivedAt: header("Date") || new Date().toISOString(),
       } satisfies GmailMessageSummary;
     }),
@@ -230,13 +318,18 @@ export async function sendGmailEmail(
     );
   }
 
+  const normalizedBody = input.body
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\r?\n/g, "\r\n");
+
   const lines = [
     `To: ${input.to}`,
     ...(input.cc ? [`Cc: ${input.cc}`] : []),
     `Subject: ${input.subject}`,
     "Content-Type: text/plain; charset=utf-8",
     "",
-    input.body,
+    normalizedBody,
   ];
   const raw = Buffer.from(lines.join("\r\n"), "utf8").toString("base64url");
 

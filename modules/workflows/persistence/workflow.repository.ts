@@ -9,6 +9,7 @@ import type { WorkflowDefinition } from "../definitions/workflow.types";
 import type { WorkflowExecutionContext } from "../execution/execution.context";
 import type {
   NodeExecutionRecord,
+  WorkflowExecutionLogEntry,
   WorkflowExecutionState,
   WorkflowExecutionStatus,
 } from "../execution/execution.types";
@@ -121,12 +122,22 @@ export async function getWorkflowDefinition(
   });
 }
 
+export type WorkflowTriggerMode = "manual" | "webhook" | "cron";
+
+export interface WorkflowTriggerConfig {
+  triggerType: WorkflowTriggerMode;
+  cronExpression: string | null;
+  webhookSecret: string | null;
+}
+
 export interface WorkflowSummary {
   id: string;
   name: string;
   description: string | null;
   version: number;
   status: WorkflowDefinition["status"];
+  triggerType: WorkflowTriggerMode;
+  cronExpression: string | null;
   workspaceId: string | null;
   nodeCount: number;
   edgeCount: number;
@@ -168,6 +179,8 @@ export async function listWorkflowDefinitions(
         description: true,
         version: true,
         status: true,
+        trigger_type: true,
+        cron_expression: true,
         workspace_id: true,
         definition: true,
         created_at: true,
@@ -187,6 +200,8 @@ export async function listWorkflowDefinitions(
         description: record.description,
         version: record.version,
         status: record.status as WorkflowDefinition["status"],
+        triggerType: (record.trigger_type as WorkflowTriggerMode) ?? "manual",
+        cronExpression: record.cron_expression ?? null,
         workspaceId: record.workspace_id,
         nodeCount: Array.isArray(def?.nodes) ? def.nodes.length : 0,
         edgeCount: Array.isArray(def?.edges) ? def.edges.length : 0,
@@ -194,6 +209,66 @@ export async function listWorkflowDefinitions(
         updatedAt: record.updated_at.toISOString(),
       };
     });
+  });
+}
+
+export async function getWorkflowTriggerConfig(
+  workflowId: string,
+  userId: string,
+): Promise<WorkflowTriggerConfig | null> {
+  return withUser(userId, async (tx) => {
+    const record = await tx.workflows.findFirst({
+      where: { id: workflowId, user_id: userId },
+      select: {
+        trigger_type: true,
+        cron_expression: true,
+        webhook_secret: true,
+      },
+    });
+
+    if (!record) return null;
+
+    return {
+      triggerType: (record.trigger_type as WorkflowTriggerMode) ?? "manual",
+      cronExpression: record.cron_expression ?? null,
+      webhookSecret: record.webhook_secret ?? null,
+    };
+  });
+}
+
+export async function updateWorkflowTriggerConfig(
+  workflowId: string,
+  userId: string,
+  config: WorkflowTriggerConfig,
+): Promise<WorkflowTriggerConfig | null> {
+  return withUser(userId, async (tx) => {
+    const existing = await tx.workflows.findFirst({
+      where: { id: workflowId, user_id: userId },
+      select: { id: true },
+    });
+
+    if (!existing) return null;
+
+    const updated = await tx.workflows.update({
+      where: { id: workflowId },
+      data: {
+        trigger_type: config.triggerType,
+        cron_expression: config.cronExpression,
+        webhook_secret: config.webhookSecret,
+        updated_at: new Date(),
+      },
+      select: {
+        trigger_type: true,
+        cron_expression: true,
+        webhook_secret: true,
+      },
+    });
+
+    return {
+      triggerType: (updated.trigger_type as WorkflowTriggerMode) ?? "manual",
+      cronExpression: updated.cron_expression ?? null,
+      webhookSecret: updated.webhook_secret ?? null,
+    };
   });
 }
 
@@ -219,12 +294,20 @@ export interface CreateWorkflowExecutionRecordInput {
   state: WorkflowExecutionState;
   triggerInput?: unknown;
   workspaceId?: string | null;
+  idempotencyKey?: string | null;
 }
 
 export async function createWorkflowExecutionRecord(
   input: CreateWorkflowExecutionRecordInput,
 ): Promise<void> {
-  const { workflow, context, state, triggerInput, workspaceId } = input;
+  const {
+    workflow,
+    context,
+    state,
+    triggerInput,
+    workspaceId,
+    idempotencyKey,
+  } = input;
 
   if (
     state.executionId !== context.executionId ||
@@ -245,6 +328,7 @@ export async function createWorkflowExecutionRecord(
         conversation_id: context.conversationId,
         workspace_id: workspaceId ?? null,
         status: state.status,
+        ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
         context: serializeContext(context),
         state: toJson(state),
         workflow_definition: toJson(workflow),
@@ -262,6 +346,26 @@ export async function createWorkflowExecutionRecord(
         completed_at: state.completedAt
           ? new Date(state.completedAt)
           : null,
+      },
+    });
+  });
+}
+
+export async function findWorkflowExecutionByIdempotencyKey(
+  userId: string,
+  idempotencyKey: string,
+) {
+  return withUser(userId, async (tx) => {
+    return tx.workflow_executions.findFirst({
+      where: {
+        user_id: userId,
+        idempotency_key: idempotencyKey,
+      },
+      select: {
+        id: true,
+        workflow_id: true,
+        status: true,
+        created_at: true,
       },
     });
   });
@@ -287,6 +391,7 @@ export interface UpdateWorkflowExecutionRecordInput {
   context: WorkflowExecutionContext;
   state: WorkflowExecutionState;
   latestNode?: NodeExecutionRecord;
+  allowCancelledReset?: boolean;
 }
 
 async function upsertNodeExecutionInTx(
@@ -319,6 +424,7 @@ async function upsertNodeExecutionInTx(
     attempts: nodeRecord.attempts,
     max_attempts: nodeRecord.maxAttempts ?? 1,
     idempotency_key: nodeRecord.idempotencyKey ?? null,
+    duration_ms: nodeRecord.durationMs ?? null,
     started_at: nodeRecord.startedAt ? new Date(nodeRecord.startedAt) : null,
     completed_at: nodeRecord.completedAt
       ? new Date(nodeRecord.completedAt)
@@ -361,7 +467,14 @@ export async function upsertWorkflowNodeExecution(
 export async function updateWorkflowExecutionRecord(
   input: UpdateWorkflowExecutionRecordInput,
 ): Promise<void> {
-  const { executionId, userId, context, state, latestNode } = input;
+  const {
+    executionId,
+    userId,
+    context,
+    state,
+    latestNode,
+    allowCancelledReset = false,
+  } = input;
 
   if (
     executionId !== state.executionId ||
@@ -377,6 +490,9 @@ export async function updateWorkflowExecutionRecord(
       where: {
         id: executionId,
         user_id: userId,
+        ...(!allowCancelledReset && state.status !== "cancelled"
+          ? { status: { not: "cancelled" } }
+          : {}),
       },
       data: {
         status: state.status,
@@ -393,6 +509,16 @@ export async function updateWorkflowExecutionRecord(
     });
 
     if (result.count !== 1) {
+      if (!allowCancelledReset && state.status !== "cancelled") {
+        const existing = await tx.workflow_executions.findFirst?.({
+          where: { id: executionId, user_id: userId },
+          select: { status: true },
+        });
+        if (existing?.status === "cancelled") {
+          return;
+        }
+      }
+
       throw new Error(
         "Workflow execution was not found or could not be updated.",
       );
@@ -495,5 +621,45 @@ export async function listWorkflowExecutions(
       limit,
       offset,
     };
+  });
+}
+
+export async function appendWorkflowExecutionLog(
+  entry: WorkflowExecutionLogEntry,
+): Promise<void> {
+  try {
+    await withUser(entry.userId, async (tx) => {
+      await tx.workflow_execution_logs.create({
+        data: {
+          execution_id: entry.executionId,
+          user_id: entry.userId,
+          node_id: entry.nodeId ?? null,
+          node_type: entry.nodeType ?? null,
+          event_type: entry.eventType,
+          level: entry.level,
+          message: entry.message,
+          error_category: entry.errorCategory ?? null,
+          metadata: entry.metadata ? toJson(entry.metadata) : Prisma.JsonNull,
+          duration_ms: entry.durationMs ?? null,
+        },
+      });
+    });
+  } catch (error) {
+    console.error("[workflow-logs] Failed to append execution log:", error);
+  }
+}
+
+export async function listWorkflowExecutionLogs(
+  executionId: string,
+  userId: string,
+) {
+  return withUser(userId, async (tx) => {
+    return tx.workflow_execution_logs.findMany({
+      where: {
+        execution_id: executionId,
+        user_id: userId,
+      },
+      orderBy: { created_at: "asc" },
+    });
   });
 }

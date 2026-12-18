@@ -9,7 +9,15 @@ import {
 import { INTEGRATION_PROVIDER_CATALOG } from "@/modules/integrations/core/integration.types";
 
 const CreateIntegrationSchema = z.object({
-  provider: z.enum(["gmail", "google_sheets", "slack", "custom_rest"]),
+  provider: z.enum([
+    "gmail",
+    "google_sheets",
+    "slack",
+    "custom_rest",
+    "discord",
+    "telegram",
+    "github",
+  ]),
   name: z.string().min(1).max(120).optional(),
   mode: z.enum(["mock", "live"]).default("mock"),
   workspaceId: z.string().uuid().optional(),
@@ -17,6 +25,7 @@ const CreateIntegrationSchema = z.object({
   config: z.record(z.string(), z.unknown()).optional(),
   credentials: z
     .object({
+      accessToken: z.string().optional(),
       apiKey: z.string().optional(),
       bearerToken: z.string().optional(),
       webhookUrl: z.string().url().optional(),

@@ -35,12 +35,18 @@ export async function parsePdfBuffer(
       }))
       .filter((page) => page.text.length > 0);
 
+    const rawFallbackText = (textResult.text ?? "")
+      .replace(/--\s*\d+\s+of\s+\d+\s*--/g, "")
+      .trim();
+
     const fullText = normalizePdfText(
-      pages.map((p) => p.text).join("\n\n") || textResult.text || "",
+      pages.map((p) => p.text).join("\n\n") || rawFallbackText,
     );
 
     if (!fullText) {
-      throw new Error("No extractable text found in PDF document.");
+      throw new Error(
+        "No extractable text found in PDF document. This PDF appears to be scanned or image-based.",
+      );
     }
 
     const normalizedPages =

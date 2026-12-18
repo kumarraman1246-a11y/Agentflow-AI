@@ -4,6 +4,7 @@ import { z } from "zod";
 import { verifySession } from "@/lib/security/session";
 import {
   deleteIntegration,
+  saveEncryptedCredentials,
   updateIntegrationStatus,
 } from "@/modules/integrations/core/integration.repository";
 
@@ -15,6 +16,17 @@ const UpdateIntegrationSchema = z.object({
   mode: z.enum(["mock", "live"]).optional(),
   status: z.enum(["connected", "disconnected"]).optional(),
   config: z.record(z.string(), z.unknown()).optional(),
+  credentials: z
+    .object({
+      accessToken: z.string().optional(),
+      apiKey: z.string().optional(),
+      bearerToken: z.string().optional(),
+      webhookUrl: z.string().url().optional(),
+      basicUsername: z.string().optional(),
+      basicPassword: z.string().optional(),
+      customHeaders: z.record(z.string(), z.string()).optional(),
+    })
+    .optional(),
 });
 
 export async function PATCH(request: Request, { params }: RouteContext) {
@@ -38,10 +50,14 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       );
     }
 
+    const { credentials, ...statusUpdates } = parsed.data;
     const updated = await updateIntegrationStatus(
       integrationId,
       userId,
-      parsed.data,
+      {
+        ...statusUpdates,
+        ...(credentials ? { status: "connected", lastError: null } : {}),
+      },
     );
 
     if (!updated) {
@@ -49,6 +65,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         { success: false, error: "Integration not found" },
         { status: 404 },
       );
+    }
+
+    if (credentials) {
+      await saveEncryptedCredentials(integrationId, userId, credentials);
     }
 
     return NextResponse.json({ success: true, integration: updated });

@@ -1,5 +1,5 @@
 
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 
 import type { WorkflowNode } from "@/modules/workflows/definitions/workflow.types";
 import type { WorkflowExecutionContext } from "@/modules/workflows/execution/execution.context";
@@ -10,6 +10,7 @@ import { executeAgentTool } from "@/modules/agents/services/tool-execution.servi
 import { createToolApproval } from "@/modules/agents/services/tool-approval.service";
 import { registerBusinessTools } from "@/modules/agents/registry/register-business-tools";
 import { toolRegistry } from "@/modules/agents/registry/tool-registry";
+import { withUser } from "@/lib/security/with-user";
 
 import {
   ActionNodeInputSchema,
@@ -97,14 +98,37 @@ export class ActionNodeExecutor
       const tool = toolRegistry.get(node.config.toolName);
       const metadata = tool.metadata;
 
+      let resolvedWorkspaceId: string | null =
+        context.workspaceId ??
+        (typeof resolvedArguments.workspaceId === "string" &&
+        resolvedArguments.workspaceId.trim().length > 0
+          ? resolvedArguments.workspaceId
+          : null);
+
+      if (!resolvedWorkspaceId) {
+        resolvedWorkspaceId = await withUser(userId, async (tx) => {
+          const member = await tx.workspace_members.findFirst({
+            where: { user_id: userId },
+            orderBy: { joined_at: "asc" },
+            select: { workspace_id: true },
+          });
+          return member?.workspace_id ?? null;
+        }).catch(() => null);
+      }
+
       const toolExecutionContext = {
         userId,
         conversationId,
+        ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
         threadId: threadId ?? context.threadId,
       };
 
+      const deterministicToolCallId = createHash("sha256")
+        .update(`${context.executionId}:${node.id}:${metadata.name}`)
+        .digest("hex");
+
       const toolCall = {
-        id: toolCallId ?? randomUUID(),
+        id: toolCallId ?? deterministicToolCallId,
         name: metadata.name,
         arguments: resolvedArguments,
       };

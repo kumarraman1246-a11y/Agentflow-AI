@@ -44,6 +44,8 @@ model users {
   workflows                workflows[]
   workflow_executions      workflow_executions[]
   workflow_node_executions workflow_node_executions[]
+  workflow_execution_logs  workflow_execution_logs[]
+  model_usage_logs         model_usage_logs[]
   documents                documents[]
   document_chunks          document_chunks[]
   integrations             integrations[]
@@ -85,6 +87,7 @@ model workspaces {
 
   workflows           workflows[]
   workflow_executions workflow_executions[]
+  model_usage_logs    model_usage_logs[]
   documents           documents[]
   document_chunks     document_chunks[]
   integrations        integrations[]
@@ -155,6 +158,7 @@ model conversations {
   agent_tool_executions agent_tool_executions[]
 
   workflow_executions workflow_executions[]
+  model_usage_logs    model_usage_logs[]
 
   @@index([user_id], map: "idx_conversations_user")
   @@index([updated_at], map: "idx_conversations_updated_at")
@@ -236,9 +240,12 @@ model workflows {
   workspace_id String? @db.Uuid
   name        String   @db.VarChar(200)
   description String?
-  version     Int
-  status      String   @db.VarChar(20)
-  definition  Json
+  version         Int
+  status          String   @db.VarChar(20)
+  trigger_type    String   @default("manual") @db.VarChar(20)
+  cron_expression String?  @db.VarChar(100)
+  webhook_secret  String?  @db.VarChar(128)
+  definition      Json
   created_at  DateTime @default(now()) @db.Timestamptz(6)
   updated_at  DateTime @default(now()) @db.Timestamptz(6)
 
@@ -259,6 +266,7 @@ model workflow_executions {
   conversation_id  String    @db.Uuid
   workspace_id     String?   @db.Uuid
   status           String    @default("pending") @db.VarChar(40)
+  idempotency_key  String?   @db.VarChar(255)
   context          Json
   state            Json
   workflow_definition Json
@@ -273,7 +281,10 @@ model workflow_executions {
   conversations       conversations              @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   workspaces          workspaces?                @relation(fields: [workspace_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
   node_executions     workflow_node_executions[]
+  execution_logs      workflow_execution_logs[]
+  model_usage_logs    model_usage_logs[]
 
+  @@unique([user_id, idempotency_key], map: "unique_workflow_execution_idempotency")
   @@index([user_id, status], map: "idx_workflow_executions_user_status")
   @@index([workflow_id, workflow_version], map: "idx_workflow_executions_workflow_version")
   @@index([conversation_id], map: "idx_workflow_executions_conversation")
@@ -293,6 +304,7 @@ model workflow_node_executions {
   attempts        Int       @default(0)
   max_attempts    Int       @default(1)
   idempotency_key String?   @db.VarChar(255)
+  duration_ms     Int?
   started_at      DateTime? @db.Timestamptz(6)
   completed_at    DateTime? @db.Timestamptz(6)
   next_retry_at   DateTime? @db.Timestamptz(6)
@@ -305,6 +317,55 @@ model workflow_node_executions {
   @@unique([execution_id, node_id], map: "workflow_node_executions_unique_node")
   @@index([execution_id, created_at], map: "idx_workflow_node_executions_execution_created")
   @@index([user_id, status], map: "idx_workflow_node_executions_user_status")
+}
+
+/// Immutable step-by-step execution timeline logs for workflow observability.
+model workflow_execution_logs {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  execution_id   String   @db.Uuid
+  user_id        String   @db.Uuid
+  node_id        String?  @db.VarChar(128)
+  node_type      String?  @db.VarChar(40)
+  event_type     String   @db.VarChar(50)
+  level          String   @default("info") @db.VarChar(20)
+  message        String
+  error_category String?  @db.VarChar(50)
+  metadata       Json?
+  duration_ms    Int?
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  execution workflow_executions @relation(fields: [execution_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users     users               @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([execution_id, created_at], map: "idx_workflow_execution_logs_execution_created")
+  @@index([user_id, level, created_at], map: "idx_workflow_execution_logs_user_level_created")
+}
+
+/// Tracks LLM model invocations, token consumption, and latency.
+model model_usage_logs {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id           String   @db.Uuid
+  workspace_id      String?  @db.Uuid
+  conversation_id   String?  @db.Uuid
+  execution_id      String?  @db.Uuid
+  node_id           String?  @db.VarChar(128)
+  provider          String   @db.VarChar(40)
+  model             String   @db.VarChar(100)
+  prompt_tokens     Int      @default(0)
+  completion_tokens Int      @default(0)
+  total_tokens      Int      @default(0)
+  duration_ms       Int      @default(0)
+  status            String   @default("success") @db.VarChar(20)
+  error_category    String?  @db.VarChar(50)
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+
+  users         users                @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspaces    workspaces?          @relation(fields: [workspace_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  conversations conversations?       @relation(fields: [conversation_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  execution     workflow_executions? @relation(fields: [execution_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([user_id, created_at], map: "idx_model_usage_logs_user_created")
+  @@index([execution_id], map: "idx_model_usage_logs_execution")
 }
 
 /// Stores uploaded business documents for RAG and semantic search.

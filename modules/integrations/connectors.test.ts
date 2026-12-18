@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IntegrationRuntimeContext } from "./core/integration.types";
 import {
   getMockSentEmails,
@@ -46,6 +46,7 @@ describe("mock integration connectors", () => {
     const inbox = await readGmailEmails(ctx, { query: "invoice", maxResults: 5 });
     expect(inbox.total).toBe(1);
     expect(inbox.messages[0]?.subject).toContain("Invoice #1042");
+    expect(inbox.messages[0]?.body).toContain("PO number");
 
     const beforeCount = getMockSentEmails().length;
     const sent = await sendGmailEmail(ctx, {
@@ -129,5 +130,222 @@ describe("mock integration connectors", () => {
     expect(
       validateExternalRestUrl("https://api.example.com", "/v1/items").toString(),
     ).toBe("https://api.example.com/v1/items");
+  });
+});
+
+describe("Gmail full body extraction", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("fetches format=full and decodes plain text and HTML bodies", async () => {
+    const plainBody =
+      "Hello! This is the complete email body that would otherwise be truncated in the Gmail snippet.";
+    const htmlBody =
+      "<div><p>Welcome to <strong>Workspace</strong>!</p><p>Your code is 637364.</p></div>";
+
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            messages: [
+              { id: "msg-1", threadId: "t-1" },
+              { id: "msg-2", threadId: "t-2" },
+            ],
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "msg-1",
+            threadId: "t-1",
+            snippet: "Hello! This is the complete...",
+            payload: {
+              mimeType: "multipart/alternative",
+              headers: [
+                { name: "From", value: "Google <no-reply@accounts.google.com>" },
+                { name: "To", value: "user@example.com" },
+                { name: "Subject", value: "Security alert" },
+                { name: "Date", value: "Tue, 15 Dec 2026 05:28:06 GMT" },
+              ],
+              parts: [
+                {
+                  mimeType: "text/plain",
+                  body: {
+                    data: Buffer.from(plainBody, "utf8").toString("base64url"),
+                  },
+                },
+              ],
+            },
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: "msg-2",
+            threadId: "t-2",
+            snippet: "Welcome to Workspace!...",
+            payload: {
+              mimeType: "text/html",
+              headers: [
+                { name: "From", value: "sender@example.com" },
+                { name: "To", value: "freak@yopmail.com" },
+                { name: "Subject", value: "Verify your Workspace account" },
+                { name: "Date", value: "Tue, 15 Dec 2026 02:40:56 +0000" },
+              ],
+              body: {
+                data: Buffer.from(htmlBody, "utf8").toString("base64url"),
+              },
+            },
+          }),
+          { status: 200 },
+        ),
+      );
+
+    const ctx: IntegrationRuntimeContext = {
+      userId: "user-1",
+      integrationId: "int-gmail-live",
+      provider: "gmail",
+      mode: "live",
+      config: {},
+      credentials: { accessToken: "test-access-token" },
+    };
+
+    const res = await readGmailEmails(ctx, { maxResults: 3 });
+
+    expect(res.total).toBe(2);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/messages/msg-1?format=full"),
+      expect.any(Object),
+    );
+    expect(res.messages[0]?.body).toBe(plainBody);
+    expect(res.messages[1]?.body).toContain("Welcome to Workspace !");
+    expect(res.messages[1]?.body).toContain("Your code is 637364.");
+  });
+});
+
+describe("live Slack connector", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("tests connection with a Bot Token via auth.test", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: true, team: "AgentFlow Team" }), {
+        status: 200,
+      }),
+    );
+
+    const ctx: IntegrationRuntimeContext = {
+      userId: "user-1",
+      integrationId: "int-slack-live",
+      provider: "slack",
+      mode: "live",
+      config: { defaultChannel: "#general" },
+      credentials: { bearerToken: "xoxb-test-token" },
+    };
+
+    const res = await testSlackConnection(ctx);
+    expect(res.ok).toBe(true);
+    expect(res.accountLabel).toBe("AgentFlow Team");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://slack.com/api/auth.test",
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({
+          Authorization: "Bearer xoxb-test-token",
+        }),
+      }),
+    );
+  });
+
+  it("validates Slack Incoming Webhook URLs", async () => {
+    const ctx: IntegrationRuntimeContext = {
+      userId: "user-1",
+      integrationId: "int-slack-hook",
+      provider: "slack",
+      mode: "live",
+      config: {},
+      credentials: { webhookUrl: "https://evil.example.com/hook" },
+    };
+
+    await expect(testSlackConnection(ctx)).rejects.toThrow(
+      "https://hooks.slack.com/",
+    );
+  });
+
+  it("formats actionable error when bot is not in channel", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: false, error: "not_in_channel" }), {
+        status: 200,
+      }),
+    );
+
+    const ctx: IntegrationRuntimeContext = {
+      userId: "user-1",
+      integrationId: "int-slack-live",
+      provider: "slack",
+      mode: "live",
+      config: {},
+      credentials: { accessToken: "xoxb-test-token" },
+    };
+
+    await expect(
+      sendSlackNotification(ctx, { channel: "#general", message: "Hello" }),
+    ).rejects.toThrow("not in this channel");
+  });
+
+  it("resolves #general via conversations.list is_general fallback on channel_not_found", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: false, error: "channel_not_found" }), {
+          status: 200,
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ok: true,
+            channels: [
+              { id: "C0999GENERAL", name: "all-agentflow-ai", is_general: true },
+            ],
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ok: true,
+            channel: "C0999GENERAL",
+            ts: "1734310000.000100",
+          }),
+          { status: 200 },
+        ),
+      );
+
+    const ctx: IntegrationRuntimeContext = {
+      userId: "user-1",
+      integrationId: "int-slack-live",
+      provider: "slack",
+      mode: "live",
+      config: {},
+      credentials: { accessToken: "xoxb-test-token" },
+    };
+
+    const res = await sendSlackNotification(ctx, {
+      channel: "#general",
+      message: "Hello workspace!",
+    });
+
+    expect(res.ok).toBe(true);
+    expect(res.channel).toBe("C0999GENERAL");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

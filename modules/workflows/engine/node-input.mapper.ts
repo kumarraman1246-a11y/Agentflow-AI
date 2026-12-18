@@ -366,6 +366,42 @@ export function mapWorkflowNodeInput(
             }
           : {};
 
+      const configArgOverrides: DataRecord = {};
+      if (isRecord(node.config.arguments)) {
+        const sources = createMappingSources(
+          workflow,
+          context,
+          state,
+          previousOutput,
+        );
+        for (const [key, value] of Object.entries(node.config.arguments)) {
+          if (
+            typeof value === "string" &&
+            /{{\s*([^{}]+?)\s*}}/.test(value)
+          ) {
+            try {
+              configArgOverrides[key] = resolveMappingValue(value, sources);
+            } catch (err) {
+              const trimmed = value.trim();
+              if (
+                trimmed === "{{previous.emailSubject}}" &&
+                isRecord(previousOutput)
+              ) {
+                configArgOverrides[key] = "Message from AgentFlow AI";
+              } else if (
+                trimmed === "{{previous.emailBody}}" &&
+                isRecord(previousOutput) &&
+                typeof previousOutput.finalResponse === "string"
+              ) {
+                configArgOverrides[key] = previousOutput.finalResponse;
+              } else {
+                throw err;
+              }
+            }
+          }
+        }
+      }
+
       return {
         userId: context.userId,
         conversationId: context.conversationId,
@@ -373,6 +409,7 @@ export function mapWorkflowNodeInput(
           ? { threadId: context.threadId }
           : {}),
         ...approval,
+        ...configArgOverrides,
         ...mappedInput,
       };
     }
@@ -384,12 +421,6 @@ export function mapWorkflowNodeInput(
           ? previousOutput.toolCall
           : context.variables.toolCall);
 
-      if (!isRecord(toolCall)) {
-        throw new Error(
-          "Approval node requires a toolCall in the previous node output or workflow variables.",
-        );
-      }
-
       return {
         userId: context.userId,
         conversationId: context.conversationId,
@@ -397,7 +428,7 @@ export function mapWorkflowNodeInput(
           ? { threadId: context.threadId }
           : {}),
         ...mappedInput,
-        toolCall,
+        ...(isRecord(toolCall) ? { toolCall } : {}),
       };
     }
   }

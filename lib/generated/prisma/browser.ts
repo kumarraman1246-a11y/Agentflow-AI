@@ -84,6 +84,16 @@ export type workflow_executions = Prisma.workflow_executionsModel
  */
 export type workflow_node_executions = Prisma.workflow_node_executionsModel
 /**
+ * Model workflow_execution_logs
+ * Immutable step-by-step execution timeline logs for workflow observability.
+ */
+export type workflow_execution_logs = Prisma.workflow_execution_logsModel
+/**
+ * Model model_usage_logs
+ * Tracks LLM model invocations, token consumption, and latency.
+ */
+export type model_usage_logs = Prisma.model_usage_logsModel
+/**
  * Model documents
  * Stores uploaded business documents for RAG and semantic search.
  */

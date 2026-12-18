@@ -36,7 +36,7 @@ export const AIResponseSchema = z.object({
   model: z.string().min(1, "AI model name is required."),
 
   /** Identifies the provider that generated the response. */
-  provider: z.enum(["gemini"]),
+  provider: z.enum(["gemini", "groq"]),
 
   /** Optional token usage information. */
   usage: AIUsageSchema.optional(),

@@ -64,6 +64,8 @@ export const ModelName = {
   workflows: 'workflows',
   workflow_executions: 'workflow_executions',
   workflow_node_executions: 'workflow_node_executions',
+  workflow_execution_logs: 'workflow_execution_logs',
+  model_usage_logs: 'model_usage_logs',
   documents: 'documents',
   document_chunks: 'document_chunks',
   integrations: 'integrations',
@@ -242,6 +244,9 @@ export const WorkflowsScalarFieldEnum = {
   description: 'description',
   version: 'version',
   status: 'status',
+  trigger_type: 'trigger_type',
+  cron_expression: 'cron_expression',
+  webhook_secret: 'webhook_secret',
   definition: 'definition',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -258,6 +263,7 @@ export const Workflow_executionsScalarFieldEnum = {
   conversation_id: 'conversation_id',
   workspace_id: 'workspace_id',
   status: 'status',
+  idempotency_key: 'idempotency_key',
   context: 'context',
   state: 'state',
   workflow_definition: 'workflow_definition',
@@ -284,6 +290,7 @@ export const Workflow_node_executionsScalarFieldEnum = {
   attempts: 'attempts',
   max_attempts: 'max_attempts',
   idempotency_key: 'idempotency_key',
+  duration_ms: 'duration_ms',
   started_at: 'started_at',
   completed_at: 'completed_at',
   next_retry_at: 'next_retry_at',
@@ -292,6 +299,45 @@ export const Workflow_node_executionsScalarFieldEnum = {
 } as const
 
 export type Workflow_node_executionsScalarFieldEnum = (typeof Workflow_node_executionsScalarFieldEnum)[keyof typeof Workflow_node_executionsScalarFieldEnum]
+
+
+export const Workflow_execution_logsScalarFieldEnum = {
+  id: 'id',
+  execution_id: 'execution_id',
+  user_id: 'user_id',
+  node_id: 'node_id',
+  node_type: 'node_type',
+  event_type: 'event_type',
+  level: 'level',
+  message: 'message',
+  error_category: 'error_category',
+  metadata: 'metadata',
+  duration_ms: 'duration_ms',
+  created_at: 'created_at'
+} as const
+
+export type Workflow_execution_logsScalarFieldEnum = (typeof Workflow_execution_logsScalarFieldEnum)[keyof typeof Workflow_execution_logsScalarFieldEnum]
+
+
+export const Model_usage_logsScalarFieldEnum = {
+  id: 'id',
+  user_id: 'user_id',
+  workspace_id: 'workspace_id',
+  conversation_id: 'conversation_id',
+  execution_id: 'execution_id',
+  node_id: 'node_id',
+  provider: 'provider',
+  model: 'model',
+  prompt_tokens: 'prompt_tokens',
+  completion_tokens: 'completion_tokens',
+  total_tokens: 'total_tokens',
+  duration_ms: 'duration_ms',
+  status: 'status',
+  error_category: 'error_category',
+  created_at: 'created_at'
+} as const
+
+export type Model_usage_logsScalarFieldEnum = (typeof Model_usage_logsScalarFieldEnum)[keyof typeof Model_usage_logsScalarFieldEnum]
 
 
 export const DocumentsScalarFieldEnum = {

@@ -42,6 +42,9 @@ export type WorkflowsMinAggregateOutputType = {
   description: string | null
   version: number | null
   status: string | null
+  trigger_type: string | null
+  cron_expression: string | null
+  webhook_secret: string | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -54,6 +57,9 @@ export type WorkflowsMaxAggregateOutputType = {
   description: string | null
   version: number | null
   status: string | null
+  trigger_type: string | null
+  cron_expression: string | null
+  webhook_secret: string | null
   created_at: Date | null
   updated_at: Date | null
 }
@@ -66,6 +72,9 @@ export type WorkflowsCountAggregateOutputType = {
   description: number
   version: number
   status: number
+  trigger_type: number
+  cron_expression: number
+  webhook_secret: number
   definition: number
   created_at: number
   updated_at: number
@@ -89,6 +98,9 @@ export type WorkflowsMinAggregateInputType = {
   description?: true
   version?: true
   status?: true
+  trigger_type?: true
+  cron_expression?: true
+  webhook_secret?: true
   created_at?: true
   updated_at?: true
 }
@@ -101,6 +113,9 @@ export type WorkflowsMaxAggregateInputType = {
   description?: true
   version?: true
   status?: true
+  trigger_type?: true
+  cron_expression?: true
+  webhook_secret?: true
   created_at?: true
   updated_at?: true
 }
@@ -113,6 +128,9 @@ export type WorkflowsCountAggregateInputType = {
   description?: true
   version?: true
   status?: true
+  trigger_type?: true
+  cron_expression?: true
+  webhook_secret?: true
   definition?: true
   created_at?: true
   updated_at?: true
@@ -213,6 +231,9 @@ export type WorkflowsGroupByOutputType = {
   description: string | null
   version: number
   status: string
+  trigger_type: string
+  cron_expression: string | null
+  webhook_secret: string | null
   definition: runtime.JsonValue
   created_at: Date
   updated_at: Date
@@ -249,6 +270,9 @@ export type workflowsWhereInput = {
   description?: Prisma.StringNullableFilter<"workflows"> | string | null
   version?: Prisma.IntFilter<"workflows"> | number
   status?: Prisma.StringFilter<"workflows"> | string
+  trigger_type?: Prisma.StringFilter<"workflows"> | string
+  cron_expression?: Prisma.StringNullableFilter<"workflows"> | string | null
+  webhook_secret?: Prisma.StringNullableFilter<"workflows"> | string | null
   definition?: Prisma.JsonFilter<"workflows">
   created_at?: Prisma.DateTimeFilter<"workflows"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"workflows"> | Date | string
@@ -265,6 +289,9 @@ export type workflowsOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  trigger_type?: Prisma.SortOrder
+  cron_expression?: Prisma.SortOrderInput | Prisma.SortOrder
+  webhook_secret?: Prisma.SortOrderInput | Prisma.SortOrder
   definition?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -284,6 +311,9 @@ export type workflowsWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"workflows"> | string | null
   version?: Prisma.IntFilter<"workflows"> | number
   status?: Prisma.StringFilter<"workflows"> | string
+  trigger_type?: Prisma.StringFilter<"workflows"> | string
+  cron_expression?: Prisma.StringNullableFilter<"workflows"> | string | null
+  webhook_secret?: Prisma.StringNullableFilter<"workflows"> | string | null
   definition?: Prisma.JsonFilter<"workflows">
   created_at?: Prisma.DateTimeFilter<"workflows"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"workflows"> | Date | string
@@ -300,6 +330,9 @@ export type workflowsOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  trigger_type?: Prisma.SortOrder
+  cron_expression?: Prisma.SortOrderInput | Prisma.SortOrder
+  webhook_secret?: Prisma.SortOrderInput | Prisma.SortOrder
   definition?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -321,6 +354,9 @@ export type workflowsScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"workflows"> | string | null
   version?: Prisma.IntWithAggregatesFilter<"workflows"> | number
   status?: Prisma.StringWithAggregatesFilter<"workflows"> | string
+  trigger_type?: Prisma.StringWithAggregatesFilter<"workflows"> | string
+  cron_expression?: Prisma.StringNullableWithAggregatesFilter<"workflows"> | string | null
+  webhook_secret?: Prisma.StringNullableWithAggregatesFilter<"workflows"> | string | null
   definition?: Prisma.JsonWithAggregatesFilter<"workflows">
   created_at?: Prisma.DateTimeWithAggregatesFilter<"workflows"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"workflows"> | Date | string
@@ -332,6 +368,9 @@ export type workflowsCreateInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -348,6 +387,9 @@ export type workflowsUncheckedCreateInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -360,6 +402,9 @@ export type workflowsUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -376,6 +421,9 @@ export type workflowsUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -390,6 +438,9 @@ export type workflowsCreateManyInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -401,6 +452,9 @@ export type workflowsUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -414,6 +468,9 @@ export type workflowsUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -437,6 +494,9 @@ export type workflowsCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  trigger_type?: Prisma.SortOrder
+  cron_expression?: Prisma.SortOrder
+  webhook_secret?: Prisma.SortOrder
   definition?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -454,6 +514,9 @@ export type workflowsMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  trigger_type?: Prisma.SortOrder
+  cron_expression?: Prisma.SortOrder
+  webhook_secret?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -466,6 +529,9 @@ export type workflowsMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  trigger_type?: Prisma.SortOrder
+  cron_expression?: Prisma.SortOrder
+  webhook_secret?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
@@ -591,6 +657,9 @@ export type workflowsCreateWithoutUsersInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -605,6 +674,9 @@ export type workflowsUncheckedCreateWithoutUsersInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -648,6 +720,9 @@ export type workflowsScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"workflows"> | string | null
   version?: Prisma.IntFilter<"workflows"> | number
   status?: Prisma.StringFilter<"workflows"> | string
+  trigger_type?: Prisma.StringFilter<"workflows"> | string
+  cron_expression?: Prisma.StringNullableFilter<"workflows"> | string | null
+  webhook_secret?: Prisma.StringNullableFilter<"workflows"> | string | null
   definition?: Prisma.JsonFilter<"workflows">
   created_at?: Prisma.DateTimeFilter<"workflows"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"workflows"> | Date | string
@@ -659,6 +734,9 @@ export type workflowsCreateWithoutWorkspacesInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -673,6 +751,9 @@ export type workflowsUncheckedCreateWithoutWorkspacesInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -711,6 +792,9 @@ export type workflowsCreateWithoutExecutionsInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -726,6 +810,9 @@ export type workflowsUncheckedCreateWithoutExecutionsInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -753,6 +840,9 @@ export type workflowsUpdateWithoutExecutionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -768,6 +858,9 @@ export type workflowsUncheckedUpdateWithoutExecutionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -780,6 +873,9 @@ export type workflowsCreateManyUsersInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -791,6 +887,9 @@ export type workflowsUpdateWithoutUsersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -805,6 +904,9 @@ export type workflowsUncheckedUpdateWithoutUsersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -818,6 +920,9 @@ export type workflowsUncheckedUpdateManyWithoutUsersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -830,6 +935,9 @@ export type workflowsCreateManyWorkspacesInput = {
   description?: string | null
   version: number
   status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
@@ -841,6 +949,9 @@ export type workflowsUpdateWithoutWorkspacesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -855,6 +966,9 @@ export type workflowsUncheckedUpdateWithoutWorkspacesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -868,6 +982,9 @@ export type workflowsUncheckedUpdateManyWithoutWorkspacesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -912,6 +1029,9 @@ export type workflowsSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   description?: boolean
   version?: boolean
   status?: boolean
+  trigger_type?: boolean
+  cron_expression?: boolean
+  webhook_secret?: boolean
   definition?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -929,6 +1049,9 @@ export type workflowsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   description?: boolean
   version?: boolean
   status?: boolean
+  trigger_type?: boolean
+  cron_expression?: boolean
+  webhook_secret?: boolean
   definition?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -944,6 +1067,9 @@ export type workflowsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   description?: boolean
   version?: boolean
   status?: boolean
+  trigger_type?: boolean
+  cron_expression?: boolean
+  webhook_secret?: boolean
   definition?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -959,12 +1085,15 @@ export type workflowsSelectScalar = {
   description?: boolean
   version?: boolean
   status?: boolean
+  trigger_type?: boolean
+  cron_expression?: boolean
+  webhook_secret?: boolean
   definition?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type workflowsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "workspace_id" | "name" | "description" | "version" | "status" | "definition" | "created_at" | "updated_at", ExtArgs["result"]["workflows"]>
+export type workflowsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "workspace_id" | "name" | "description" | "version" | "status" | "trigger_type" | "cron_expression" | "webhook_secret" | "definition" | "created_at" | "updated_at", ExtArgs["result"]["workflows"]>
 export type workflowsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   workspaces?: boolean | Prisma.workflows$workspacesArgs<ExtArgs>
@@ -995,6 +1124,9 @@ export type $workflowsPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     description: string | null
     version: number
     status: string
+    trigger_type: string
+    cron_expression: string | null
+    webhook_secret: string | null
     definition: runtime.JsonValue
     created_at: Date
     updated_at: Date
@@ -1431,6 +1563,9 @@ export interface workflowsFieldRefs {
   readonly description: Prisma.FieldRef<"workflows", 'String'>
   readonly version: Prisma.FieldRef<"workflows", 'Int'>
   readonly status: Prisma.FieldRef<"workflows", 'String'>
+  readonly trigger_type: Prisma.FieldRef<"workflows", 'String'>
+  readonly cron_expression: Prisma.FieldRef<"workflows", 'String'>
+  readonly webhook_secret: Prisma.FieldRef<"workflows", 'String'>
   readonly definition: Prisma.FieldRef<"workflows", 'Json'>
   readonly created_at: Prisma.FieldRef<"workflows", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"workflows", 'DateTime'>
