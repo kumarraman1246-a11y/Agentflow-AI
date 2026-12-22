@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, Plus, RefreshCw, Search, Upload, Users } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { serializeCustomersToCsv } from "@/modules/customers/services/customer-csv.service";
@@ -335,7 +336,12 @@ export function CustomersDashboard() {
                             {(page - 1) * limit + idx + 1}
                           </td>
                           <td className="py-2.5 pr-4 font-medium text-zinc-900">
-                            {c.name}
+                            <Link
+                              href={`/customers/${c.id}`}
+                              className="text-zinc-900 underline-offset-4 hover:text-blue-600 hover:underline"
+                            >
+                              {c.name}
+                            </Link>
                           </td>
                           <td className="py-2.5 pr-4 text-xs text-zinc-600">
                             {c.email ?? "—"}

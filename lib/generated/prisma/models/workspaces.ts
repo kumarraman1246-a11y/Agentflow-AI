@@ -28,6 +28,7 @@ export type WorkspacesMinAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  plan: string | null
   owner_id: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -37,6 +38,7 @@ export type WorkspacesMaxAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  plan: string | null
   owner_id: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -46,6 +48,7 @@ export type WorkspacesCountAggregateOutputType = {
   id: number
   name: number
   description: number
+  plan: number
   owner_id: number
   created_at: number
   updated_at: number
@@ -57,6 +60,7 @@ export type WorkspacesMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  plan?: true
   owner_id?: true
   created_at?: true
   updated_at?: true
@@ -66,6 +70,7 @@ export type WorkspacesMaxAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  plan?: true
   owner_id?: true
   created_at?: true
   updated_at?: true
@@ -75,6 +80,7 @@ export type WorkspacesCountAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  plan?: true
   owner_id?: true
   created_at?: true
   updated_at?: true
@@ -157,6 +163,7 @@ export type WorkspacesGroupByOutputType = {
   id: string
   name: string
   description: string | null
+  plan: string
   owner_id: string
   created_at: Date
   updated_at: Date
@@ -187,6 +194,7 @@ export type workspacesWhereInput = {
   id?: Prisma.UuidFilter<"workspaces"> | string
   name?: Prisma.StringFilter<"workspaces"> | string
   description?: Prisma.StringNullableFilter<"workspaces"> | string | null
+  plan?: Prisma.StringFilter<"workspaces"> | string
   owner_id?: Prisma.UuidFilter<"workspaces"> | string
   created_at?: Prisma.DateTimeFilter<"workspaces"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"workspaces"> | Date | string
@@ -202,12 +210,17 @@ export type workspacesWhereInput = {
   documents?: Prisma.DocumentsListRelationFilter
   document_chunks?: Prisma.Document_chunksListRelationFilter
   integrations?: Prisma.IntegrationsListRelationFilter
+  agent_personas?: Prisma.Agent_personasListRelationFilter
+  api_keys?: Prisma.Api_keysListRelationFilter
+  webhook_logs?: Prisma.Webhook_logsListRelationFilter
+  audit_logs?: Prisma.Audit_logsListRelationFilter
 }
 
 export type workspacesOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  plan?: Prisma.SortOrder
   owner_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -223,6 +236,10 @@ export type workspacesOrderByWithRelationInput = {
   documents?: Prisma.documentsOrderByRelationAggregateInput
   document_chunks?: Prisma.document_chunksOrderByRelationAggregateInput
   integrations?: Prisma.integrationsOrderByRelationAggregateInput
+  agent_personas?: Prisma.agent_personasOrderByRelationAggregateInput
+  api_keys?: Prisma.api_keysOrderByRelationAggregateInput
+  webhook_logs?: Prisma.webhook_logsOrderByRelationAggregateInput
+  audit_logs?: Prisma.audit_logsOrderByRelationAggregateInput
 }
 
 export type workspacesWhereUniqueInput = Prisma.AtLeast<{
@@ -232,6 +249,7 @@ export type workspacesWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.workspacesWhereInput | Prisma.workspacesWhereInput[]
   name?: Prisma.StringFilter<"workspaces"> | string
   description?: Prisma.StringNullableFilter<"workspaces"> | string | null
+  plan?: Prisma.StringFilter<"workspaces"> | string
   owner_id?: Prisma.UuidFilter<"workspaces"> | string
   created_at?: Prisma.DateTimeFilter<"workspaces"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"workspaces"> | Date | string
@@ -247,12 +265,17 @@ export type workspacesWhereUniqueInput = Prisma.AtLeast<{
   documents?: Prisma.DocumentsListRelationFilter
   document_chunks?: Prisma.Document_chunksListRelationFilter
   integrations?: Prisma.IntegrationsListRelationFilter
+  agent_personas?: Prisma.Agent_personasListRelationFilter
+  api_keys?: Prisma.Api_keysListRelationFilter
+  webhook_logs?: Prisma.Webhook_logsListRelationFilter
+  audit_logs?: Prisma.Audit_logsListRelationFilter
 }, "id">
 
 export type workspacesOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  plan?: Prisma.SortOrder
   owner_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -268,6 +291,7 @@ export type workspacesScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"workspaces"> | string
   name?: Prisma.StringWithAggregatesFilter<"workspaces"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"workspaces"> | string | null
+  plan?: Prisma.StringWithAggregatesFilter<"workspaces"> | string
   owner_id?: Prisma.UuidWithAggregatesFilter<"workspaces"> | string
   created_at?: Prisma.DateTimeWithAggregatesFilter<"workspaces"> | Date | string
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"workspaces"> | Date | string
@@ -277,6 +301,7 @@ export type workspacesCreateInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -291,12 +316,17 @@ export type workspacesCreateInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -311,12 +341,17 @@ export type workspacesUncheckedCreateInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -331,12 +366,17 @@ export type workspacesUpdateInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -351,12 +391,17 @@ export type workspacesUncheckedUpdateInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateManyInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -366,6 +411,7 @@ export type workspacesUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -374,6 +420,7 @@ export type workspacesUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,6 +445,7 @@ export type workspacesCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  plan?: Prisma.SortOrder
   owner_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -407,6 +455,7 @@ export type workspacesMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  plan?: Prisma.SortOrder
   owner_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -416,6 +465,7 @@ export type workspacesMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  plan?: Prisma.SortOrder
   owner_id?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -634,10 +684,71 @@ export type workspacesUpdateOneWithoutIntegrationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutIntegrationsInput, Prisma.workspacesUpdateWithoutIntegrationsInput>, Prisma.workspacesUncheckedUpdateWithoutIntegrationsInput>
 }
 
+export type workspacesCreateNestedOneWithoutAgent_personasInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutAgent_personasInput, Prisma.workspacesUncheckedCreateWithoutAgent_personasInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutAgent_personasInput
+  connect?: Prisma.workspacesWhereUniqueInput
+}
+
+export type workspacesUpdateOneRequiredWithoutAgent_personasNestedInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutAgent_personasInput, Prisma.workspacesUncheckedCreateWithoutAgent_personasInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutAgent_personasInput
+  upsert?: Prisma.workspacesUpsertWithoutAgent_personasInput
+  connect?: Prisma.workspacesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutAgent_personasInput, Prisma.workspacesUpdateWithoutAgent_personasInput>, Prisma.workspacesUncheckedUpdateWithoutAgent_personasInput>
+}
+
+export type workspacesCreateNestedOneWithoutApi_keysInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutApi_keysInput, Prisma.workspacesUncheckedCreateWithoutApi_keysInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutApi_keysInput
+  connect?: Prisma.workspacesWhereUniqueInput
+}
+
+export type workspacesUpdateOneRequiredWithoutApi_keysNestedInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutApi_keysInput, Prisma.workspacesUncheckedCreateWithoutApi_keysInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutApi_keysInput
+  upsert?: Prisma.workspacesUpsertWithoutApi_keysInput
+  connect?: Prisma.workspacesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutApi_keysInput, Prisma.workspacesUpdateWithoutApi_keysInput>, Prisma.workspacesUncheckedUpdateWithoutApi_keysInput>
+}
+
+export type workspacesCreateNestedOneWithoutWebhook_logsInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutWebhook_logsInput, Prisma.workspacesUncheckedCreateWithoutWebhook_logsInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutWebhook_logsInput
+  connect?: Prisma.workspacesWhereUniqueInput
+}
+
+export type workspacesUpdateOneWithoutWebhook_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutWebhook_logsInput, Prisma.workspacesUncheckedCreateWithoutWebhook_logsInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutWebhook_logsInput
+  upsert?: Prisma.workspacesUpsertWithoutWebhook_logsInput
+  disconnect?: Prisma.workspacesWhereInput | boolean
+  delete?: Prisma.workspacesWhereInput | boolean
+  connect?: Prisma.workspacesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutWebhook_logsInput, Prisma.workspacesUpdateWithoutWebhook_logsInput>, Prisma.workspacesUncheckedUpdateWithoutWebhook_logsInput>
+}
+
+export type workspacesCreateNestedOneWithoutAudit_logsInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutAudit_logsInput, Prisma.workspacesUncheckedCreateWithoutAudit_logsInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutAudit_logsInput
+  connect?: Prisma.workspacesWhereUniqueInput
+}
+
+export type workspacesUpdateOneWithoutAudit_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.workspacesCreateWithoutAudit_logsInput, Prisma.workspacesUncheckedCreateWithoutAudit_logsInput>
+  connectOrCreate?: Prisma.workspacesCreateOrConnectWithoutAudit_logsInput
+  upsert?: Prisma.workspacesUpsertWithoutAudit_logsInput
+  disconnect?: Prisma.workspacesWhereInput | boolean
+  delete?: Prisma.workspacesWhereInput | boolean
+  connect?: Prisma.workspacesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workspacesUpdateToOneWithWhereWithoutAudit_logsInput, Prisma.workspacesUpdateWithoutAudit_logsInput>, Prisma.workspacesUncheckedUpdateWithoutAudit_logsInput>
+}
+
 export type workspacesCreateWithoutUsersInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -651,12 +762,17 @@ export type workspacesCreateWithoutUsersInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutUsersInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutWorkspacesInput
@@ -670,6 +786,10 @@ export type workspacesUncheckedCreateWithoutUsersInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutUsersInput = {
@@ -705,6 +825,7 @@ export type workspacesScalarWhereInput = {
   id?: Prisma.UuidFilter<"workspaces"> | string
   name?: Prisma.StringFilter<"workspaces"> | string
   description?: Prisma.StringNullableFilter<"workspaces"> | string | null
+  plan?: Prisma.StringFilter<"workspaces"> | string
   owner_id?: Prisma.UuidFilter<"workspaces"> | string
   created_at?: Prisma.DateTimeFilter<"workspaces"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"workspaces"> | Date | string
@@ -714,6 +835,7 @@ export type workspacesCreateWithoutWorkspace_membersInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutWorkspacesInput
@@ -727,12 +849,17 @@ export type workspacesCreateWithoutWorkspace_membersInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutWorkspace_membersInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -746,6 +873,10 @@ export type workspacesUncheckedCreateWithoutWorkspace_membersInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutWorkspace_membersInput = {
@@ -768,6 +899,7 @@ export type workspacesUpdateWithoutWorkspace_membersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutWorkspacesNestedInput
@@ -781,12 +913,17 @@ export type workspacesUpdateWithoutWorkspace_membersInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutWorkspace_membersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -800,12 +937,17 @@ export type workspacesUncheckedUpdateWithoutWorkspace_membersInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutCustomersInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -819,12 +961,17 @@ export type workspacesCreateWithoutCustomersInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutCustomersInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -838,6 +985,10 @@ export type workspacesUncheckedCreateWithoutCustomersInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutCustomersInput = {
@@ -860,6 +1011,7 @@ export type workspacesUpdateWithoutCustomersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -873,12 +1025,17 @@ export type workspacesUpdateWithoutCustomersInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutCustomersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -892,12 +1049,17 @@ export type workspacesUncheckedUpdateWithoutCustomersInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutTasksInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -911,12 +1073,17 @@ export type workspacesCreateWithoutTasksInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutTasksInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -930,6 +1097,10 @@ export type workspacesUncheckedCreateWithoutTasksInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutTasksInput = {
@@ -952,6 +1123,7 @@ export type workspacesUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -965,12 +1137,17 @@ export type workspacesUpdateWithoutTasksInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -984,12 +1161,17 @@ export type workspacesUncheckedUpdateWithoutTasksInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutAgent_tool_approvalsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -1003,12 +1185,17 @@ export type workspacesCreateWithoutAgent_tool_approvalsInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutAgent_tool_approvalsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -1022,6 +1209,10 @@ export type workspacesUncheckedCreateWithoutAgent_tool_approvalsInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutAgent_tool_approvalsInput = {
@@ -1044,6 +1235,7 @@ export type workspacesUpdateWithoutAgent_tool_approvalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -1057,12 +1249,17 @@ export type workspacesUpdateWithoutAgent_tool_approvalsInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutAgent_tool_approvalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1076,12 +1273,17 @@ export type workspacesUncheckedUpdateWithoutAgent_tool_approvalsInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutAgent_tool_executionsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -1095,12 +1297,17 @@ export type workspacesCreateWithoutAgent_tool_executionsInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutAgent_tool_executionsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -1114,6 +1321,10 @@ export type workspacesUncheckedCreateWithoutAgent_tool_executionsInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutAgent_tool_executionsInput = {
@@ -1136,6 +1347,7 @@ export type workspacesUpdateWithoutAgent_tool_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -1149,12 +1361,17 @@ export type workspacesUpdateWithoutAgent_tool_executionsInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutAgent_tool_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1168,12 +1385,17 @@ export type workspacesUncheckedUpdateWithoutAgent_tool_executionsInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutWorkflowsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -1187,12 +1409,17 @@ export type workspacesCreateWithoutWorkflowsInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutWorkflowsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -1206,6 +1433,10 @@ export type workspacesUncheckedCreateWithoutWorkflowsInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutWorkflowsInput = {
@@ -1228,6 +1459,7 @@ export type workspacesUpdateWithoutWorkflowsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -1241,12 +1473,17 @@ export type workspacesUpdateWithoutWorkflowsInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutWorkflowsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1260,12 +1497,17 @@ export type workspacesUncheckedUpdateWithoutWorkflowsInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutWorkflow_executionsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -1279,12 +1521,17 @@ export type workspacesCreateWithoutWorkflow_executionsInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutWorkflow_executionsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -1298,6 +1545,10 @@ export type workspacesUncheckedCreateWithoutWorkflow_executionsInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutWorkflow_executionsInput = {
@@ -1320,6 +1571,7 @@ export type workspacesUpdateWithoutWorkflow_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -1333,12 +1585,17 @@ export type workspacesUpdateWithoutWorkflow_executionsInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutWorkflow_executionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1352,12 +1609,17 @@ export type workspacesUncheckedUpdateWithoutWorkflow_executionsInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutModel_usage_logsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -1371,12 +1633,17 @@ export type workspacesCreateWithoutModel_usage_logsInput = {
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutModel_usage_logsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -1390,6 +1657,10 @@ export type workspacesUncheckedCreateWithoutModel_usage_logsInput = {
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutModel_usage_logsInput = {
@@ -1412,6 +1683,7 @@ export type workspacesUpdateWithoutModel_usage_logsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -1425,12 +1697,17 @@ export type workspacesUpdateWithoutModel_usage_logsInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutModel_usage_logsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1444,12 +1721,17 @@ export type workspacesUncheckedUpdateWithoutModel_usage_logsInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutDocumentsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -1463,12 +1745,17 @@ export type workspacesCreateWithoutDocumentsInput = {
   model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutDocumentsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -1482,6 +1769,10 @@ export type workspacesUncheckedCreateWithoutDocumentsInput = {
   model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutDocumentsInput = {
@@ -1504,6 +1795,7 @@ export type workspacesUpdateWithoutDocumentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -1517,12 +1809,17 @@ export type workspacesUpdateWithoutDocumentsInput = {
   model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutDocumentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1536,12 +1833,17 @@ export type workspacesUncheckedUpdateWithoutDocumentsInput = {
   model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutDocument_chunksInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -1555,12 +1857,17 @@ export type workspacesCreateWithoutDocument_chunksInput = {
   model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutWorkspacesInput
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutDocument_chunksInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -1574,6 +1881,10 @@ export type workspacesUncheckedCreateWithoutDocument_chunksInput = {
   model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutWorkspacesInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutDocument_chunksInput = {
@@ -1596,6 +1907,7 @@ export type workspacesUpdateWithoutDocument_chunksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -1609,12 +1921,17 @@ export type workspacesUpdateWithoutDocument_chunksInput = {
   model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutWorkspacesNestedInput
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutDocument_chunksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1628,12 +1945,17 @@ export type workspacesUncheckedUpdateWithoutDocument_chunksInput = {
   model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesCreateWithoutIntegrationsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
   workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
@@ -1647,12 +1969,17 @@ export type workspacesCreateWithoutIntegrationsInput = {
   model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutWorkspacesInput
   documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesUncheckedCreateWithoutIntegrationsInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   owner_id: string
   created_at?: Date | string
   updated_at?: Date | string
@@ -1666,6 +1993,10 @@ export type workspacesUncheckedCreateWithoutIntegrationsInput = {
   model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutWorkspacesInput
   documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
   document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
 }
 
 export type workspacesCreateOrConnectWithoutIntegrationsInput = {
@@ -1688,6 +2019,7 @@ export type workspacesUpdateWithoutIntegrationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
@@ -1701,12 +2033,17 @@ export type workspacesUpdateWithoutIntegrationsInput = {
   model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutWorkspacesNestedInput
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateWithoutIntegrationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1720,23 +2057,85 @@ export type workspacesUncheckedUpdateWithoutIntegrationsInput = {
   model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
-export type workspacesCreateManyUsersInput = {
+export type workspacesCreateWithoutAgent_personasInput = {
   id?: string
   name: string
   description?: string | null
+  plan?: string
   created_at?: Date | string
   updated_at?: Date | string
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
+  users: Prisma.usersCreateNestedOneWithoutWorkspacesInput
+  customers?: Prisma.customersCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksCreateNestedManyWithoutWorkspacesInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutWorkspacesInput
+  agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutWorkspacesInput
+  workflows?: Prisma.workflowsCreateNestedManyWithoutWorkspacesInput
+  workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkspacesInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutWorkspacesInput
+  documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
+  document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
+  integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
 }
 
-export type workspacesUpdateWithoutUsersInput = {
+export type workspacesUncheckedCreateWithoutAgent_personasInput = {
+  id?: string
+  name: string
+  description?: string | null
+  plan?: string
+  owner_id: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutWorkspacesInput
+  customers?: Prisma.customersUncheckedCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutWorkspacesInput
+  workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutWorkspacesInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkspacesInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
+  document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
+  integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesCreateOrConnectWithoutAgent_personasInput = {
+  where: Prisma.workspacesWhereUniqueInput
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutAgent_personasInput, Prisma.workspacesUncheckedCreateWithoutAgent_personasInput>
+}
+
+export type workspacesUpsertWithoutAgent_personasInput = {
+  update: Prisma.XOR<Prisma.workspacesUpdateWithoutAgent_personasInput, Prisma.workspacesUncheckedUpdateWithoutAgent_personasInput>
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutAgent_personasInput, Prisma.workspacesUncheckedCreateWithoutAgent_personasInput>
+  where?: Prisma.workspacesWhereInput
+}
+
+export type workspacesUpdateToOneWithWhereWithoutAgent_personasInput = {
+  where?: Prisma.workspacesWhereInput
+  data: Prisma.XOR<Prisma.workspacesUpdateWithoutAgent_personasInput, Prisma.workspacesUncheckedUpdateWithoutAgent_personasInput>
+}
+
+export type workspacesUpdateWithoutAgent_personasInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutWorkspacesNestedInput
   customers?: Prisma.customersUpdateManyWithoutWorkspacesNestedInput
   tasks?: Prisma.tasksUpdateManyWithoutWorkspacesNestedInput
   agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutWorkspacesNestedInput
@@ -1747,12 +2146,17 @@ export type workspacesUpdateWithoutUsersInput = {
   documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
 }
 
-export type workspacesUncheckedUpdateWithoutUsersInput = {
+export type workspacesUncheckedUpdateWithoutAgent_personasInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  owner_id?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutWorkspacesNestedInput
@@ -1766,12 +2170,409 @@ export type workspacesUncheckedUpdateWithoutUsersInput = {
   documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
   document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
   integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesCreateWithoutApi_keysInput = {
+  id?: string
+  name: string
+  description?: string | null
+  plan?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
+  users: Prisma.usersCreateNestedOneWithoutWorkspacesInput
+  customers?: Prisma.customersCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksCreateNestedManyWithoutWorkspacesInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutWorkspacesInput
+  agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutWorkspacesInput
+  workflows?: Prisma.workflowsCreateNestedManyWithoutWorkspacesInput
+  workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkspacesInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutWorkspacesInput
+  documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
+  document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
+  integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesUncheckedCreateWithoutApi_keysInput = {
+  id?: string
+  name: string
+  description?: string | null
+  plan?: string
+  owner_id: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutWorkspacesInput
+  customers?: Prisma.customersUncheckedCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutWorkspacesInput
+  workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutWorkspacesInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkspacesInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
+  document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
+  integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesCreateOrConnectWithoutApi_keysInput = {
+  where: Prisma.workspacesWhereUniqueInput
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutApi_keysInput, Prisma.workspacesUncheckedCreateWithoutApi_keysInput>
+}
+
+export type workspacesUpsertWithoutApi_keysInput = {
+  update: Prisma.XOR<Prisma.workspacesUpdateWithoutApi_keysInput, Prisma.workspacesUncheckedUpdateWithoutApi_keysInput>
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutApi_keysInput, Prisma.workspacesUncheckedCreateWithoutApi_keysInput>
+  where?: Prisma.workspacesWhereInput
+}
+
+export type workspacesUpdateToOneWithWhereWithoutApi_keysInput = {
+  where?: Prisma.workspacesWhereInput
+  data: Prisma.XOR<Prisma.workspacesUpdateWithoutApi_keysInput, Prisma.workspacesUncheckedUpdateWithoutApi_keysInput>
+}
+
+export type workspacesUpdateWithoutApi_keysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutWorkspacesNestedInput
+  customers?: Prisma.customersUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutWorkspacesNestedInput
+  workflows?: Prisma.workflowsUpdateManyWithoutWorkspacesNestedInput
+  workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutWorkspacesNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutWorkspacesNestedInput
+  documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
+  document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
+  integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesUncheckedUpdateWithoutApi_keysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  owner_id?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  customers?: Prisma.customersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workflows?: Prisma.workflowsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesCreateWithoutWebhook_logsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  plan?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
+  users: Prisma.usersCreateNestedOneWithoutWorkspacesInput
+  customers?: Prisma.customersCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksCreateNestedManyWithoutWorkspacesInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutWorkspacesInput
+  agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutWorkspacesInput
+  workflows?: Prisma.workflowsCreateNestedManyWithoutWorkspacesInput
+  workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkspacesInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutWorkspacesInput
+  documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
+  document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
+  integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesUncheckedCreateWithoutWebhook_logsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  plan?: string
+  owner_id: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutWorkspacesInput
+  customers?: Prisma.customersUncheckedCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutWorkspacesInput
+  workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutWorkspacesInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkspacesInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
+  document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
+  integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  audit_logs?: Prisma.audit_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesCreateOrConnectWithoutWebhook_logsInput = {
+  where: Prisma.workspacesWhereUniqueInput
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutWebhook_logsInput, Prisma.workspacesUncheckedCreateWithoutWebhook_logsInput>
+}
+
+export type workspacesUpsertWithoutWebhook_logsInput = {
+  update: Prisma.XOR<Prisma.workspacesUpdateWithoutWebhook_logsInput, Prisma.workspacesUncheckedUpdateWithoutWebhook_logsInput>
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutWebhook_logsInput, Prisma.workspacesUncheckedCreateWithoutWebhook_logsInput>
+  where?: Prisma.workspacesWhereInput
+}
+
+export type workspacesUpdateToOneWithWhereWithoutWebhook_logsInput = {
+  where?: Prisma.workspacesWhereInput
+  data: Prisma.XOR<Prisma.workspacesUpdateWithoutWebhook_logsInput, Prisma.workspacesUncheckedUpdateWithoutWebhook_logsInput>
+}
+
+export type workspacesUpdateWithoutWebhook_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutWorkspacesNestedInput
+  customers?: Prisma.customersUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutWorkspacesNestedInput
+  workflows?: Prisma.workflowsUpdateManyWithoutWorkspacesNestedInput
+  workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutWorkspacesNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutWorkspacesNestedInput
+  documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
+  document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
+  integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesUncheckedUpdateWithoutWebhook_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  owner_id?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  customers?: Prisma.customersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workflows?: Prisma.workflowsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesCreateWithoutAudit_logsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  plan?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  workspace_members?: Prisma.workspace_membersCreateNestedManyWithoutWorkspacesInput
+  users: Prisma.usersCreateNestedOneWithoutWorkspacesInput
+  customers?: Prisma.customersCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksCreateNestedManyWithoutWorkspacesInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsCreateNestedManyWithoutWorkspacesInput
+  agent_tool_executions?: Prisma.agent_tool_executionsCreateNestedManyWithoutWorkspacesInput
+  workflows?: Prisma.workflowsCreateNestedManyWithoutWorkspacesInput
+  workflow_executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkspacesInput
+  model_usage_logs?: Prisma.model_usage_logsCreateNestedManyWithoutWorkspacesInput
+  documents?: Prisma.documentsCreateNestedManyWithoutWorkspacesInput
+  document_chunks?: Prisma.document_chunksCreateNestedManyWithoutWorkspacesInput
+  integrations?: Prisma.integrationsCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesUncheckedCreateWithoutAudit_logsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  plan?: string
+  owner_id: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  workspace_members?: Prisma.workspace_membersUncheckedCreateNestedManyWithoutWorkspacesInput
+  customers?: Prisma.customersUncheckedCreateNestedManyWithoutWorkspacesInput
+  tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedCreateNestedManyWithoutWorkspacesInput
+  workflows?: Prisma.workflowsUncheckedCreateNestedManyWithoutWorkspacesInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkspacesInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+  documents?: Prisma.documentsUncheckedCreateNestedManyWithoutWorkspacesInput
+  document_chunks?: Prisma.document_chunksUncheckedCreateNestedManyWithoutWorkspacesInput
+  integrations?: Prisma.integrationsUncheckedCreateNestedManyWithoutWorkspacesInput
+  agent_personas?: Prisma.agent_personasUncheckedCreateNestedManyWithoutWorkspacesInput
+  api_keys?: Prisma.api_keysUncheckedCreateNestedManyWithoutWorkspacesInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkspacesInput
+}
+
+export type workspacesCreateOrConnectWithoutAudit_logsInput = {
+  where: Prisma.workspacesWhereUniqueInput
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutAudit_logsInput, Prisma.workspacesUncheckedCreateWithoutAudit_logsInput>
+}
+
+export type workspacesUpsertWithoutAudit_logsInput = {
+  update: Prisma.XOR<Prisma.workspacesUpdateWithoutAudit_logsInput, Prisma.workspacesUncheckedUpdateWithoutAudit_logsInput>
+  create: Prisma.XOR<Prisma.workspacesCreateWithoutAudit_logsInput, Prisma.workspacesUncheckedCreateWithoutAudit_logsInput>
+  where?: Prisma.workspacesWhereInput
+}
+
+export type workspacesUpdateToOneWithWhereWithoutAudit_logsInput = {
+  where?: Prisma.workspacesWhereInput
+  data: Prisma.XOR<Prisma.workspacesUpdateWithoutAudit_logsInput, Prisma.workspacesUncheckedUpdateWithoutAudit_logsInput>
+}
+
+export type workspacesUpdateWithoutAudit_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutWorkspacesNestedInput
+  customers?: Prisma.customersUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutWorkspacesNestedInput
+  workflows?: Prisma.workflowsUpdateManyWithoutWorkspacesNestedInput
+  workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutWorkspacesNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutWorkspacesNestedInput
+  documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
+  document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
+  integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesUncheckedUpdateWithoutAudit_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  owner_id?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  customers?: Prisma.customersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workflows?: Prisma.workflowsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesCreateManyUsersInput = {
+  id?: string
+  name: string
+  description?: string | null
+  plan?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+}
+
+export type workspacesUpdateWithoutUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace_members?: Prisma.workspace_membersUpdateManyWithoutWorkspacesNestedInput
+  customers?: Prisma.customersUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUpdateManyWithoutWorkspacesNestedInput
+  workflows?: Prisma.workflowsUpdateManyWithoutWorkspacesNestedInput
+  workflow_executions?: Prisma.workflow_executionsUpdateManyWithoutWorkspacesNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUpdateManyWithoutWorkspacesNestedInput
+  documents?: Prisma.documentsUpdateManyWithoutWorkspacesNestedInput
+  document_chunks?: Prisma.document_chunksUpdateManyWithoutWorkspacesNestedInput
+  integrations?: Prisma.integrationsUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUpdateManyWithoutWorkspacesNestedInput
+}
+
+export type workspacesUncheckedUpdateWithoutUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace_members?: Prisma.workspace_membersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  customers?: Prisma.customersUncheckedUpdateManyWithoutWorkspacesNestedInput
+  tasks?: Prisma.tasksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_approvals?: Prisma.agent_tool_approvalsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_tool_executions?: Prisma.agent_tool_executionsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workflows?: Prisma.workflowsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  workflow_executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  model_usage_logs?: Prisma.model_usage_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  documents?: Prisma.documentsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  document_chunks?: Prisma.document_chunksUncheckedUpdateManyWithoutWorkspacesNestedInput
+  integrations?: Prisma.integrationsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  agent_personas?: Prisma.agent_personasUncheckedUpdateManyWithoutWorkspacesNestedInput
+  api_keys?: Prisma.api_keysUncheckedUpdateManyWithoutWorkspacesNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
+  audit_logs?: Prisma.audit_logsUncheckedUpdateManyWithoutWorkspacesNestedInput
 }
 
 export type workspacesUncheckedUpdateManyWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plan?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1793,6 +2594,10 @@ export type WorkspacesCountOutputType = {
   documents: number
   document_chunks: number
   integrations: number
+  agent_personas: number
+  api_keys: number
+  webhook_logs: number
+  audit_logs: number
 }
 
 export type WorkspacesCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1807,6 +2612,10 @@ export type WorkspacesCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   documents?: boolean | WorkspacesCountOutputTypeCountDocumentsArgs
   document_chunks?: boolean | WorkspacesCountOutputTypeCountDocument_chunksArgs
   integrations?: boolean | WorkspacesCountOutputTypeCountIntegrationsArgs
+  agent_personas?: boolean | WorkspacesCountOutputTypeCountAgent_personasArgs
+  api_keys?: boolean | WorkspacesCountOutputTypeCountApi_keysArgs
+  webhook_logs?: boolean | WorkspacesCountOutputTypeCountWebhook_logsArgs
+  audit_logs?: boolean | WorkspacesCountOutputTypeCountAudit_logsArgs
 }
 
 /**
@@ -1896,11 +2705,40 @@ export type WorkspacesCountOutputTypeCountIntegrationsArgs<ExtArgs extends runti
   where?: Prisma.integrationsWhereInput
 }
 
+/**
+ * WorkspacesCountOutputType without action
+ */
+export type WorkspacesCountOutputTypeCountAgent_personasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.agent_personasWhereInput
+}
+
+/**
+ * WorkspacesCountOutputType without action
+ */
+export type WorkspacesCountOutputTypeCountApi_keysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.api_keysWhereInput
+}
+
+/**
+ * WorkspacesCountOutputType without action
+ */
+export type WorkspacesCountOutputTypeCountWebhook_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.webhook_logsWhereInput
+}
+
+/**
+ * WorkspacesCountOutputType without action
+ */
+export type WorkspacesCountOutputTypeCountAudit_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.audit_logsWhereInput
+}
+
 
 export type workspacesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   description?: boolean
+  plan?: boolean
   owner_id?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1916,6 +2754,10 @@ export type workspacesSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   documents?: boolean | Prisma.workspaces$documentsArgs<ExtArgs>
   document_chunks?: boolean | Prisma.workspaces$document_chunksArgs<ExtArgs>
   integrations?: boolean | Prisma.workspaces$integrationsArgs<ExtArgs>
+  agent_personas?: boolean | Prisma.workspaces$agent_personasArgs<ExtArgs>
+  api_keys?: boolean | Prisma.workspaces$api_keysArgs<ExtArgs>
+  webhook_logs?: boolean | Prisma.workspaces$webhook_logsArgs<ExtArgs>
+  audit_logs?: boolean | Prisma.workspaces$audit_logsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkspacesCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workspaces"]>
 
@@ -1923,6 +2765,7 @@ export type workspacesSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   id?: boolean
   name?: boolean
   description?: boolean
+  plan?: boolean
   owner_id?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1933,6 +2776,7 @@ export type workspacesSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   id?: boolean
   name?: boolean
   description?: boolean
+  plan?: boolean
   owner_id?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1943,12 +2787,13 @@ export type workspacesSelectScalar = {
   id?: boolean
   name?: boolean
   description?: boolean
+  plan?: boolean
   owner_id?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type workspacesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "owner_id" | "created_at" | "updated_at", ExtArgs["result"]["workspaces"]>
+export type workspacesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "plan" | "owner_id" | "created_at" | "updated_at", ExtArgs["result"]["workspaces"]>
 export type workspacesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workspace_members?: boolean | Prisma.workspaces$workspace_membersArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -1962,6 +2807,10 @@ export type workspacesInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   documents?: boolean | Prisma.workspaces$documentsArgs<ExtArgs>
   document_chunks?: boolean | Prisma.workspaces$document_chunksArgs<ExtArgs>
   integrations?: boolean | Prisma.workspaces$integrationsArgs<ExtArgs>
+  agent_personas?: boolean | Prisma.workspaces$agent_personasArgs<ExtArgs>
+  api_keys?: boolean | Prisma.workspaces$api_keysArgs<ExtArgs>
+  webhook_logs?: boolean | Prisma.workspaces$webhook_logsArgs<ExtArgs>
+  audit_logs?: boolean | Prisma.workspaces$audit_logsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkspacesCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type workspacesIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1986,11 +2835,16 @@ export type $workspacesPayload<ExtArgs extends runtime.Types.Extensions.Internal
     documents: Prisma.$documentsPayload<ExtArgs>[]
     document_chunks: Prisma.$document_chunksPayload<ExtArgs>[]
     integrations: Prisma.$integrationsPayload<ExtArgs>[]
+    agent_personas: Prisma.$agent_personasPayload<ExtArgs>[]
+    api_keys: Prisma.$api_keysPayload<ExtArgs>[]
+    webhook_logs: Prisma.$webhook_logsPayload<ExtArgs>[]
+    audit_logs: Prisma.$audit_logsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     description: string | null
+    plan: string
     owner_id: string
     created_at: Date
     updated_at: Date
@@ -2400,6 +3254,10 @@ export interface Prisma__workspacesClient<T, Null = never, ExtArgs extends runti
   documents<T extends Prisma.workspaces$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$documentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   document_chunks<T extends Prisma.workspaces$document_chunksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$document_chunksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$document_chunksPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   integrations<T extends Prisma.workspaces$integrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$integrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$integrationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  agent_personas<T extends Prisma.workspaces$agent_personasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$agent_personasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$agent_personasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  api_keys<T extends Prisma.workspaces$api_keysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$api_keysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$api_keysPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  webhook_logs<T extends Prisma.workspaces$webhook_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$webhook_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$webhook_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  audit_logs<T extends Prisma.workspaces$audit_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workspaces$audit_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$audit_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2432,6 +3290,7 @@ export interface workspacesFieldRefs {
   readonly id: Prisma.FieldRef<"workspaces", 'String'>
   readonly name: Prisma.FieldRef<"workspaces", 'String'>
   readonly description: Prisma.FieldRef<"workspaces", 'String'>
+  readonly plan: Prisma.FieldRef<"workspaces", 'String'>
   readonly owner_id: Prisma.FieldRef<"workspaces", 'String'>
   readonly created_at: Prisma.FieldRef<"workspaces", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"workspaces", 'DateTime'>
@@ -3097,6 +3956,102 @@ export type workspaces$integrationsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.IntegrationsScalarFieldEnum | Prisma.IntegrationsScalarFieldEnum[]
+}
+
+/**
+ * workspaces.agent_personas
+ */
+export type workspaces$agent_personasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the agent_personas
+   */
+  select?: Prisma.agent_personasSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the agent_personas
+   */
+  omit?: Prisma.agent_personasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.agent_personasInclude<ExtArgs> | null
+  where?: Prisma.agent_personasWhereInput
+  orderBy?: Prisma.agent_personasOrderByWithRelationInput | Prisma.agent_personasOrderByWithRelationInput[]
+  cursor?: Prisma.agent_personasWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Agent_personasScalarFieldEnum | Prisma.Agent_personasScalarFieldEnum[]
+}
+
+/**
+ * workspaces.api_keys
+ */
+export type workspaces$api_keysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the api_keys
+   */
+  select?: Prisma.api_keysSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the api_keys
+   */
+  omit?: Prisma.api_keysOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.api_keysInclude<ExtArgs> | null
+  where?: Prisma.api_keysWhereInput
+  orderBy?: Prisma.api_keysOrderByWithRelationInput | Prisma.api_keysOrderByWithRelationInput[]
+  cursor?: Prisma.api_keysWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Api_keysScalarFieldEnum | Prisma.Api_keysScalarFieldEnum[]
+}
+
+/**
+ * workspaces.webhook_logs
+ */
+export type workspaces$webhook_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the webhook_logs
+   */
+  select?: Prisma.webhook_logsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the webhook_logs
+   */
+  omit?: Prisma.webhook_logsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.webhook_logsInclude<ExtArgs> | null
+  where?: Prisma.webhook_logsWhereInput
+  orderBy?: Prisma.webhook_logsOrderByWithRelationInput | Prisma.webhook_logsOrderByWithRelationInput[]
+  cursor?: Prisma.webhook_logsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Webhook_logsScalarFieldEnum | Prisma.Webhook_logsScalarFieldEnum[]
+}
+
+/**
+ * workspaces.audit_logs
+ */
+export type workspaces$audit_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the audit_logs
+   */
+  select?: Prisma.audit_logsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the audit_logs
+   */
+  omit?: Prisma.audit_logsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.audit_logsInclude<ExtArgs> | null
+  where?: Prisma.audit_logsWhereInput
+  orderBy?: Prisma.audit_logsOrderByWithRelationInput | Prisma.audit_logsOrderByWithRelationInput[]
+  cursor?: Prisma.audit_logsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Audit_logsScalarFieldEnum | Prisma.Audit_logsScalarFieldEnum[]
 }
 
 /**

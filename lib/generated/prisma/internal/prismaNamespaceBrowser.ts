@@ -69,7 +69,12 @@ export const ModelName = {
   documents: 'documents',
   document_chunks: 'document_chunks',
   integrations: 'integrations',
-  integration_credentials: 'integration_credentials'
+  integration_credentials: 'integration_credentials',
+  agent_personas: 'agent_personas',
+  workflow_versions: 'workflow_versions',
+  api_keys: 'api_keys',
+  webhook_logs: 'webhook_logs',
+  audit_logs: 'audit_logs'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -131,6 +136,7 @@ export const WorkspacesScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  plan: 'plan',
   owner_id: 'owner_id',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -408,6 +414,86 @@ export const Integration_credentialsScalarFieldEnum = {
 } as const
 
 export type Integration_credentialsScalarFieldEnum = (typeof Integration_credentialsScalarFieldEnum)[keyof typeof Integration_credentialsScalarFieldEnum]
+
+
+export const Agent_personasScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  created_by: 'created_by',
+  name: 'name',
+  description: 'description',
+  system_prompt: 'system_prompt',
+  allowed_tools: 'allowed_tools',
+  default_model: 'default_model',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Agent_personasScalarFieldEnum = (typeof Agent_personasScalarFieldEnum)[keyof typeof Agent_personasScalarFieldEnum]
+
+
+export const Workflow_versionsScalarFieldEnum = {
+  id: 'id',
+  workflow_id: 'workflow_id',
+  version: 'version',
+  name: 'name',
+  definition: 'definition',
+  created_by: 'created_by',
+  created_at: 'created_at'
+} as const
+
+export type Workflow_versionsScalarFieldEnum = (typeof Workflow_versionsScalarFieldEnum)[keyof typeof Workflow_versionsScalarFieldEnum]
+
+
+export const Api_keysScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  user_id: 'user_id',
+  name: 'name',
+  key_prefix: 'key_prefix',
+  key_hash: 'key_hash',
+  scopes: 'scopes',
+  last_used_at: 'last_used_at',
+  expires_at: 'expires_at',
+  revoked_at: 'revoked_at',
+  created_at: 'created_at'
+} as const
+
+export type Api_keysScalarFieldEnum = (typeof Api_keysScalarFieldEnum)[keyof typeof Api_keysScalarFieldEnum]
+
+
+export const Webhook_logsScalarFieldEnum = {
+  id: 'id',
+  workflow_id: 'workflow_id',
+  workspace_id: 'workspace_id',
+  user_id: 'user_id',
+  status_code: 'status_code',
+  request_headers: 'request_headers',
+  request_body: 'request_body',
+  response_body: 'response_body',
+  execution_id: 'execution_id',
+  duration_ms: 'duration_ms',
+  ip_address: 'ip_address',
+  created_at: 'created_at'
+} as const
+
+export type Webhook_logsScalarFieldEnum = (typeof Webhook_logsScalarFieldEnum)[keyof typeof Webhook_logsScalarFieldEnum]
+
+
+export const Audit_logsScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  user_id: 'user_id',
+  actor_email: 'actor_email',
+  action: 'action',
+  resource_type: 'resource_type',
+  resource_id: 'resource_id',
+  details: 'details',
+  ip_address: 'ip_address',
+  created_at: 'created_at'
+} as const
+
+export type Audit_logsScalarFieldEnum = (typeof Audit_logsScalarFieldEnum)[keyof typeof Audit_logsScalarFieldEnum]
 
 
 export const SortOrder = {

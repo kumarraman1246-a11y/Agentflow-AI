@@ -33,10 +33,11 @@ export function ExecutionDetailViewer({
 }) {
   const dispatch = useAppDispatch();
   const {
-    detail: data,
+    detail: rawData,
     loadingDetail: loading,
     actingDetail: acting,
   } = useAppSelector((state) => state.monitoring);
+  const data = rawData?.execution.id === executionId ? rawData : null;
 
   const loadDetail = useCallback(async () => {
     const action = await dispatch(fetchExecutionLogs(executionId));
@@ -63,7 +64,7 @@ export function ExecutionDetailViewer({
     }
   };
 
-  if (loading && !data) {
+  if (!data && (loading || rawData !== null)) {
     return (
       <div className="rounded-xl border bg-white p-8">
         <Loader centered size="lg" label="Loading execution logs" />

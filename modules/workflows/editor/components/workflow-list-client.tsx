@@ -37,10 +37,14 @@ export function WorkflowListClient({
 }: WorkflowListClientProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { items: storedWorkflows, creating, savingTrigger, deleting } =
-    useAppSelector((state) => state.workflows);
-  const workflows =
-    storedWorkflows.length > 0 ? storedWorkflows : initialWorkflows;
+  const {
+    items: storedWorkflows,
+    hasLoaded,
+    creating,
+    savingTrigger,
+    deleting,
+  } = useAppSelector((state) => state.workflows);
+  const workflows = hasLoaded ? storedWorkflows : initialWorkflows;
 
   useEffect(() => {
     dispatch(setWorkflows(initialWorkflows));
@@ -48,6 +52,7 @@ export function WorkflowListClient({
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [activeTab, setActiveTab] = useState<"all" | "schedules">("all");
   const [showTemplates, setShowTemplates] = useState(false);
   const [triggerTarget, setTriggerTarget] = useState<WorkflowSummary | null>(null);
   const [triggerMode, setTriggerMode] = useState<WorkflowTriggerMode>("manual");
@@ -58,6 +63,9 @@ export function WorkflowListClient({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return workflows.filter((wf) => {
+      if (activeTab === "schedules" && wf.triggerType !== "cron") {
+        return false;
+      }
       if (statusFilter !== "all" && wf.status !== statusFilter) {
         return false;
       }
@@ -66,10 +74,10 @@ export function WorkflowListClient({
       }
       return true;
     });
-  }, [search, statusFilter, workflows]);
+  }, [activeTab, search, statusFilter, workflows]);
 
   async function handleCreateWorkflow() {
-    const id = `wf-${Date.now().toString(36)}`;
+    const id = `wf-${crypto.randomUUID().slice(0, 8)}`;
     const starter = {
       id,
       name: "Untitled Workflow",
@@ -78,7 +86,7 @@ export function WorkflowListClient({
       settings: {},
       nodes: [
         {
-          id: `trigger-${Date.now().toString(36)}`,
+          id: `trigger-${crypto.randomUUID().slice(0, 8)}`,
           name: "Manual Trigger",
           type: "trigger" as const,
           position: { x: 240, y: 100 },
@@ -98,7 +106,7 @@ export function WorkflowListClient({
   }
 
   async function handleCreateFromTemplate(template: WorkflowTemplateDescriptor) {
-    const id = `wf-${Date.now().toString(36)}`;
+    const id = `wf-${crypto.randomUUID().slice(0, 8)}`;
     const definition = template.build(id);
 
     const action = await dispatch(createWorkflow({ workflow: definition }));
@@ -162,6 +170,7 @@ export function WorkflowListClient({
     }
     toast.success("Workflow deleted.");
     setDeleteTarget(null);
+    router.refresh();
   }
 
   return (
@@ -395,6 +404,32 @@ export function WorkflowListClient({
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab("all")}
+            className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium ${
+              activeTab === "all"
+                ? "bg-zinc-900 text-white"
+                : "text-zinc-600 hover:text-zinc-900"
+            }`}
+          >
+            All Workflows ({workflows.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("schedules")}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium ${
+              activeTab === "schedules"
+                ? "bg-zinc-900 text-white"
+                : "text-zinc-600 hover:text-zinc-900"
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5" />
+            Schedules ({workflows.filter((w) => w.triggerType === "cron").length})
+          </button>
+        </div>
+
         <div className="relative flex-1 sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <Input

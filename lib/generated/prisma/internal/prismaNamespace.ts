@@ -415,7 +415,12 @@ export const ModelName = {
   documents: 'documents',
   document_chunks: 'document_chunks',
   integrations: 'integrations',
-  integration_credentials: 'integration_credentials'
+  integration_credentials: 'integration_credentials',
+  agent_personas: 'agent_personas',
+  workflow_versions: 'workflow_versions',
+  api_keys: 'api_keys',
+  webhook_logs: 'webhook_logs',
+  audit_logs: 'audit_logs'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -431,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "profiles" | "users" | "workspace_members" | "workspaces" | "customers" | "tasks" | "conversations" | "conversation_messages" | "agent_tool_approvals" | "agent_tool_executions" | "workflows" | "workflow_executions" | "workflow_node_executions" | "workflow_execution_logs" | "model_usage_logs" | "documents" | "document_chunks" | "integrations" | "integration_credentials"
+    modelProps: "profiles" | "users" | "workspace_members" | "workspaces" | "customers" | "tasks" | "conversations" | "conversation_messages" | "agent_tool_approvals" | "agent_tool_executions" | "workflows" | "workflow_executions" | "workflow_node_executions" | "workflow_execution_logs" | "model_usage_logs" | "documents" | "document_chunks" | "integrations" | "integration_credentials" | "agent_personas" | "workflow_versions" | "api_keys" | "webhook_logs" | "audit_logs"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1841,6 +1846,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    agent_personas: {
+      payload: Prisma.$agent_personasPayload<ExtArgs>
+      fields: Prisma.agent_personasFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.agent_personasFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.agent_personasFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>
+        }
+        findFirst: {
+          args: Prisma.agent_personasFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.agent_personasFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>
+        }
+        findMany: {
+          args: Prisma.agent_personasFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>[]
+        }
+        create: {
+          args: Prisma.agent_personasCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>
+        }
+        createMany: {
+          args: Prisma.agent_personasCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.agent_personasCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>[]
+        }
+        delete: {
+          args: Prisma.agent_personasDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>
+        }
+        update: {
+          args: Prisma.agent_personasUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>
+        }
+        deleteMany: {
+          args: Prisma.agent_personasDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.agent_personasUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.agent_personasUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>[]
+        }
+        upsert: {
+          args: Prisma.agent_personasUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$agent_personasPayload>
+        }
+        aggregate: {
+          args: Prisma.Agent_personasAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgent_personas>
+        }
+        groupBy: {
+          args: Prisma.agent_personasGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Agent_personasGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.agent_personasCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Agent_personasCountAggregateOutputType> | number
+        }
+      }
+    }
+    workflow_versions: {
+      payload: Prisma.$workflow_versionsPayload<ExtArgs>
+      fields: Prisma.workflow_versionsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.workflow_versionsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.workflow_versionsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>
+        }
+        findFirst: {
+          args: Prisma.workflow_versionsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.workflow_versionsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>
+        }
+        findMany: {
+          args: Prisma.workflow_versionsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>[]
+        }
+        create: {
+          args: Prisma.workflow_versionsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>
+        }
+        createMany: {
+          args: Prisma.workflow_versionsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.workflow_versionsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>[]
+        }
+        delete: {
+          args: Prisma.workflow_versionsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>
+        }
+        update: {
+          args: Prisma.workflow_versionsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>
+        }
+        deleteMany: {
+          args: Prisma.workflow_versionsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.workflow_versionsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.workflow_versionsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>[]
+        }
+        upsert: {
+          args: Prisma.workflow_versionsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$workflow_versionsPayload>
+        }
+        aggregate: {
+          args: Prisma.Workflow_versionsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkflow_versions>
+        }
+        groupBy: {
+          args: Prisma.workflow_versionsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Workflow_versionsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.workflow_versionsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Workflow_versionsCountAggregateOutputType> | number
+        }
+      }
+    }
+    api_keys: {
+      payload: Prisma.$api_keysPayload<ExtArgs>
+      fields: Prisma.api_keysFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.api_keysFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.api_keysFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>
+        }
+        findFirst: {
+          args: Prisma.api_keysFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.api_keysFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>
+        }
+        findMany: {
+          args: Prisma.api_keysFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>[]
+        }
+        create: {
+          args: Prisma.api_keysCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>
+        }
+        createMany: {
+          args: Prisma.api_keysCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.api_keysCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>[]
+        }
+        delete: {
+          args: Prisma.api_keysDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>
+        }
+        update: {
+          args: Prisma.api_keysUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>
+        }
+        deleteMany: {
+          args: Prisma.api_keysDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.api_keysUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.api_keysUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>[]
+        }
+        upsert: {
+          args: Prisma.api_keysUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$api_keysPayload>
+        }
+        aggregate: {
+          args: Prisma.Api_keysAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateApi_keys>
+        }
+        groupBy: {
+          args: Prisma.api_keysGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Api_keysGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.api_keysCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Api_keysCountAggregateOutputType> | number
+        }
+      }
+    }
+    webhook_logs: {
+      payload: Prisma.$webhook_logsPayload<ExtArgs>
+      fields: Prisma.webhook_logsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.webhook_logsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.webhook_logsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>
+        }
+        findFirst: {
+          args: Prisma.webhook_logsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.webhook_logsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>
+        }
+        findMany: {
+          args: Prisma.webhook_logsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>[]
+        }
+        create: {
+          args: Prisma.webhook_logsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>
+        }
+        createMany: {
+          args: Prisma.webhook_logsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.webhook_logsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>[]
+        }
+        delete: {
+          args: Prisma.webhook_logsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>
+        }
+        update: {
+          args: Prisma.webhook_logsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>
+        }
+        deleteMany: {
+          args: Prisma.webhook_logsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.webhook_logsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.webhook_logsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>[]
+        }
+        upsert: {
+          args: Prisma.webhook_logsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$webhook_logsPayload>
+        }
+        aggregate: {
+          args: Prisma.Webhook_logsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebhook_logs>
+        }
+        groupBy: {
+          args: Prisma.webhook_logsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Webhook_logsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.webhook_logsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Webhook_logsCountAggregateOutputType> | number
+        }
+      }
+    }
+    audit_logs: {
+      payload: Prisma.$audit_logsPayload<ExtArgs>
+      fields: Prisma.audit_logsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.audit_logsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.audit_logsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>
+        }
+        findFirst: {
+          args: Prisma.audit_logsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.audit_logsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>
+        }
+        findMany: {
+          args: Prisma.audit_logsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>[]
+        }
+        create: {
+          args: Prisma.audit_logsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>
+        }
+        createMany: {
+          args: Prisma.audit_logsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.audit_logsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>[]
+        }
+        delete: {
+          args: Prisma.audit_logsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>
+        }
+        update: {
+          args: Prisma.audit_logsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>
+        }
+        deleteMany: {
+          args: Prisma.audit_logsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.audit_logsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.audit_logsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>[]
+        }
+        upsert: {
+          args: Prisma.audit_logsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$audit_logsPayload>
+        }
+        aggregate: {
+          args: Prisma.Audit_logsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAudit_logs>
+        }
+        groupBy: {
+          args: Prisma.audit_logsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Audit_logsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.audit_logsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Audit_logsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1923,6 +2298,7 @@ export const WorkspacesScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  plan: 'plan',
   owner_id: 'owner_id',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -2200,6 +2576,86 @@ export const Integration_credentialsScalarFieldEnum = {
 } as const
 
 export type Integration_credentialsScalarFieldEnum = (typeof Integration_credentialsScalarFieldEnum)[keyof typeof Integration_credentialsScalarFieldEnum]
+
+
+export const Agent_personasScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  created_by: 'created_by',
+  name: 'name',
+  description: 'description',
+  system_prompt: 'system_prompt',
+  allowed_tools: 'allowed_tools',
+  default_model: 'default_model',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type Agent_personasScalarFieldEnum = (typeof Agent_personasScalarFieldEnum)[keyof typeof Agent_personasScalarFieldEnum]
+
+
+export const Workflow_versionsScalarFieldEnum = {
+  id: 'id',
+  workflow_id: 'workflow_id',
+  version: 'version',
+  name: 'name',
+  definition: 'definition',
+  created_by: 'created_by',
+  created_at: 'created_at'
+} as const
+
+export type Workflow_versionsScalarFieldEnum = (typeof Workflow_versionsScalarFieldEnum)[keyof typeof Workflow_versionsScalarFieldEnum]
+
+
+export const Api_keysScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  user_id: 'user_id',
+  name: 'name',
+  key_prefix: 'key_prefix',
+  key_hash: 'key_hash',
+  scopes: 'scopes',
+  last_used_at: 'last_used_at',
+  expires_at: 'expires_at',
+  revoked_at: 'revoked_at',
+  created_at: 'created_at'
+} as const
+
+export type Api_keysScalarFieldEnum = (typeof Api_keysScalarFieldEnum)[keyof typeof Api_keysScalarFieldEnum]
+
+
+export const Webhook_logsScalarFieldEnum = {
+  id: 'id',
+  workflow_id: 'workflow_id',
+  workspace_id: 'workspace_id',
+  user_id: 'user_id',
+  status_code: 'status_code',
+  request_headers: 'request_headers',
+  request_body: 'request_body',
+  response_body: 'response_body',
+  execution_id: 'execution_id',
+  duration_ms: 'duration_ms',
+  ip_address: 'ip_address',
+  created_at: 'created_at'
+} as const
+
+export type Webhook_logsScalarFieldEnum = (typeof Webhook_logsScalarFieldEnum)[keyof typeof Webhook_logsScalarFieldEnum]
+
+
+export const Audit_logsScalarFieldEnum = {
+  id: 'id',
+  workspace_id: 'workspace_id',
+  user_id: 'user_id',
+  actor_email: 'actor_email',
+  action: 'action',
+  resource_type: 'resource_type',
+  resource_id: 'resource_id',
+  details: 'details',
+  ip_address: 'ip_address',
+  created_at: 'created_at'
+} as const
+
+export type Audit_logsScalarFieldEnum = (typeof Audit_logsScalarFieldEnum)[keyof typeof Audit_logsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2502,6 +2958,11 @@ export type GlobalOmitConfig = {
   document_chunks?: Prisma.document_chunksOmit
   integrations?: Prisma.integrationsOmit
   integration_credentials?: Prisma.integration_credentialsOmit
+  agent_personas?: Prisma.agent_personasOmit
+  workflow_versions?: Prisma.workflow_versionsOmit
+  api_keys?: Prisma.api_keysOmit
+  webhook_logs?: Prisma.webhook_logsOmit
+  audit_logs?: Prisma.audit_logsOmit
 }
 
 /* Types for Logging */

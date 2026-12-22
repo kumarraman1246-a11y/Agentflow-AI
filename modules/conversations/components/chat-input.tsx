@@ -1,8 +1,20 @@
 "use client";
 
-import { Mic, MicOff, Sparkles, Wrench } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  FileText,
+  Mic,
+  MicOff,
+  Paperclip,
+  Plus,
+  Sparkles,
+  UserCog,
+  Wrench,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import type { AgentPersonaItem } from "@/modules/agents/store/personas.slice";
 
 interface BrowserSpeechRecognition {
   continuous: boolean;
@@ -13,6 +25,17 @@ interface BrowserSpeechRecognition {
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+}
+
+const emptySubscribe = () => () => {};
+
+function getSpeechSupported() {
+  if (typeof window === "undefined") return false;
+  const win = window as unknown as {
+    SpeechRecognition?: new () => BrowserSpeechRecognition;
+    webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+  };
+  return Boolean(win.SpeechRecognition || win.webkitSpeechRecognition);
 }
 
 const PROMPT_PRESETS = [
@@ -65,22 +88,36 @@ export const CHAT_TOOL_OPTIONS = [
 interface ChatInputProps {
   onSend: (message: string, preferredTool?: string | null) => void;
   disabled?: boolean;
+  personas?: AgentPersonaItem[];
+  selectedPersonaId?: string;
+  onSelectPersona?: (personaId: string) => void;
+  onOpenNewPersona?: () => void;
 }
 
-export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
+export function ChatInput({
+  onSend,
+  disabled = false,
+  personas = [],
+  selectedPersonaId = "",
+  onSelectPersona,
+  onOpenNewPersona,
+}: ChatInputProps) {
   const [message, setMessage] = useState("");
   const [selectedTool, setSelectedTool] = useState<string>("");
+  const [attachedFile, setAttachedFile] = useState<{
+    name: string;
+    content: string;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isListening, setIsListening] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(false);
+  const speechSupported = useSyncExternalStore(
+    emptySubscribe,
+    getSpeechSupported,
+    () => false,
+  );
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const win = window as unknown as {
-      SpeechRecognition?: new () => BrowserSpeechRecognition;
-      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
-    };
-    setSpeechSupported(Boolean(win.SpeechRecognition || win.webkitSpeechRecognition));
     return () => {
       recognitionRef.current?.stop();
     };
@@ -121,15 +158,37 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
     recognition.start();
   }
 
+  async function handleFileSelect(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 100 * 1024) {
+      toast.error("Please attach a text file under 100 KB.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    try {
+      const text = await file.text();
+      setAttachedFile({ name: file.name, content: text.slice(0, 15000) });
+    } catch {
+      toast.error("Failed to read attached file.");
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const trimmedMessage = message.trim();
 
-    if (!trimmedMessage || disabled) return;
+    if ((!trimmedMessage && !attachedFile) || disabled) return;
 
-    onSend(trimmedMessage, selectedTool || null);
+    const finalPrompt = attachedFile
+      ? `${trimmedMessage ? `${trimmedMessage}\n\n` : ""}Attached file (${attachedFile.name}):\n\`\`\`\n${attachedFile.content}\n\`\`\``
+      : trimmedMessage;
+
+    onSend(finalPrompt, selectedTool || null);
     setMessage("");
+    setAttachedFile(null);
   }
 
   return (
@@ -164,6 +223,43 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
             Reset to Auto
           </button>
         )}
+
+        {onSelectPersona && (
+          <div className="flex items-center gap-1.5">
+            <label
+              htmlFor="chat-persona-select"
+              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600"
+            >
+              <UserCog className="h-3.5 w-3.5 text-zinc-400" />
+              Persona:
+            </label>
+            <select
+              id="chat-persona-select"
+              value={selectedPersonaId}
+              onChange={(e) => onSelectPersona(e.target.value)}
+              disabled={disabled}
+              className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium text-zinc-700 outline-none transition focus:border-blue-500 disabled:opacity-60"
+            >
+              <option value="">Default Assistant</option>
+              {personas.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            {onOpenNewPersona && (
+              <button
+                type="button"
+                onClick={onOpenNewPersona}
+                title="Create custom persona"
+                aria-label="Create custom persona"
+                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+              >
+                <Plus className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        )}
         <div className="ml-auto flex flex-wrap items-center gap-1">
           <Sparkles className="h-3 w-3 text-zinc-400" />
           {PROMPT_PRESETS.map((preset) => (
@@ -183,7 +279,41 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
         </div>
       </div>
 
+      {attachedFile && (
+        <div className="inline-flex items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-700">
+          <FileText className="h-3.5 w-3.5 text-zinc-500" />
+          <span className="max-w-xs truncate font-medium">
+            {attachedFile.name}
+          </span>
+          <button
+            type="button"
+            onClick={() => setAttachedFile(null)}
+            aria-label="Remove attached file"
+            className="cursor-pointer rounded p-0.5 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-700"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+
       <div className="flex items-end gap-2">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".txt,.md,.csv,.json,.log"
+          className="hidden"
+          onChange={(e) => void handleFileSelect(e.target.files?.[0])}
+        />
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={disabled}
+          title="Attach text file (.txt, .md, .csv, .json)"
+          aria-label="Attach text file"
+          className="inline-flex h-12 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-300 bg-white text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50"
+        >
+          <Paperclip className="h-4 w-4" />
+        </button>
         {speechSupported && (
           <button
             type="button"
@@ -219,7 +349,10 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
           className="max-h-40 min-h-12 flex-1 resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
         />
 
-        <Button type="submit" disabled={disabled || !message.trim()}>
+        <Button
+          type="submit"
+          disabled={disabled || (!message.trim() && !attachedFile)}
+        >
           Send
         </Button>
       </div>

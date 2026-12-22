@@ -287,8 +287,11 @@ const monitoringSlice = createSlice({
         state.actionExecutionId = null;
         state.actingDetail = false;
       })
-      .addCase(fetchExecutionLogs.pending, (state) => {
+      .addCase(fetchExecutionLogs.pending, (state, action) => {
         state.loadingDetail = true;
+        if (state.detail?.execution.id !== action.meta.arg) {
+          state.detail = null;
+        }
       })
       .addCase(fetchExecutionLogs.fulfilled, (state, action) => {
         state.loadingDetail = false;

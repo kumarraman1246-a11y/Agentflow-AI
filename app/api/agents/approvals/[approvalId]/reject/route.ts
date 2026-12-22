@@ -5,6 +5,7 @@ import {
   rejectToolCall,
 } from "@/modules/agents/services/tool-approval.service";
 import { resumeAgentExecution } from "@/modules/agents/services/agent-graph.service";
+import { extractRequestIp, recordAuditLog } from "@/modules/audit/audit.service";
 
 interface RouteContext {
   params: Promise<{ approvalId: string }>;
@@ -50,6 +51,17 @@ export async function POST(
                 userId,
                 conversationId: approval.conversation_id,
             });
+
+            if (updated) {
+              await recordAuditLog({
+                userId,
+                action: "approval.reject",
+                resourceType: "agent_tool_approval",
+                resourceId: approvalId,
+                details: { toolCallId: approval.tool_call_id },
+                ipAddress: extractRequestIp(_request),
+              });
+            }
 
         if (!updated) {
             const latestApproval = await getToolApproval(approvalId, userId);

@@ -85,6 +85,60 @@ export function WorkflowEditorShell({
   const [mobilePanel, setMobilePanel] = useState<
     "none" | "library" | "inspector"
   >("none");
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [versions, setVersions] = useState<
+    Array<{ id: string; version: number; name: string; createdAt: string }>
+  >([]);
+  const [loadingVersions, setLoadingVersions] = useState(false);
+  const [restoringVersionId, setRestoringVersionId] = useState<string | null>(
+    null,
+  );
+
+  async function openHistoryModal() {
+    setHistoryModalOpen(true);
+    setLoadingVersions(true);
+    try {
+      const res = await fetch(`/api/workflows/${editor.metadata.id}/versions`);
+      const data = (await res.json()) as {
+        success?: boolean;
+        versions?: Array<{
+          id: string;
+          version: number;
+          name: string;
+          createdAt: string;
+        }>;
+      };
+      if (data.success && data.versions) {
+        setVersions(data.versions);
+      }
+    } catch {
+      toast.error("Failed to load version history.");
+    } finally {
+      setLoadingVersions(false);
+    }
+  }
+
+  async function handleRestoreVersion(versionId: string) {
+    setRestoringVersionId(versionId);
+    try {
+      const res = await fetch(`/api/workflows/${editor.metadata.id}/versions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ versionId }),
+      });
+      const data = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok || !data.success) {
+        toast.error(data.error ?? "Failed to restore version.");
+        return;
+      }
+      toast.success("Workflow version restored. Reloading...");
+      window.location.reload();
+    } catch {
+      toast.error("Failed to restore version.");
+    } finally {
+      setRestoringVersionId(null);
+    }
+  }
 
   useEffect(() => {
     if (!executeModalOpen) return;
@@ -332,6 +386,7 @@ export function WorkflowEditorShell({
           setLastExecution(null);
           setExecuteModalOpen(true);
         }}
+        onOpenHistory={() => void openHistoryModal()}
       />
 
       {/* Mobile & Tablet Panel Switcher (<1024px) */}
@@ -549,6 +604,60 @@ export function WorkflowEditorShell({
                 {editor.isTesting && <Loader size="xs" className="text-white" />}
                 Run Dry Test
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {historyModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b px-5 py-3.5">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Version History
+              </h3>
+              <button
+                type="button"
+                onClick={() => setHistoryModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="max-h-80 divide-y overflow-y-auto p-4">
+              {loadingVersions ? (
+                <Loader centered label="Loading versions" />
+              ) : versions.length === 0 ? (
+                <p className="py-6 text-center text-xs text-slate-500">
+                  No saved version snapshots yet. Click Save to record a
+                  snapshot.
+                </p>
+              ) : (
+                versions.map((v) => (
+                  <div
+                    key={v.id}
+                    className="flex items-center justify-between gap-3 py-2.5 text-xs"
+                  >
+                    <div>
+                      <p className="font-semibold text-slate-900">
+                        v{v.version} — {v.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {new Date(v.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      loading={restoringVersionId === v.id}
+                      onClick={() => void handleRestoreVersion(v.id)}
+                    >
+                      Restore
+                    </Button>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

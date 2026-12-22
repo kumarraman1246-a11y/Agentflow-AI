@@ -4,11 +4,16 @@ import {
   Activity,
   BookOpen,
   Bot,
+  CheckSquare,
+  CreditCard,
   FileText,
+  KeyRound,
   LayoutDashboard,
   Menu,
   MessageSquare,
   Plug,
+  Settings,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Users,
@@ -21,6 +26,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { CommandPalette } from "./command-palette";
 import { LogoutButton } from "./logout-button";
+import { NotificationBell } from "./notification-bell";
 
 interface DashboardShellProps {
   children: ReactNode;
@@ -41,12 +47,17 @@ const navigation: NavItem[] = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
   { label: "AI Chat", href: "/dashboard/chat", icon: MessageSquare },
   { label: "Customers", href: "/customers", icon: Users },
+  { label: "Tasks", href: "/tasks", icon: CheckSquare },
   { label: "AI Agents", href: "/agents", icon: Bot },
   { label: "Workflows", href: "/workflows", icon: Workflow },
   { label: "Monitoring", href: "/executions", icon: Activity },
   { label: "Documents", href: "/documents", icon: FileText },
   { label: "Integrations", href: "/integrations", icon: Plug },
   { label: "Approvals", href: "/approvals", icon: ShieldCheck },
+  { label: "API & Webhooks", href: "/developer", icon: KeyRound },
+  { label: "Usage & Billing", href: "/billing", icon: CreditCard },
+  { label: "Audit Logs", href: "/audit-logs", icon: ShieldAlert },
+  { label: "Settings", href: "/settings", icon: Settings },
   { label: "Documentation", href: "/docs", icon: BookOpen },
 ];
 
@@ -71,7 +82,10 @@ function NavLinks({
   onNavigate?: () => void;
 }) {
   return (
-    <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="Main navigation">
+    <nav
+      className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      aria-label="Main navigation"
+    >
       {navigation.map((item) => {
         const Icon = item.icon;
         const active = isNavActive(pathname, item);
@@ -124,10 +138,10 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 text-zinc-900">
+    <div className="flex h-screen overflow-hidden bg-zinc-50 text-zinc-900">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-zinc-200 bg-white md:flex">
-        <div className="flex h-14 items-center gap-2.5 border-b border-zinc-100 px-4">
+      <aside className="hidden h-full w-60 shrink-0 flex-col border-r border-zinc-200 bg-white md:flex">
+        <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-zinc-100 px-4">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white">
             <Sparkles className="h-3.5 w-3.5" />
           </div>
@@ -140,7 +154,7 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
 
         <NavLinks pathname={pathname} />
 
-        <div className="border-t border-zinc-100 p-3">
+        <div className="shrink-0 border-t border-zinc-100 p-3">
           <div className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-700">
               {initials}
@@ -192,7 +206,7 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
               onNavigate={() => setMobileOpen(false)}
             />
 
-            <div className="border-t border-zinc-100 p-3">
+            <div className="shrink-0 border-t border-zinc-100 p-3">
               <div className="mb-2 flex items-center gap-2.5 px-2 py-1">
                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-700">
                   {initials}
@@ -212,8 +226,8 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
       )}
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-xs sm:px-6">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-xs sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -230,6 +244,7 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
 
           <div className="flex items-center gap-3">
             <CommandPalette />
+            <NotificationBell />
             <span className="hidden text-xs text-zinc-500 sm:inline">
               {user.fullName}
             </span>
@@ -237,7 +252,7 @@ export function DashboardShell({ children, user }: DashboardShellProps) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

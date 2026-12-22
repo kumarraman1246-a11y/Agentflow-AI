@@ -15,6 +15,7 @@ export interface TriggerInfo {
 
 export interface WorkflowsState {
   items: WorkflowSummary[];
+  hasLoaded: boolean;
   creating: boolean;
   savingTrigger: boolean;
   deleting: boolean;
@@ -25,6 +26,7 @@ export interface WorkflowsState {
 
 const initialState: WorkflowsState = {
   items: [],
+  hasLoaded: false,
   creating: false,
   savingTrigger: false,
   deleting: false,
@@ -214,6 +216,7 @@ const workflowsSlice = createSlice({
   reducers: {
     setWorkflows(state, action: { payload: WorkflowSummary[] }) {
       state.items = action.payload;
+      state.hasLoaded = true;
     },
   },
   extraReducers: (builder) => {

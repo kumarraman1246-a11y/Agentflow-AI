@@ -2,11 +2,20 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Menu, MoreVertical, Plus, X } from "lucide-react";
+import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Loader } from "@/components/ui/loader";
+import { Textarea } from "@/components/ui/textarea";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { cn } from "@/lib/utils";
+import {
+  createPersona,
+  fetchPersonas,
+  setSelectedPersonaId,
+} from "@/modules/agents/store/personas.slice";
 import {
   deleteConversationById,
   fetchAiModels,
@@ -98,9 +107,18 @@ export function ChatInterface() {
     useState<PendingChatApproval | null>(null);
   const [isHandlingApproval, setIsHandlingApproval] = useState(false);
 
+  const personasState = useAppSelector((state) => state.personas);
+  const personas = personasState?.items ?? [];
+  const selectedPersonaId = personasState?.selectedPersonaId ?? "";
+  const creatingPersona = personasState?.creating ?? false;
+  const [personaModalOpen, setPersonaModalOpen] = useState(false);
+  const [personaName, setPersonaName] = useState("");
+  const [personaPrompt, setPersonaPrompt] = useState("");
+
   useEffect(() => {
     void dispatch(fetchAiModels());
     void dispatch(fetchConversations());
+    void dispatch(fetchPersonas());
   }, [dispatch]);
 
   const loadConversations = useCallback(async () => {
@@ -248,6 +266,7 @@ export function ChatInterface() {
 
     const activeModel =
       modelOptions.find((m) => m.id === selectedModelId) ?? DEFAULT_MODEL_OPTION;
+    const activePersona = personas.find((p) => p.id === selectedPersonaId);
 
     try {
       const response = await fetch("/api/ai/generate", {
@@ -261,6 +280,9 @@ export function ChatInterface() {
           model: activeModel.id,
           stream: true,
           agentMode: activeModel.supportsAgentTools,
+          ...(activePersona?.systemPrompt
+            ? { systemInstruction: activePersona.systemPrompt }
+            : {}),
           ...(preferredTool ? { preferredTool } : {}),
           ...(targetConversationId && {
             conversationId: targetConversationId,
@@ -870,13 +892,88 @@ export function ChatInterface() {
                 </div>
             )}
 
-            <ChatInput onSend={handleSend} disabled={isLoading} />
+            <ChatInput
+              onSend={handleSend}
+              disabled={isLoading}
+              personas={personas}
+              selectedPersonaId={selectedPersonaId}
+              onSelectPersona={(id) => dispatch(setSelectedPersonaId(id))}
+              onOpenNewPersona={() => setPersonaModalOpen(true)}
+            />
             <p className="mt-2 text-center text-xs text-gray-400">
               AI responses may contain inaccuracies.
             </p>
           </div>
         </section>
        </div>
+
+       <Dialog
+         open={personaModalOpen}
+         onClose={() => setPersonaModalOpen(false)}
+         title="Create Agent Persona"
+         description="Save custom instructions for your AI assistant."
+         maxWidthClassName="max-w-md"
+         footer={
+           <>
+             <Button
+               type="button"
+               variant="outline"
+               size="sm"
+               onClick={() => setPersonaModalOpen(false)}
+             >
+               Cancel
+             </Button>
+             <Button
+               type="button"
+               size="sm"
+               loading={creatingPersona}
+               disabled={!personaName.trim() || !personaPrompt.trim()}
+               onClick={async () => {
+                 const action = await dispatch(
+                   createPersona({
+                     name: personaName.trim(),
+                     systemPrompt: personaPrompt.trim(),
+                   }),
+                 );
+                 if (createPersona.rejected.match(action)) {
+                   toast.error(action.payload ?? "Failed to create persona.");
+                   return;
+                 }
+                 toast.success(`Persona "${action.payload.name}" created.`);
+                 setPersonaName("");
+                 setPersonaPrompt("");
+                 setPersonaModalOpen(false);
+               }}
+             >
+               Save Persona
+             </Button>
+           </>
+         }
+       >
+         <div className="space-y-3">
+           <div className="space-y-1">
+             <label className="text-xs font-medium text-zinc-700">
+               Persona Name *
+             </label>
+             <Input
+               value={personaName}
+               onChange={(e) => setPersonaName(e.target.value)}
+               placeholder="e.g. Customer Support Specialist"
+             />
+           </div>
+           <div className="space-y-1">
+             <label className="text-xs font-medium text-zinc-700">
+               System Instructions *
+             </label>
+             <Textarea
+               rows={4}
+               value={personaPrompt}
+               onChange={(e) => setPersonaPrompt(e.target.value)}
+               placeholder="Always respond empathetically, check customer records first, and summarize next steps clearly."
+             />
+           </div>
+         </div>
+       </Dialog>
 
        <ConfirmDialog
          open={Boolean(deleteTargetId)}

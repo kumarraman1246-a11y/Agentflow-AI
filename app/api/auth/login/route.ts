@@ -4,6 +4,7 @@ import { prisma } from "@/lib/database/prisma";
 import { verifyPassword } from "@/lib/security/password";
 import { createSession } from "@/lib/security/session";
 import { loginSchema } from "@/lib/validators/auth";
+import { extractRequestIp, recordAuditLog } from "@/modules/audit/audit.service";
 
 export async function POST(request: NextRequest) {
   try {
@@ -72,6 +73,15 @@ export async function POST(request: NextRequest) {
 
     // 5. Create authenticated session
     await createSession(user.id);
+
+    await recordAuditLog({
+      userId: user.id,
+      actorEmail: user.email,
+      action: "auth.login",
+      resourceType: "session",
+      resourceId: user.id,
+      ipAddress: extractRequestIp(request),
+    });
 
     // 6. Return safe user information
     return NextResponse.json({

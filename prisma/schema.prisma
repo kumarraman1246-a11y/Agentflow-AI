@@ -75,6 +75,7 @@ model workspaces {
   id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                  String                  @db.VarChar(150)
   description           String?
+  plan                  String                  @default("free") @db.VarChar(30)
   owner_id              String                  @db.Uuid
   created_at            DateTime                @default(now()) @db.Timestamptz(6)
   updated_at            DateTime                @default(now()) @db.Timestamptz(6)
@@ -88,9 +89,13 @@ model workspaces {
   workflows           workflows[]
   workflow_executions workflow_executions[]
   model_usage_logs    model_usage_logs[]
-  documents           documents[]
-  document_chunks     document_chunks[]
-  integrations        integrations[]
+  documents             documents[]
+  document_chunks       document_chunks[]
+  integrations          integrations[]
+  agent_personas        agent_personas[]
+  api_keys              api_keys[]
+  webhook_logs          webhook_logs[]
+  audit_logs            audit_logs[]
 
   @@index([owner_id], map: "idx_workspaces_owner")
 }
@@ -252,7 +257,9 @@ model workflows {
   users      users       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   workspaces workspaces? @relation(fields: [workspace_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
-  executions workflow_executions[]
+  executions        workflow_executions[]
+  workflow_versions workflow_versions[]
+  webhook_logs      webhook_logs[]
 
   @@index([user_id, status], map: "idx_workflows_user_status")
   @@index([workspace_id], map: "idx_workflows_workspace")
@@ -457,5 +464,101 @@ model integration_credentials {
   users       users        @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_integration_credential_user")
 
   @@index([user_id], map: "idx_integration_credentials_user")
+}
+
+/// Custom workspace AI agent personas with saved system instructions and default model.
+model agent_personas {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id  String   @db.Uuid
+  created_by    String   @db.Uuid
+  name          String   @db.VarChar(120)
+  description   String?
+  system_prompt String
+  allowed_tools String[] @default([])
+  default_model String?  @db.VarChar(100)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  workspaces workspaces @relation(fields: [workspace_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([workspace_id], map: "idx_agent_personas_workspace")
+}
+
+/// Stores historical workflow snapshots for version comparison and restore.
+model workflow_versions {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workflow_id String   @db.VarChar(128)
+  version     Int
+  name        String   @db.VarChar(200)
+  definition  Json
+  created_by  String   @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  workflows workflows @relation(fields: [workflow_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([workflow_id, version], map: "unique_workflow_version")
+  @@index([workflow_id], map: "idx_workflow_versions_workflow")
+}
+
+/// Scoped workspace API keys for external workflow and automation calls.
+model api_keys {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id String    @db.Uuid
+  user_id      String    @db.Uuid
+  name         String    @db.VarChar(120)
+  key_prefix   String    @db.VarChar(24)
+  key_hash     String    @unique @db.VarChar(128)
+  scopes       String[]  @default(["workflows:execute"])
+  last_used_at DateTime? @db.Timestamptz(6)
+  expires_at   DateTime? @db.Timestamptz(6)
+  revoked_at   DateTime? @db.Timestamptz(6)
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+
+  workspaces workspaces @relation(fields: [workspace_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([workspace_id], map: "idx_api_keys_workspace")
+  @@index([user_id], map: "idx_api_keys_user")
+}
+
+/// Request and response logs for incoming workflow webhook triggers.
+model webhook_logs {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workflow_id     String   @db.VarChar(128)
+  workspace_id    String?  @db.Uuid
+  user_id         String   @db.Uuid
+  status_code     Int
+  request_headers Json     @default("{}")
+  request_body    Json?
+  response_body   Json?
+  execution_id    String?  @db.Uuid
+  duration_ms     Int      @default(0)
+  ip_address      String?  @db.VarChar(100)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  workflows  workflows   @relation(fields: [workflow_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workspaces workspaces? @relation(fields: [workspace_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([workflow_id, created_at], map: "idx_webhook_logs_workflow_created")
+  @@index([user_id, created_at], map: "idx_webhook_logs_user_created")
+}
+
+/// Security and operational audit trail for workspace actions.
+model audit_logs {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id  String?  @db.Uuid
+  user_id       String   @db.Uuid
+  actor_email   String?  @db.VarChar(255)
+  action        String   @db.VarChar(100)
+  resource_type String   @db.VarChar(60)
+  resource_id   String?  @db.VarChar(128)
+  details       Json?
+  ip_address    String?  @db.VarChar(100)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  workspaces workspaces? @relation(fields: [workspace_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([user_id, created_at], map: "idx_audit_logs_user_created")
+  @@index([workspace_id, created_at], map: "idx_audit_logs_workspace_created")
+  @@index([action], map: "idx_audit_logs_action")
 }
 

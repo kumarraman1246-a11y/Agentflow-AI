@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   FlaskConical,
+  History,
   Play,
   Save,
 } from "lucide-react";
@@ -29,6 +30,7 @@ interface WorkflowToolbarProps {
   onSave: () => void;
   onOpenTest: () => void;
   onOpenExecute: () => void;
+  onOpenHistory?: () => void;
 }
 
 export function WorkflowToolbar({
@@ -43,6 +45,7 @@ export function WorkflowToolbar({
   onSave,
   onOpenTest,
   onOpenExecute,
+  onOpenHistory,
 }: WorkflowToolbarProps) {
   const errorCount = validation.errors.length;
 
@@ -111,6 +114,17 @@ export function WorkflowToolbar({
             </>
           )}
         </button>
+
+        {onOpenHistory && (
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <History className="h-3.5 w-3.5" />
+            History
+          </button>
+        )}
 
         <button
           type="button"

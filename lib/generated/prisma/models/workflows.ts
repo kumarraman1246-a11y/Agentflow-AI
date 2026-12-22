@@ -279,6 +279,8 @@ export type workflowsWhereInput = {
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   workspaces?: Prisma.XOR<Prisma.WorkspacesNullableScalarRelationFilter, Prisma.workspacesWhereInput> | null
   executions?: Prisma.Workflow_executionsListRelationFilter
+  workflow_versions?: Prisma.Workflow_versionsListRelationFilter
+  webhook_logs?: Prisma.Webhook_logsListRelationFilter
 }
 
 export type workflowsOrderByWithRelationInput = {
@@ -298,6 +300,8 @@ export type workflowsOrderByWithRelationInput = {
   users?: Prisma.usersOrderByWithRelationInput
   workspaces?: Prisma.workspacesOrderByWithRelationInput
   executions?: Prisma.workflow_executionsOrderByRelationAggregateInput
+  workflow_versions?: Prisma.workflow_versionsOrderByRelationAggregateInput
+  webhook_logs?: Prisma.webhook_logsOrderByRelationAggregateInput
 }
 
 export type workflowsWhereUniqueInput = Prisma.AtLeast<{
@@ -320,6 +324,8 @@ export type workflowsWhereUniqueInput = Prisma.AtLeast<{
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   workspaces?: Prisma.XOR<Prisma.WorkspacesNullableScalarRelationFilter, Prisma.workspacesWhereInput> | null
   executions?: Prisma.Workflow_executionsListRelationFilter
+  workflow_versions?: Prisma.Workflow_versionsListRelationFilter
+  webhook_logs?: Prisma.Webhook_logsListRelationFilter
 }, "id">
 
 export type workflowsOrderByWithAggregationInput = {
@@ -377,6 +383,8 @@ export type workflowsCreateInput = {
   users: Prisma.usersCreateNestedOneWithoutWorkflowsInput
   workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflowsInput
   executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkflowsInput
 }
 
 export type workflowsUncheckedCreateInput = {
@@ -394,6 +402,8 @@ export type workflowsUncheckedCreateInput = {
   created_at?: Date | string
   updated_at?: Date | string
   executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkflowsInput
 }
 
 export type workflowsUpdateInput = {
@@ -411,6 +421,8 @@ export type workflowsUpdateInput = {
   users?: Prisma.usersUpdateOneRequiredWithoutWorkflowsNestedInput
   workspaces?: Prisma.workspacesUpdateOneWithoutWorkflowsNestedInput
   executions?: Prisma.workflow_executionsUpdateManyWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkflowsNestedInput
 }
 
 export type workflowsUncheckedUpdateInput = {
@@ -428,6 +440,8 @@ export type workflowsUncheckedUpdateInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkflowsNestedInput
 }
 
 export type workflowsCreateManyInput = {
@@ -651,6 +665,34 @@ export type workflowsUpdateOneRequiredWithoutExecutionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.workflowsUpdateToOneWithWhereWithoutExecutionsInput, Prisma.workflowsUpdateWithoutExecutionsInput>, Prisma.workflowsUncheckedUpdateWithoutExecutionsInput>
 }
 
+export type workflowsCreateNestedOneWithoutWorkflow_versionsInput = {
+  create?: Prisma.XOR<Prisma.workflowsCreateWithoutWorkflow_versionsInput, Prisma.workflowsUncheckedCreateWithoutWorkflow_versionsInput>
+  connectOrCreate?: Prisma.workflowsCreateOrConnectWithoutWorkflow_versionsInput
+  connect?: Prisma.workflowsWhereUniqueInput
+}
+
+export type workflowsUpdateOneRequiredWithoutWorkflow_versionsNestedInput = {
+  create?: Prisma.XOR<Prisma.workflowsCreateWithoutWorkflow_versionsInput, Prisma.workflowsUncheckedCreateWithoutWorkflow_versionsInput>
+  connectOrCreate?: Prisma.workflowsCreateOrConnectWithoutWorkflow_versionsInput
+  upsert?: Prisma.workflowsUpsertWithoutWorkflow_versionsInput
+  connect?: Prisma.workflowsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workflowsUpdateToOneWithWhereWithoutWorkflow_versionsInput, Prisma.workflowsUpdateWithoutWorkflow_versionsInput>, Prisma.workflowsUncheckedUpdateWithoutWorkflow_versionsInput>
+}
+
+export type workflowsCreateNestedOneWithoutWebhook_logsInput = {
+  create?: Prisma.XOR<Prisma.workflowsCreateWithoutWebhook_logsInput, Prisma.workflowsUncheckedCreateWithoutWebhook_logsInput>
+  connectOrCreate?: Prisma.workflowsCreateOrConnectWithoutWebhook_logsInput
+  connect?: Prisma.workflowsWhereUniqueInput
+}
+
+export type workflowsUpdateOneRequiredWithoutWebhook_logsNestedInput = {
+  create?: Prisma.XOR<Prisma.workflowsCreateWithoutWebhook_logsInput, Prisma.workflowsUncheckedCreateWithoutWebhook_logsInput>
+  connectOrCreate?: Prisma.workflowsCreateOrConnectWithoutWebhook_logsInput
+  upsert?: Prisma.workflowsUpsertWithoutWebhook_logsInput
+  connect?: Prisma.workflowsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.workflowsUpdateToOneWithWhereWithoutWebhook_logsInput, Prisma.workflowsUpdateWithoutWebhook_logsInput>, Prisma.workflowsUncheckedUpdateWithoutWebhook_logsInput>
+}
+
 export type workflowsCreateWithoutUsersInput = {
   id: string
   name: string
@@ -665,6 +707,8 @@ export type workflowsCreateWithoutUsersInput = {
   updated_at?: Date | string
   workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflowsInput
   executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkflowsInput
 }
 
 export type workflowsUncheckedCreateWithoutUsersInput = {
@@ -681,6 +725,8 @@ export type workflowsUncheckedCreateWithoutUsersInput = {
   created_at?: Date | string
   updated_at?: Date | string
   executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkflowsInput
 }
 
 export type workflowsCreateOrConnectWithoutUsersInput = {
@@ -742,6 +788,8 @@ export type workflowsCreateWithoutWorkspacesInput = {
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutWorkflowsInput
   executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkflowsInput
 }
 
 export type workflowsUncheckedCreateWithoutWorkspacesInput = {
@@ -758,6 +806,8 @@ export type workflowsUncheckedCreateWithoutWorkspacesInput = {
   created_at?: Date | string
   updated_at?: Date | string
   executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkflowsInput
 }
 
 export type workflowsCreateOrConnectWithoutWorkspacesInput = {
@@ -800,6 +850,8 @@ export type workflowsCreateWithoutExecutionsInput = {
   updated_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutWorkflowsInput
   workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkflowsInput
 }
 
 export type workflowsUncheckedCreateWithoutExecutionsInput = {
@@ -816,6 +868,8 @@ export type workflowsUncheckedCreateWithoutExecutionsInput = {
   definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Date | string
   updated_at?: Date | string
+  workflow_versions?: Prisma.workflow_versionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkflowsInput
 }
 
 export type workflowsCreateOrConnectWithoutExecutionsInput = {
@@ -848,6 +902,8 @@ export type workflowsUpdateWithoutExecutionsInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutWorkflowsNestedInput
   workspaces?: Prisma.workspacesUpdateOneWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkflowsNestedInput
 }
 
 export type workflowsUncheckedUpdateWithoutExecutionsInput = {
@@ -864,6 +920,184 @@ export type workflowsUncheckedUpdateWithoutExecutionsInput = {
   definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflow_versions?: Prisma.workflow_versionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkflowsNestedInput
+}
+
+export type workflowsCreateWithoutWorkflow_versionsInput = {
+  id: string
+  name: string
+  description?: string | null
+  version: number
+  status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
+  definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  users: Prisma.usersCreateNestedOneWithoutWorkflowsInput
+  workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflowsInput
+  executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsCreateNestedManyWithoutWorkflowsInput
+}
+
+export type workflowsUncheckedCreateWithoutWorkflow_versionsInput = {
+  id: string
+  user_id: string
+  workspace_id?: string | null
+  name: string
+  description?: string | null
+  version: number
+  status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
+  definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  webhook_logs?: Prisma.webhook_logsUncheckedCreateNestedManyWithoutWorkflowsInput
+}
+
+export type workflowsCreateOrConnectWithoutWorkflow_versionsInput = {
+  where: Prisma.workflowsWhereUniqueInput
+  create: Prisma.XOR<Prisma.workflowsCreateWithoutWorkflow_versionsInput, Prisma.workflowsUncheckedCreateWithoutWorkflow_versionsInput>
+}
+
+export type workflowsUpsertWithoutWorkflow_versionsInput = {
+  update: Prisma.XOR<Prisma.workflowsUpdateWithoutWorkflow_versionsInput, Prisma.workflowsUncheckedUpdateWithoutWorkflow_versionsInput>
+  create: Prisma.XOR<Prisma.workflowsCreateWithoutWorkflow_versionsInput, Prisma.workflowsUncheckedCreateWithoutWorkflow_versionsInput>
+  where?: Prisma.workflowsWhereInput
+}
+
+export type workflowsUpdateToOneWithWhereWithoutWorkflow_versionsInput = {
+  where?: Prisma.workflowsWhereInput
+  data: Prisma.XOR<Prisma.workflowsUpdateWithoutWorkflow_versionsInput, Prisma.workflowsUncheckedUpdateWithoutWorkflow_versionsInput>
+}
+
+export type workflowsUpdateWithoutWorkflow_versionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.usersUpdateOneRequiredWithoutWorkflowsNestedInput
+  workspaces?: Prisma.workspacesUpdateOneWithoutWorkflowsNestedInput
+  executions?: Prisma.workflow_executionsUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkflowsNestedInput
+}
+
+export type workflowsUncheckedUpdateWithoutWorkflow_versionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  user_id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkflowsNestedInput
+}
+
+export type workflowsCreateWithoutWebhook_logsInput = {
+  id: string
+  name: string
+  description?: string | null
+  version: number
+  status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
+  definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  users: Prisma.usersCreateNestedOneWithoutWorkflowsInput
+  workspaces?: Prisma.workspacesCreateNestedOneWithoutWorkflowsInput
+  executions?: Prisma.workflow_executionsCreateNestedManyWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsCreateNestedManyWithoutWorkflowsInput
+}
+
+export type workflowsUncheckedCreateWithoutWebhook_logsInput = {
+  id: string
+  user_id: string
+  workspace_id?: string | null
+  name: string
+  description?: string | null
+  version: number
+  status: string
+  trigger_type?: string
+  cron_expression?: string | null
+  webhook_secret?: string | null
+  definition: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string
+  updated_at?: Date | string
+  executions?: Prisma.workflow_executionsUncheckedCreateNestedManyWithoutWorkflowsInput
+  workflow_versions?: Prisma.workflow_versionsUncheckedCreateNestedManyWithoutWorkflowsInput
+}
+
+export type workflowsCreateOrConnectWithoutWebhook_logsInput = {
+  where: Prisma.workflowsWhereUniqueInput
+  create: Prisma.XOR<Prisma.workflowsCreateWithoutWebhook_logsInput, Prisma.workflowsUncheckedCreateWithoutWebhook_logsInput>
+}
+
+export type workflowsUpsertWithoutWebhook_logsInput = {
+  update: Prisma.XOR<Prisma.workflowsUpdateWithoutWebhook_logsInput, Prisma.workflowsUncheckedUpdateWithoutWebhook_logsInput>
+  create: Prisma.XOR<Prisma.workflowsCreateWithoutWebhook_logsInput, Prisma.workflowsUncheckedCreateWithoutWebhook_logsInput>
+  where?: Prisma.workflowsWhereInput
+}
+
+export type workflowsUpdateToOneWithWhereWithoutWebhook_logsInput = {
+  where?: Prisma.workflowsWhereInput
+  data: Prisma.XOR<Prisma.workflowsUpdateWithoutWebhook_logsInput, Prisma.workflowsUncheckedUpdateWithoutWebhook_logsInput>
+}
+
+export type workflowsUpdateWithoutWebhook_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.usersUpdateOneRequiredWithoutWorkflowsNestedInput
+  workspaces?: Prisma.workspacesUpdateOneWithoutWorkflowsNestedInput
+  executions?: Prisma.workflow_executionsUpdateManyWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUpdateManyWithoutWorkflowsNestedInput
+}
+
+export type workflowsUncheckedUpdateWithoutWebhook_logsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  user_id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspace_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  trigger_type?: Prisma.StringFieldUpdateOperationsInput | string
+  cron_expression?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webhook_secret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definition?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUncheckedUpdateManyWithoutWorkflowsNestedInput
 }
 
 export type workflowsCreateManyUsersInput = {
@@ -895,6 +1129,8 @@ export type workflowsUpdateWithoutUsersInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspaces?: Prisma.workspacesUpdateOneWithoutWorkflowsNestedInput
   executions?: Prisma.workflow_executionsUpdateManyWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkflowsNestedInput
 }
 
 export type workflowsUncheckedUpdateWithoutUsersInput = {
@@ -911,6 +1147,8 @@ export type workflowsUncheckedUpdateWithoutUsersInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkflowsNestedInput
 }
 
 export type workflowsUncheckedUpdateManyWithoutUsersInput = {
@@ -957,6 +1195,8 @@ export type workflowsUpdateWithoutWorkspacesInput = {
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutWorkflowsNestedInput
   executions?: Prisma.workflow_executionsUpdateManyWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUpdateManyWithoutWorkflowsNestedInput
 }
 
 export type workflowsUncheckedUpdateWithoutWorkspacesInput = {
@@ -973,6 +1213,8 @@ export type workflowsUncheckedUpdateWithoutWorkspacesInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   executions?: Prisma.workflow_executionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  workflow_versions?: Prisma.workflow_versionsUncheckedUpdateManyWithoutWorkflowsNestedInput
+  webhook_logs?: Prisma.webhook_logsUncheckedUpdateManyWithoutWorkflowsNestedInput
 }
 
 export type workflowsUncheckedUpdateManyWithoutWorkspacesInput = {
@@ -997,10 +1239,14 @@ export type workflowsUncheckedUpdateManyWithoutWorkspacesInput = {
 
 export type WorkflowsCountOutputType = {
   executions: number
+  workflow_versions: number
+  webhook_logs: number
 }
 
 export type WorkflowsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   executions?: boolean | WorkflowsCountOutputTypeCountExecutionsArgs
+  workflow_versions?: boolean | WorkflowsCountOutputTypeCountWorkflow_versionsArgs
+  webhook_logs?: boolean | WorkflowsCountOutputTypeCountWebhook_logsArgs
 }
 
 /**
@@ -1018,6 +1264,20 @@ export type WorkflowsCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ex
  */
 export type WorkflowsCountOutputTypeCountExecutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.workflow_executionsWhereInput
+}
+
+/**
+ * WorkflowsCountOutputType without action
+ */
+export type WorkflowsCountOutputTypeCountWorkflow_versionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.workflow_versionsWhereInput
+}
+
+/**
+ * WorkflowsCountOutputType without action
+ */
+export type WorkflowsCountOutputTypeCountWebhook_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.webhook_logsWhereInput
 }
 
 
@@ -1038,6 +1298,8 @@ export type workflowsSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   workspaces?: boolean | Prisma.workflows$workspacesArgs<ExtArgs>
   executions?: boolean | Prisma.workflows$executionsArgs<ExtArgs>
+  workflow_versions?: boolean | Prisma.workflows$workflow_versionsArgs<ExtArgs>
+  webhook_logs?: boolean | Prisma.workflows$webhook_logsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workflows"]>
 
@@ -1098,6 +1360,8 @@ export type workflowsInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   workspaces?: boolean | Prisma.workflows$workspacesArgs<ExtArgs>
   executions?: boolean | Prisma.workflows$executionsArgs<ExtArgs>
+  workflow_versions?: boolean | Prisma.workflows$workflow_versionsArgs<ExtArgs>
+  webhook_logs?: boolean | Prisma.workflows$webhook_logsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type workflowsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1115,6 +1379,8 @@ export type $workflowsPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     users: Prisma.$usersPayload<ExtArgs>
     workspaces: Prisma.$workspacesPayload<ExtArgs> | null
     executions: Prisma.$workflow_executionsPayload<ExtArgs>[]
+    workflow_versions: Prisma.$workflow_versionsPayload<ExtArgs>[]
+    webhook_logs: Prisma.$webhook_logsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1527,6 +1793,8 @@ export interface Prisma__workflowsClient<T, Null = never, ExtArgs extends runtim
   users<T extends Prisma.usersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.usersDefaultArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   workspaces<T extends Prisma.workflows$workspacesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workflows$workspacesArgs<ExtArgs>>): Prisma.Prisma__workspacesClient<runtime.Types.Result.GetResult<Prisma.$workspacesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   executions<T extends Prisma.workflows$executionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workflows$executionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflow_executionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workflow_versions<T extends Prisma.workflows$workflow_versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workflows$workflow_versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$workflow_versionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  webhook_logs<T extends Prisma.workflows$webhook_logsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.workflows$webhook_logsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$webhook_logsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2010,6 +2278,54 @@ export type workflows$executionsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.Workflow_executionsScalarFieldEnum | Prisma.Workflow_executionsScalarFieldEnum[]
+}
+
+/**
+ * workflows.workflow_versions
+ */
+export type workflows$workflow_versionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the workflow_versions
+   */
+  select?: Prisma.workflow_versionsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the workflow_versions
+   */
+  omit?: Prisma.workflow_versionsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.workflow_versionsInclude<ExtArgs> | null
+  where?: Prisma.workflow_versionsWhereInput
+  orderBy?: Prisma.workflow_versionsOrderByWithRelationInput | Prisma.workflow_versionsOrderByWithRelationInput[]
+  cursor?: Prisma.workflow_versionsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Workflow_versionsScalarFieldEnum | Prisma.Workflow_versionsScalarFieldEnum[]
+}
+
+/**
+ * workflows.webhook_logs
+ */
+export type workflows$webhook_logsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the webhook_logs
+   */
+  select?: Prisma.webhook_logsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the webhook_logs
+   */
+  omit?: Prisma.webhook_logsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.webhook_logsInclude<ExtArgs> | null
+  where?: Prisma.webhook_logsWhereInput
+  orderBy?: Prisma.webhook_logsOrderByWithRelationInput | Prisma.webhook_logsOrderByWithRelationInput[]
+  cursor?: Prisma.webhook_logsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Webhook_logsScalarFieldEnum | Prisma.Webhook_logsScalarFieldEnum[]
 }
 
 /**

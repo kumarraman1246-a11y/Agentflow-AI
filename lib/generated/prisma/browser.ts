@@ -113,3 +113,28 @@ export type integrations = Prisma.integrationsModel
  * Stores AES-256-GCM encrypted OAuth tokens and API secrets for integrations.
  */
 export type integration_credentials = Prisma.integration_credentialsModel
+/**
+ * Model agent_personas
+ * Custom workspace AI agent personas with saved system instructions and default model.
+ */
+export type agent_personas = Prisma.agent_personasModel
+/**
+ * Model workflow_versions
+ * Stores historical workflow snapshots for version comparison and restore.
+ */
+export type workflow_versions = Prisma.workflow_versionsModel
+/**
+ * Model api_keys
+ * Scoped workspace API keys for external workflow and automation calls.
+ */
+export type api_keys = Prisma.api_keysModel
+/**
+ * Model webhook_logs
+ * Request and response logs for incoming workflow webhook triggers.
+ */
+export type webhook_logs = Prisma.webhook_logsModel
+/**
+ * Model audit_logs
+ * Security and operational audit trail for workspace actions.
+ */
+export type audit_logs = Prisma.audit_logsModel

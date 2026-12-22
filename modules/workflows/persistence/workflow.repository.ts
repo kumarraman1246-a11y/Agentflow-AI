@@ -65,11 +65,19 @@ export async function saveWorkflowDefinition(
       },
     });
 
+    const triggerNode = definition.nodes.find((n) => n.type === "trigger");
+    const nodeTriggerType = triggerNode?.config?.triggerType;
+    const syncedTriggerType =
+      nodeTriggerType === "webhook" || nodeTriggerType === "manual"
+        ? nodeTriggerType
+        : undefined;
+
     const data = {
       name: definition.name,
       description: definition.description ?? null,
       version: definition.version,
       status: definition.status,
+      ...(syncedTriggerType ? { trigger_type: syncedTriggerType } : {}),
       definition: toJson(definition),
       updated_at: new Date(),
       ...(workspaceId !== undefined

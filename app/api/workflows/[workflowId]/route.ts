@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { prisma } from "@/lib/database/prisma";
 import { verifySession } from "@/lib/security/session";
+import { extractRequestIp, recordAuditLog } from "@/modules/audit/audit.service";
 import { validateWorkflowDefinition } from "@/modules/workflows/definitions/workflow-validation";
 import type { WorkflowDefinition } from "@/modules/workflows/definitions/workflow.types";
 import {
@@ -102,6 +104,39 @@ export async function PUT(
       workflow: candidate as WorkflowDefinition,
       ...(workspaceId !== undefined ? { workspaceId } : {}),
     });
+
+    await prisma.workflow_versions
+      .upsert({
+        where: {
+          workflow_id_version: {
+            workflow_id: workflowId,
+            version: saved.version,
+          },
+        },
+        update: {
+          name: saved.name,
+          definition: saved as unknown as object,
+        },
+        create: {
+          workflow_id: workflowId,
+          version: saved.version,
+          name: saved.name,
+          definition: saved as unknown as object,
+          created_by: userId,
+        },
+      })
+      .catch(() => {});
+
+    if (saved.status === "published") {
+      await recordAuditLog({
+        userId,
+        action: "workflow.publish",
+        resourceType: "workflow",
+        resourceId: workflowId,
+        details: { name: saved.name, version: saved.version },
+        ipAddress: extractRequestIp(request),
+      });
+    }
 
     return NextResponse.json({
       success: true,
