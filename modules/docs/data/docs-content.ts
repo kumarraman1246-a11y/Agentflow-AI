@@ -68,14 +68,15 @@ export const DOC_SECTIONS: DocSection[] = [
           "Every capability in AgentFlow AI is organized into dedicated workspace modules:",
         ],
         bullets: [
-          "AI Chat: Multi-model conversations with streaming responses and tool support.",
-          "Customers: Workspace customer directory with CSV import/export and pagination.",
-          "AI Agents: Autonomous runtime with 8 built-in business tools.",
-          "Workflows: Visual node editor with dry-run testing, webhooks, and scheduled triggers.",
-          "Monitoring: Execution history, step logs, usage stats, and cancel/retry controls.",
-          "Documents: Knowledge Base for PDF, DOCX, TXT, Markdown, and public URL indexing.",
+          "AI Chat: Multi-model conversations with streaming responses, Agent Personas, file attachments, voice input, and tool execution.",
+          "Customers & Tasks: Workspace CRM directory (with CSV import/export) and Kanban/list task tracking.",
+          "AI Agents: Autonomous LangGraph runtime with 23+ built-in business, workflow, and integration tools.",
+          "Workflows: Visual node editor with AI Workflow Generator, starter templates, version history, dry-run testing, webhooks, and Cron schedules.",
+          "Monitoring & Notifications: Live execution history, step logs, cancel/retry controls, and mark-as-read notification alerts.",
+          "Documents: Knowledge Base for PDF, DOCX, TXT, Markdown, and public URL indexing with RAG search.",
           "Integrations: Gmail, Google Sheets, Slack, Discord, Telegram, GitHub, and Custom REST / OpenAPI.",
           "Approvals: Human-in-the-loop inbox for approving or rejecting sensitive actions.",
+          "Developer, Billing & Governance: Workspace API keys, webhook logs, token/cost usage & billing, audit logs, and team member settings.",
         ],
       },
     ],
@@ -137,9 +138,10 @@ export const DOC_SECTIONS: DocSection[] = [
       },
       {
         headingId: "templates-tools",
-        heading: "Templates & Tool Selection",
+        heading: "Templates, Personas & Tool Selection",
         body: [
-          "Use the quick-prompt chips above the input box (Summarize Docs, Analyze Customer, Draft Email, Fetch Web / RSS) to populate common operational prompts. You can leave the Tool selector on 'Auto (Let AI choose)' or pin a specific tool.",
+          "Use the quick-prompt chips above the input box (Summarize Docs, Analyze Customer, Draft Email, Fetch Web / RSS, Run Workflow) to populate common operational prompts. You can leave the Tool selector on 'Auto (Let AI choose)' or pin a specific tool such as Workflows: List or Workflows: Run Workflow.",
+          "You can also switch or create custom Agent Personas to give the assistant specialized system instructions, attach files, or use voice dictation directly from the chat composer.",
         ],
       },
       {
@@ -309,6 +311,30 @@ export const DOC_SECTIONS: DocSection[] = [
         example:
           "Draft a welcome email to jane@beta.io introducing our onboarding team.",
       },
+      {
+        label: "Workflow List",
+        purpose:
+          "List saved automation workflows in the workspace, optionally filtered by status or name.",
+        problemSolved:
+          "Lets the AI assistant discover available automations before triggering or summarizing them.",
+        inputs: "Optional status (draft, published, archived), search query, limit",
+        output: "List of matching workflows with ID, name, status, trigger type, and node count.",
+        permissions: "Workspace workflow read access (workflows:read).",
+        approvalRequired: "No (Read-only)",
+        example: "List my published workflows.",
+      },
+      {
+        label: "Workflow Trigger",
+        purpose:
+          "Trigger a published workflow by ID or name directly from AI Chat with optional JSON payload.",
+        problemSolved:
+          "Turns conversational requests into background workflow executions without leaving AI Chat.",
+        inputs: "workflowId or workflowName, optional triggerInput JSON",
+        output: "Queued executionId, status, and direct /executions/[id] monitoring URL.",
+        permissions: "Workspace workflow execute access (workflows:execute).",
+        approvalRequired: "Yes (Requires Approval)",
+        example: "Run the Customer Urgency Workflow with customerName Ada.",
+      },
     ],
   },
   {
@@ -316,8 +342,9 @@ export const DOC_SECTIONS: DocSection[] = [
     category: "Automation",
     title: "6. Workflow Automation Guide",
     summary:
-      "Design visual workflows, connect nodes, configure triggers, and run background executions.",
+      "Design or AI-generate visual workflows, connect nodes, configure triggers, and run background executions.",
     headings: [
+      { id: "ai-workflow-generator", label: "AI Workflow Generator" },
       { id: "workflow-states", label: "Workflow Lifecycle & Node Types" },
       { id: "triggers-background", label: "Triggers & Background Execution" },
       {
@@ -326,6 +353,14 @@ export const DOC_SECTIONS: DocSection[] = [
       },
     ],
     paragraphs: [
+      {
+        headingId: "ai-workflow-generator",
+        heading: "AI Workflow Generator",
+        body: [
+          "Click Generate with AI on the Workflows page or inside the Workflow Editor toolbar to describe an automation in plain English. AgentFlow AI converts your prompt into a validated, auto-laid-out node graph using registered tools and automatically configures Webhook or Cron triggers when detected.",
+          "When referencing earlier node outputs inside Condition or Action nodes, use {{trigger.*}}, {{previous.finalResponse}}, or {{nodes.<nodeId>.finalResponse}}.",
+        ],
+      },
       {
         headingId: "workflow-states",
         heading: "Workflow Lifecycle & Node Types",
@@ -342,9 +377,10 @@ export const DOC_SECTIONS: DocSection[] = [
       },
       {
         headingId: "triggers-background",
-        heading: "Triggers & Background Execution",
+        heading: "Triggers, Schedules & Version History",
         body: [
-          "When you execute a published workflow, it is queued and processed reliably in the background. You can inspect live step progress, view logs, cancel active runs, or retry failed runs in Monitoring.",
+          "Workflows can be started manually, via HTTP Webhook (with optional API key authentication), on a recurring Cron schedule (managed in the Schedules tab), or directly from AI Chat.",
+          "Every save creates a version snapshot—open History in the editor toolbar to inspect or restore previous versions. Published runs are queued in the background and can be inspected, cancelled, or retried in Monitoring.",
         ],
       },
       {
@@ -444,9 +480,44 @@ export const DOC_SECTIONS: DocSection[] = [
     ],
   },
   {
+    id: "workspace-operations",
+    category: "Platform",
+    title: "10. Tasks, Developer API, Billing & Governance",
+    summary:
+      "Manage workspace tasks, API keys, webhook logs, AI usage & billing, audit trails, and team settings.",
+    headings: [
+      { id: "tasks-management", label: "Tasks Management" },
+      { id: "developer-api-webhooks", label: "API Keys & Webhook Logs" },
+      { id: "billing-audit-settings", label: "Usage & Billing, Audit Logs & Settings" },
+    ],
+    paragraphs: [
+      {
+        headingId: "tasks-management",
+        heading: "Tasks Management",
+        body: [
+          "The Tasks page provides both list and status-based views to track follow-ups created manually, by AI agents, or by workflow actions, with priority, due dates, and customer links.",
+        ],
+      },
+      {
+        headingId: "developer-api-webhooks",
+        heading: "API Keys & Webhook Logs",
+        body: [
+          "In API & Webhooks (/developer), generate scoped workspace API keys to authenticate external webhook triggers (/api/webhooks/workflows/[workflowId]) and inspect incoming webhook delivery logs and status codes.",
+        ],
+      },
+      {
+        headingId: "billing-audit-settings",
+        heading: "Usage & Billing, Audit Logs & Settings",
+        body: [
+          "Monitor AI token consumption and plan quotas in Usage & Billing (/billing), review workspace security and action history in Audit Logs (/audit-logs), and manage workspace members and your profile in Settings (/settings).",
+        ],
+      },
+    ],
+  },
+  {
     id: "troubleshooting-faqs",
     category: "Support",
-    title: "10. Troubleshooting & FAQs",
+    title: "11. Troubleshooting & FAQs",
     summary:
       "Answers to common questions about AI responses, model availability, approvals, and workflow retries.",
     headings: [{ id: "common-questions", label: "Frequently Asked Questions" }],

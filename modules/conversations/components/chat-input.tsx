@@ -59,10 +59,23 @@ const PROMPT_PRESETS = [
     prompt: "Fetch and summarize the key points from https://",
     tool: "web_fetch",
   },
+  {
+    label: "Run Workflow",
+    prompt: "List my workflows or run ",
+    tool: "workflow_trigger",
+  },
+  {
+    label: "Sync Excel → Google Sheets",
+    prompt:
+      "Read the attached Excel/CSV data and append all rows to my Google Sheet ID <spreadsheetId> at range Sheet1!A1",
+    tool: "sheets_append_row",
+  },
 ] as const;
 
 export const CHAT_TOOL_OPTIONS = [
   { value: "", label: "Auto (Let AI choose)" },
+  { value: "workflow_list", label: "Workflows: List" },
+  { value: "workflow_trigger", label: "Workflows: Run Workflow" },
   { value: "customer_search", label: "Customer Search" },
   { value: "customer_creator", label: "Customer Creator" },
   { value: "database_reader", label: "Database Reader (Tasks & Customers)" },
@@ -107,7 +120,9 @@ export function ChatInput({
   const [attachedFile, setAttachedFile] = useState<{
     name: string;
     content: string;
+    meta?: string;
   } | null>(null);
+  const [parsingFile, setParsingFile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isListening, setIsListening] = useState(false);
   const speechSupported = useSyncExternalStore(
@@ -160,6 +175,56 @@ export function ChatInput({
 
   async function handleFileSelect(file: File | undefined) {
     if (!file) return;
+    const lowerName = file.name.toLowerCase();
+
+    if (lowerName.endsWith(".xls")) {
+      toast.error("Legacy .xls is not supported. Please save as .xlsx or .csv.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".csv")) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Please attach a spreadsheet under 5 MB.");
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+
+      setParsingFile(true);
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await fetch("/api/files/parse-spreadsheet", {
+          method: "POST",
+          body: formData,
+        });
+        const data = (await res.json()) as {
+          success?: boolean;
+          error?: string;
+          fileName?: string;
+          summary?: string;
+          promptContext?: string;
+        };
+
+        if (!res.ok || !data.success || !data.promptContext) {
+          toast.error(data.error ?? "Failed to parse spreadsheet.");
+          return;
+        }
+
+        setAttachedFile({
+          name: data.fileName ?? file.name,
+          content: data.promptContext,
+          meta: data.summary,
+        });
+      } catch {
+        toast.error("Failed to parse spreadsheet.");
+      } finally {
+        setParsingFile(false);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+      return;
+    }
+
     if (file.size > 100 * 1024) {
       toast.error("Please attach a text file under 100 KB.");
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -285,6 +350,11 @@ export function ChatInput({
           <span className="max-w-xs truncate font-medium">
             {attachedFile.name}
           </span>
+          {attachedFile.meta && (
+            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+              {attachedFile.meta}
+            </span>
+          )}
           <button
             type="button"
             onClick={() => setAttachedFile(null)}
@@ -300,19 +370,19 @@ export function ChatInput({
         <input
           ref={fileInputRef}
           type="file"
-          accept=".txt,.md,.csv,.json,.log"
+          accept=".txt,.md,.csv,.json,.log,.xlsx"
           className="hidden"
           onChange={(e) => void handleFileSelect(e.target.files?.[0])}
         />
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          disabled={disabled}
-          title="Attach text file (.txt, .md, .csv, .json)"
-          aria-label="Attach text file"
+          disabled={disabled || parsingFile}
+          title="Attach Excel (.xlsx), CSV, or text file (.txt, .md, .json)"
+          aria-label="Attach file"
           className="inline-flex h-12 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-gray-300 bg-white text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 disabled:opacity-50"
         >
-          <Paperclip className="h-4 w-4" />
+          <Paperclip className={`h-4 w-4 ${parsingFile ? "animate-pulse text-blue-600" : ""}`} />
         </button>
         {speechSupported && (
           <button

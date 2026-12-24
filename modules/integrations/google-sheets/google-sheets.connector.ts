@@ -34,6 +34,18 @@ const mockSheetsStore = new Map<string, Array<Array<string | number | boolean>>>
   ],
 ]);
 
+async function readGoogleErrorMessage(res: Response): Promise<string> {
+  try {
+    const body = (await res.json()) as { error?: { message?: string } };
+    if (body?.error?.message) {
+      return ` — ${body.error.message}`;
+    }
+  } catch {
+    // Ignore non-JSON error body.
+  }
+  return "";
+}
+
 function getMockKey(spreadsheetId: string, range: string): string {
   return `${spreadsheetId}:${range}`;
 }
@@ -113,9 +125,10 @@ export async function readGoogleSheet(
   });
 
   if (!res.ok) {
+    const detail = await readGoogleErrorMessage(res);
     throw new IntegrationError(
       res.status === 429 ? "PROVIDER_RATE_LIMITED" : "PROVIDER_API_ERROR",
-      `Google Sheets read failed (${res.status}).`,
+      `Google Sheets read failed (${res.status})${detail}`,
       { statusCode: res.status, recoverable: res.status >= 500 || res.status === 429 },
     );
   }
@@ -169,9 +182,10 @@ export async function appendGoogleSheetRows(
   });
 
   if (!res.ok) {
+    const detail = await readGoogleErrorMessage(res);
     throw new IntegrationError(
       res.status === 429 ? "PROVIDER_RATE_LIMITED" : "PROVIDER_API_ERROR",
-      `Google Sheets append failed (${res.status}).`,
+      `Google Sheets append failed (${res.status})${detail}`,
       { statusCode: res.status, recoverable: res.status >= 500 || res.status === 429 },
     );
   }
@@ -223,9 +237,10 @@ export async function updateGoogleSheetRange(
   });
 
   if (!res.ok) {
+    const detail = await readGoogleErrorMessage(res);
     throw new IntegrationError(
       res.status === 429 ? "PROVIDER_RATE_LIMITED" : "PROVIDER_API_ERROR",
-      `Google Sheets update failed (${res.status}).`,
+      `Google Sheets update failed (${res.status})${detail}`,
       { statusCode: res.status, recoverable: res.status >= 500 || res.status === 429 },
     );
   }

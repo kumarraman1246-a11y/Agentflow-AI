@@ -1,6 +1,8 @@
 export const SUPPORTED_DOCUMENT_MIME_TYPES = [
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/csv",
   "text/plain",
 ] as const;
 

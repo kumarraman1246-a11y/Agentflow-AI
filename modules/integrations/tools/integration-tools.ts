@@ -112,7 +112,7 @@ export const sheetsReadRangeTool = createIntegrationTool({
 export const sheetsAppendRowTool = createIntegrationTool({
   name: "sheets_append_row",
   description:
-    "Append new rows to a connected Google Sheets spreadsheet. Requires human approval.",
+    "Append one or many rows in a single batch to a connected Google Sheets spreadsheet using a 2D `values` array (ideal for syncing attached Excel/CSV rows). Requires human approval.",
   provider: "google_sheets",
   tags: ["google_sheets", "spreadsheet", "write"],
   riskLevel: "high",

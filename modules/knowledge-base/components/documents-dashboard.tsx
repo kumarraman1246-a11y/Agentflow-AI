@@ -214,7 +214,7 @@ export function DocumentsDashboard() {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown"
+            accept=".pdf,.docx,.xlsx,.csv,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain,text/markdown"
             className="hidden"
             onChange={(e) => void handleFileUpload(e.target.files?.[0])}
           />
@@ -337,7 +337,7 @@ export function DocumentsDashboard() {
             <CardHeader>
               <CardTitle>Indexed Documents</CardTitle>
               <CardDescription>
-                Supports PDF, DOCX, TXT, and Markdown files.
+                Supports PDF, DOCX, XLSX, CSV, TXT, and Markdown files.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">

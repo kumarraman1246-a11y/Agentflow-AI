@@ -14,6 +14,8 @@ const WORKSPACE_PERMISSIONS = new Set([
   "database:read",
   "documents:read",
   "tasks:create",
+  "workflows:read",
+  "workflows:execute",
 ]);
 
 // User-scoped integration permissions are enforced against the authenticated

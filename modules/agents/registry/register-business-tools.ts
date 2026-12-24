@@ -9,6 +9,8 @@ import { emailGeneratorTool } from "@/modules/agents/tools/email-generator/email
 import { taskCreatorTool } from "@/modules/agents/tools/task-creator/task-creator.tool";
 import { documentSearchTool } from "@/modules/knowledge-base/tools/document-search.tool";
 import { webFetchTool } from "@/modules/agents/tools/web-fetch/web-fetch.tool";
+import { workflowListTool } from "@/modules/agents/tools/workflow-list/workflow-list.tool";
+import { workflowTriggerTool } from "@/modules/agents/tools/workflow-trigger/workflow-trigger.tool";
 import { INTEGRATION_TOOLS } from "@/modules/integrations/tools/integration-tools";
 
 /**
@@ -27,6 +29,8 @@ export function registerBusinessTools(): void {
     databaseReaderTool,
     documentSearchTool,
     webFetchTool,
+    workflowListTool,
+    workflowTriggerTool,
     ...INTEGRATION_TOOLS,
   ];
 

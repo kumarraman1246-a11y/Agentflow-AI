@@ -331,6 +331,15 @@ export function useWorkflowEditor(initialWorkflow: WorkflowDefinition) {
     [nodesWithValidation, selectedNodeId],
   );
 
+  const replaceDefinition = useCallback((definition: WorkflowDefinition) => {
+    const nextGraph = toReactFlowGraph(definition);
+    setMetadata(nextGraph.metadata);
+    setNodes(nextGraph.nodes);
+    setEdges(nextGraph.edges);
+    setSelectedNodeId(nextGraph.nodes[0]?.id ?? null);
+    setIsDirty(true);
+  }, []);
+
   return {
     metadata,
     nodes: nodesWithValidation,
@@ -351,6 +360,7 @@ export function useWorkflowEditor(initialWorkflow: WorkflowDefinition) {
     updateNodeData,
     deleteNode,
     updateMetadata,
+    replaceDefinition,
     validate,
     saveWorkflow,
     runDryTest,

@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Copy, LayoutTemplate, Plus, Search, Trash2, Webhook, Workflow } from "lucide-react";
+import { Clock, Copy, LayoutTemplate, Plus, Search, Sparkles, Trash2, Webhook, Workflow } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -54,6 +54,9 @@ export function WorkflowListClient({
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [activeTab, setActiveTab] = useState<"all" | "schedules">("all");
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showAiGenerator, setShowAiGenerator] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [generatingAi, setGeneratingAi] = useState(false);
   const [triggerTarget, setTriggerTarget] = useState<WorkflowSummary | null>(null);
   const [triggerMode, setTriggerMode] = useState<WorkflowTriggerMode>("manual");
   const [cronExpr, setCronExpr] = useState("0 9 * * *");
@@ -103,6 +106,60 @@ export function WorkflowListClient({
     }
 
     router.push(`/workflows/${id}`);
+  }
+
+  async function handleGenerateWithAi() {
+    const trimmed = aiPrompt.trim();
+    if (!trimmed) {
+      toast.error("Describe the workflow you want to create.");
+      return;
+    }
+
+    setGeneratingAi(true);
+    try {
+      const id = `wf-${crypto.randomUUID().slice(0, 8)}`;
+      const res = await fetch("/api/workflows/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: trimmed, workflowId: id }),
+      });
+
+      const data = (await res.json()) as {
+        success?: boolean;
+        error?: string;
+        workflow?: Parameters<typeof createWorkflow>[0]["workflow"];
+        recommendedTrigger?: "manual" | "webhook" | "cron";
+        recommendedCron?: string;
+      };
+
+      if (!res.ok || !data.success || !data.workflow) {
+        toast.error(data.error ?? "Failed to generate workflow.");
+        return;
+      }
+
+      const action = await dispatch(createWorkflow({ workflow: data.workflow }));
+      if (createWorkflow.rejected.match(action)) {
+        toast.error(action.payload ?? "Failed to save generated workflow.");
+        return;
+      }
+
+      if (data.recommendedTrigger && data.recommendedTrigger !== "manual") {
+        await dispatch(
+          updateWorkflowTrigger({
+            workflowId: id,
+            triggerType: data.recommendedTrigger,
+            cronExpression: data.recommendedCron ?? null,
+          }),
+        );
+      }
+
+      toast.success("AI workflow generated!");
+      router.push(`/workflows/${id}`);
+    } catch {
+      toast.error("Failed to generate workflow.");
+    } finally {
+      setGeneratingAi(false);
+    }
   }
 
   async function handleCreateFromTemplate(template: WorkflowTemplateDescriptor) {
@@ -190,7 +247,23 @@ export function WorkflowListClient({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setShowTemplates((v) => !v)}
+            onClick={() => {
+              setShowAiGenerator((v) => !v);
+              setShowTemplates(false);
+            }}
+            disabled={creating || generatingAi}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-violet-600" />
+            Generate with AI
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setShowTemplates((v) => !v);
+              setShowAiGenerator(false);
+            }}
             disabled={creating}
           >
             <LayoutTemplate className="h-3.5 w-3.5" />
@@ -207,6 +280,63 @@ export function WorkflowListClient({
           </Button>
         </div>
       </div>
+
+      {showAiGenerator && (
+        <div className="space-y-3 rounded-lg border border-violet-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-zinc-900">
+                Generate Workflow with AI
+              </h2>
+              <p className="text-xs text-zinc-500">
+                Describe what you want to automate in plain English and open it in the visual editor.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowAiGenerator(false)}
+            >
+              Close
+            </Button>
+          </div>
+          <textarea
+            rows={3}
+            value={aiPrompt}
+            onChange={(e) => setAiPrompt(e.target.value)}
+            placeholder="e.g. Every morning at 9am fetch Hacker News RSS, summarize the top 5 AI stories, and send them to Telegram."
+            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-500 focus:outline-none"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                "Webhook lead intake → AI qualify → Discord alert",
+                "Daily 9am RSS digest → AI summary → Telegram",
+                "Search customer → AI email draft → Approval → Gmail",
+              ].map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => setAiPrompt(example)}
+                  className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] text-zinc-600 hover:bg-zinc-100"
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void handleGenerateWithAi()}
+              loading={generatingAi}
+            >
+              {!generatingAi && <Sparkles className="h-3.5 w-3.5" />}
+              Generate Workflow
+            </Button>
+          </div>
+        </div>
+      )}
 
       {showTemplates && (
         <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-xs">

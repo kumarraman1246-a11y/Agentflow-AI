@@ -8,6 +8,7 @@ import {
   History,
   Play,
   Save,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { Loader } from "@/components/ui/loader";
@@ -31,6 +32,7 @@ interface WorkflowToolbarProps {
   onOpenTest: () => void;
   onOpenExecute: () => void;
   onOpenHistory?: () => void;
+  onOpenGenerate?: () => void;
 }
 
 export function WorkflowToolbar({
@@ -46,6 +48,7 @@ export function WorkflowToolbar({
   onOpenTest,
   onOpenExecute,
   onOpenHistory,
+  onOpenGenerate,
 }: WorkflowToolbarProps) {
   const errorCount = validation.errors.length;
 
@@ -114,6 +117,17 @@ export function WorkflowToolbar({
             </>
           )}
         </button>
+
+        {onOpenGenerate && (
+          <button
+            type="button"
+            onClick={onOpenGenerate}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-100"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Generate with AI
+          </button>
+        )}
 
         {onOpenHistory && (
           <button

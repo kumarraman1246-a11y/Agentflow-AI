@@ -47,6 +47,9 @@ const EXTENSION_TO_MIME_MAP: Record<string, (typeof SUPPORTED_DOCUMENT_MIME_TYPE
   ".pdf": "application/pdf",
   ".docx":
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xlsx":
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".csv": "text/csv",
   ".txt": "text/plain",
 };
 
