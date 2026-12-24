@@ -10,11 +10,15 @@ test.describe("Documentation & Core Workspace Modules", () => {
 
     await page.goto("/docs");
     await expect(page.getByText("AI Workflow Generator").first()).toBeVisible();
+
+    await page.getByRole("button", { name: /5\. Business Tools Guide/i }).click();
     await expect(page.getByText("Workflow List").first()).toBeVisible();
     await expect(page.getByText("Workflow Trigger").first()).toBeVisible();
-    await expect(
-      page.getByText(/Tasks, Developer API, Billing & Governance/i).first(),
-    ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: /10\. Tasks, Developer API, Billing & Governance/i })
+      .click();
+    await expect(page.getByText("Tasks Management").first()).toBeVisible();
 
     tracker.assertClean();
   });

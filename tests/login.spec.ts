@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 // Test 1: Successful login
 test('Login with valid credentials', async ({ page }) => {
-  await page.goto('http://localhost:3000/login');
+  await page.goto('/login');
 
   await page.getByRole('textbox', { name: 'Email address' })
     .fill('tester789@yopmail.com');
@@ -18,7 +18,7 @@ test('Login with valid credentials', async ({ page }) => {
 
 // Test 2: Invalid login
 test('Login with invalid credentials', async ({ page }) => {
-  await page.goto('http://localhost:3000/login');
+  await page.goto('/login');
 
   await page.getByRole('textbox', { name: 'Email address' })
     .fill('invaliduser@example.com');
@@ -33,7 +33,7 @@ test('Login with invalid credentials', async ({ page }) => {
 
 
 test('Login with empty fields', async ({ page }) => {
-  await page.goto('http://localhost:3000/login');
+  await page.goto('/login');
 
   await page.getByRole('button', { name: 'Sign in' }).click();
 

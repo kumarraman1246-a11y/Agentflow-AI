@@ -57,7 +57,14 @@ function formatMarkdownTable(
   const dividerLine = `| ${safeHeaders.map(() => "---").join(" | ")} |`;
   const bodyLines = rows.map(
     (row) =>
-      `| ${safeHeaders.map((_, idx) => String(row[idx] ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ")).join(" | ")} |`,
+      `| ${safeHeaders
+        .map((_, idx) => {
+          const text = String(row[idx] ?? "")
+            .replace(/\|/g, "\\|")
+            .replace(/\r?\n/g, " ");
+          return text.length > 220 ? `${text.slice(0, 217)}...` : text;
+        })
+        .join(" | ")} |`,
   );
   return [headerLine, dividerLine, ...bodyLines].join("\n");
 }
@@ -90,10 +97,24 @@ export async function parseSpreadsheetBuffer(
     const rawRows: Array<Array<SpreadsheetCellValue>> = [];
 
     worksheet.eachRow({ includeEmpty: false }, (row) => {
-      const values = row.values;
-      if (!Array.isArray(values)) return;
-      // ExcelJS row.values is 1-indexed (index 0 is empty).
-      const normalized = values.slice(1).map((cell) => normalizeCellValue(cell));
+      const normalized: Array<SpreadsheetCellValue> = [];
+      let maxCol = 0;
+
+      row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        maxCol = Math.max(maxCol, colNumber);
+        const isMergedSlave =
+          cell.isMerged && cell.master && cell.master.address !== cell.address;
+        normalized[colNumber - 1] = isMergedSlave
+          ? ""
+          : normalizeCellValue(cell.value);
+      });
+
+      for (let i = 0; i < maxCol; i += 1) {
+        if (normalized[i] === undefined) {
+          normalized[i] = "";
+        }
+      }
+
       if (normalized.some((v) => String(v).trim() !== "")) {
         rawRows.push(normalized);
       }
@@ -104,12 +125,9 @@ export async function parseSpreadsheetBuffer(
     }
 
     const colCount = Math.max(...rawRows.map((r) => r.length));
-    const headerRow = rawRows[0].map((v, idx) => {
-      const s = String(v).trim();
-      return s || `Column_${idx + 1}`;
-    });
+    const headerRow = rawRows[0].map((v) => String(v ?? "").trim());
     while (headerRow.length < colCount) {
-      headerRow.push(`Column_${headerRow.length + 1}`);
+      headerRow.push("");
     }
 
     const dataRows = rawRows.slice(1).map((row) => {
@@ -146,14 +164,10 @@ export async function parseSpreadsheetBuffer(
         ? `\n(Showing first ${previewRows.length} of ${sheet.totalRows} rows)`
         : "";
     const table = formatMarkdownTable(sheet.headers, previewRows);
-    const jsonValues = JSON.stringify([sheet.headers, ...previewRows]);
 
     return [
       `### Sheet: ${sheet.name} (${sheet.totalRows} data rows, ${sheet.headers.length} columns)`,
       table + truncatedNote,
-      "",
-      "Structured rows (2D array for Google Sheets `values` parameter):",
-      jsonValues,
     ].join("\n");
   });
 

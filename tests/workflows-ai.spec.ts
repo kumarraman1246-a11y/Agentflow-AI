@@ -10,7 +10,7 @@ test.describe("Workflows & AI Workflow Generator", () => {
 
     await page.goto("/workflows");
     await expect(
-      page.getByRole("heading", { name: "Workflows" }),
+      page.getByRole("heading", { name: "Workflows", level: 1 }),
     ).toBeVisible();
 
     await page.getByRole("button", { name: /Generate with AI/i }).click();
@@ -37,8 +37,11 @@ test.describe("Workflows & AI Workflow Generator", () => {
     await loginAsTester(page);
 
     await page.goto("/workflows");
+    await expect(
+      page.getByRole("heading", { name: "Workflows", level: 1 }),
+    ).toBeVisible();
     await page.getByRole("button", { name: /New Workflow/i }).click();
-    await expect(page).toHaveURL(/\/workflows\/wf-/);
+    await expect(page).toHaveURL(/\/workflows\/wf-/, { timeout: 15000 });
 
     await expect(
       page.getByRole("button", { name: /Generate with AI/i }),

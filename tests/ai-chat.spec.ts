@@ -12,7 +12,7 @@ test.describe("AI Chat & Workflow Tools", () => {
     await expect(page.getByText("AI Assistant")).toBeVisible();
 
     // Verify workflow tools appear in the Tool selector.
-    const toolSelect = page.locator("select").first();
+    const toolSelect = page.locator("#chat-tool-select");
     await expect(toolSelect.locator('option[value="workflow_list"]')).toHaveText(
       "Workflows: List",
     );

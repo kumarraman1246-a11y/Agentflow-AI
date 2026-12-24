@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { loadCachedSpreadsheet } from "@/modules/knowledge-base/parsers/spreadsheet-cache";
+import { IntegrationError } from "../core/integration.errors";
 
 import { createIntegrationTool } from "../adapters/create-integration-tool";
 import {
@@ -109,10 +111,66 @@ export const sheetsReadRangeTool = createIntegrationTool({
   handler: (ctx, input) => readGoogleSheet(ctx, input),
 });
 
+export const sheetsImportSpreadsheetTool = createIntegrationTool({
+  name: "sheets_import_spreadsheet",
+  description:
+    "Import all rows from an uploaded Excel/CSV file (identified by `spreadsheetFileId`) directly into a connected Google Sheets spreadsheet. Requires human approval.",
+  provider: "google_sheets",
+  tags: ["google_sheets", "spreadsheet", "excel", "import", "write"],
+  riskLevel: "high",
+  requiredPermissions: ["integrations:sheets:write"],
+  requiresApproval: true,
+  inputSchema: z.object({
+    integrationId: OptionalIntegrationId,
+    spreadsheetId: z.string().min(1),
+    range: z.string().min(1).default("Sheet1!A1"),
+    spreadsheetFileId: z.string().min(1),
+    sheetName: z.string().min(1).optional(),
+  }),
+  outputSchema: z.object({
+    spreadsheetId: z.string(),
+    updatedRange: z.string(),
+    updatedRows: z.number().int(),
+  }),
+  handler: async (ctx, input) => {
+    const cached = loadCachedSpreadsheet(ctx.userId, input.spreadsheetFileId);
+    if (!cached) {
+      throw new IntegrationError(
+        "INVALID_INTEGRATION_CONFIG",
+        `Uploaded spreadsheet "${input.spreadsheetFileId}" was not found or expired. Please re-attach the Excel file.`,
+      );
+    }
+
+    const targetSheet = input.sheetName
+      ? cached.sheets.find(
+          (s) => s.name.toLowerCase() === input.sheetName!.toLowerCase(),
+        ) ?? cached.sheets[0]
+      : cached.sheets[0];
+
+    if (!targetSheet) {
+      throw new IntegrationError(
+        "INVALID_INTEGRATION_CONFIG",
+        "No readable worksheet found in the attached spreadsheet.",
+      );
+    }
+
+    const values: Array<Array<string | number | boolean>> = [
+      targetSheet.headers,
+      ...targetSheet.rows,
+    ];
+
+    return appendGoogleSheetRows(ctx, {
+      spreadsheetId: input.spreadsheetId,
+      range: input.range,
+      values,
+    });
+  },
+});
+
 export const sheetsAppendRowTool = createIntegrationTool({
   name: "sheets_append_row",
   description:
-    "Append one or many rows in a single batch to a connected Google Sheets spreadsheet using a 2D `values` array (ideal for syncing attached Excel/CSV rows). Requires human approval.",
+    "Append rows to a connected Google Sheets spreadsheet. For uploaded Excel/CSV files, pass `spreadsheetFileId` (and optional `sheetName`) instead of manually copying rows into `values`. Requires human approval.",
   provider: "google_sheets",
   tags: ["google_sheets", "spreadsheet", "write"],
   riskLevel: "high",
@@ -122,14 +180,55 @@ export const sheetsAppendRowTool = createIntegrationTool({
     integrationId: OptionalIntegrationId,
     spreadsheetId: z.string().min(1),
     range: z.string().min(1),
-    values: z.array(z.array(SheetInputCellValue)).min(1),
+    spreadsheetFileId: z.string().min(1).optional(),
+    sheetName: z.string().min(1).optional(),
+    values: z.array(z.array(SheetInputCellValue)).min(1).optional(),
   }),
   outputSchema: z.object({
     spreadsheetId: z.string(),
     updatedRange: z.string(),
     updatedRows: z.number().int(),
   }),
-  handler: (ctx, input) => appendGoogleSheetRows(ctx, input),
+  handler: async (ctx, input) => {
+    let values: Array<Array<string | number | boolean>> | undefined =
+      input.values;
+
+    if (!values && input.spreadsheetFileId) {
+      const cached = loadCachedSpreadsheet(ctx.userId, input.spreadsheetFileId);
+      if (!cached) {
+        throw new IntegrationError(
+          "INVALID_INTEGRATION_CONFIG",
+          `Uploaded spreadsheet "${input.spreadsheetFileId}" was not found or expired. Please re-attach the Excel file.`,
+        );
+      }
+      const targetSheet = input.sheetName
+        ? cached.sheets.find(
+            (s) => s.name.toLowerCase() === input.sheetName!.toLowerCase(),
+          ) ?? cached.sheets[0]
+        : cached.sheets[0];
+
+      if (!targetSheet) {
+        throw new IntegrationError(
+          "INVALID_INTEGRATION_CONFIG",
+          "No readable worksheet found in the attached spreadsheet.",
+        );
+      }
+      values = [targetSheet.headers, ...targetSheet.rows];
+    }
+
+    if (!values || values.length === 0) {
+      throw new IntegrationError(
+        "INVALID_INTEGRATION_CONFIG",
+        "Either `values` or `spreadsheetFileId` must be provided.",
+      );
+    }
+
+    return appendGoogleSheetRows(ctx, {
+      spreadsheetId: input.spreadsheetId,
+      range: input.range,
+      values,
+    });
+  },
 });
 
 export const sheetsUpdateRangeTool = createIntegrationTool({
@@ -355,6 +454,7 @@ export const INTEGRATION_TOOLS = [
   gmailReadEmailsTool,
   gmailSendEmailTool,
   sheetsReadRangeTool,
+  sheetsImportSpreadsheetTool,
   sheetsAppendRowTool,
   sheetsUpdateRangeTool,
   slackSendNotificationTool,

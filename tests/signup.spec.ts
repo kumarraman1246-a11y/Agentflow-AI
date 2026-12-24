@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 // Test 1: Signup page loads
 test('Signup page should load successfully', async ({ page }) => {
-  await page.goto('http://localhost:3000/signup');
+  await page.goto('/signup');
 
   await expect(
     page.getByRole('textbox', { name: 'Full name' })
@@ -24,7 +24,7 @@ test('Signup page should load successfully', async ({ page }) => {
 
 // Test 2: Empty form submission
 test('Signup with empty fields', async ({ page }) => {
-  await page.goto('http://localhost:3000/signup');
+  await page.goto('/signup');
 
   await page.getByRole('button', { name: 'Create account' }).click();
 
@@ -33,7 +33,7 @@ test('Signup with empty fields', async ({ page }) => {
 
 // Test 3: Invalid email
 test('Signup with invalid email', async ({ page }) => {
-  await page.goto('http://localhost:3000/signup');
+  await page.goto('/signup');
 
   await page.getByRole('textbox', { name: 'Full name' })
     .fill('Test User');

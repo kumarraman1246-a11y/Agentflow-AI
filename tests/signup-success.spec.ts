@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('test', async ({ page }) => {
-  await page.goto('http://localhost:3000/signup');
+  await page.goto('/signup');
   await page.getByRole('main').click();
   await page.getByRole('textbox', { name: 'Full name' }).click();
   await page.getByRole('textbox', { name: 'Full name' }).fill('random');

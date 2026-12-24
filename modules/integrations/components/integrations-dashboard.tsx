@@ -549,15 +549,17 @@ export function IntegrationsDashboard({
                             )}
                           </>
                         )}
-                        <button
-                          type="button"
-                          disabled={busyId === `test:${conn.id}`}
-                          onClick={() => void handleTestConnection(conn.id)}
-                          className="inline-flex items-center gap-1 rounded border bg-white px-2 py-1 font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
-                        >
-                          {busyId === `test:${conn.id}` && <Loader size="xs" />}
-                          Test
-                        </button>
+                        {!(conn.mode === "live" && conn.status === "connected") && (
+                          <button
+                            type="button"
+                            disabled={busyId === `test:${conn.id}`}
+                            onClick={() => void handleTestConnection(conn.id)}
+                            className="inline-flex items-center gap-1 rounded border bg-white px-2 py-1 font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                          >
+                            {busyId === `test:${conn.id}` && <Loader size="xs" />}
+                            Test
+                          </button>
+                        )}
                         <button
                           type="button"
                           disabled={busyId === `del:${conn.id}`}

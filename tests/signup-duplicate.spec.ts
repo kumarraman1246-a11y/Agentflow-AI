@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 
 test('Signup with an already registered email', async ({ page }) => {
-  await page.goto('http://localhost:3000/signup');
+  await page.goto('/signup');
 
   await page.getByRole('textbox', { name: 'Full name' })
     .fill('Duplicate Test User');

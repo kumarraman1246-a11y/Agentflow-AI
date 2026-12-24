@@ -67,8 +67,8 @@ const PROMPT_PRESETS = [
   {
     label: "Sync Excel → Google Sheets",
     prompt:
-      "Read the attached Excel/CSV data and append all rows to my Google Sheet ID <spreadsheetId> at range Sheet1!A1",
-    tool: "sheets_append_row",
+      "Import all rows from the attached Excel/CSV file into my Google Sheet ID <spreadsheetId> at range Sheet1!A1",
+    tool: "sheets_import_spreadsheet",
   },
 ] as const;
 
@@ -87,6 +87,7 @@ export const CHAT_TOOL_OPTIONS = [
   { value: "gmail_read_emails", label: "Gmail: Read Emails" },
   { value: "slack_send_notification", label: "Slack: Send Notification" },
   { value: "sheets_read_range", label: "Google Sheets: Read" },
+  { value: "sheets_import_spreadsheet", label: "Google Sheets: Import Excel/CSV" },
   { value: "sheets_append_row", label: "Google Sheets: Append Row" },
   { value: "sheets_update_range", label: "Google Sheets: Update Range" },
   { value: "custom_rest_list_endpoints", label: "Custom REST: Discover Endpoints" },
